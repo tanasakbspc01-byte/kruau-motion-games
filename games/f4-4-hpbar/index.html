@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>แถบพลังเท่ากัน · คณิต ป.4</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css">
+<style>
+.pies{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:6px auto}
+.pie{width:min(40vw,150px);height:auto;overflow:visible}
+.pie .sl{fill:#FFF6E6;stroke:#7A5230;stroke-width:1.8;cursor:pointer;transition:fill .12s}
+.pie .sl.on{fill:var(--c)}
+.pies.ro{pointer-events:none}
+.big{display:inline-block;font-size:2.1rem;font-weight:700;color:var(--orange-deep);margin:0 .15em;vertical-align:middle}
+.meter{text-align:center;font-weight:700;font-size:1.1rem}
+.choice .frac{font-size:1.25em}
+.qtext .frac{font-size:1.15em}
+@media (max-width:520px){.pie{width:min(40vw,120px)}}
+#b2{width:100%}
+.hps{display:flex;flex-direction:column;gap:14px;align-items:center;margin:8px auto;width:min(92%,520px)}
+.hp{display:flex;width:100%;height:46px;border:3px solid #1F2937;border-radius:12px;overflow:hidden;background:#F3F4F6}
+.hp .cell{flex:1;border:0;border-right:2px solid #1F2937;background:transparent;cursor:pointer;padding:0;min-width:0}
+.hp .cell:last-child{border-right:0}
+.hp .cell.on{background:var(--c)}
+.hp.ro{pointer-events:none}
+
+</style>
+</head>
+<body>
+<script src="kit.js"></script>
+<script>
+(function(){
+const {rand, pick, shuffle, gcd, frac: F} = KIT;
+const fs = (n, d) => `${n}/${d}`;
+const pie = (on, d, col, idx0 = 0) => { let s = `<svg viewBox="-54 -54 108 108" class="pie" style="--c:${col}">`; for (let i = 0; i < d; i++) { const a0 = -Math.PI / 2 + i * 2 * Math.PI / d, a1 = a0 + 2 * Math.PI / d, p = (a) => `${(50 * Math.cos(a)).toFixed(2)} ${(50 * Math.sin(a)).toFixed(2)}`; const on_ = (Array.isArray(on) ? on.includes(i) : i < on); s += d === 1 ? `<circle r="50" data-i="${idx0 + i}" class="sl${on_ ? " on" : ""}"/>` : `<path d="M0 0L${p(a0)}A50 50 0 0 1 ${p(a1)}Z" data-i="${idx0 + i}" class="sl${on_ ? " on" : ""}"/>`; } return s + `</svg>`; };
+const pies = (count, d, k, col) => `<div class="pies">${[...Array(k).keys()].map(j => pie(Math.max(0, Math.min(d, count - j * d)), d, col, j * d)).join("")}</div>`;
+const uniq4 = (right, cands) => { const o = [right]; for (const c of cands) if (o.length < 4 && c && !o.includes(c)) o.push(c); return shuffle(o); };
+const FH = s => String(s).replace(/(\d+)\/(\d+)/g, (m, a, b) => F(a, b));
+const N = 8;
+const PLAN = {1:["S","M","S","K","M","S","K","M"], 2:["K","S","M","K","W","S","K","M"], 3:["K","W","K","M","S","W","K","K"]};
+const bar = (on, d, col, edit) => `<div class="hp${edit ? "" : " ro"}" style="--c:${col}">${[...Array(d).keys()].map(i => `<button type="button" class="cell${(Array.isArray(on) ? on.includes(i) : i < on) ? " on" : ""}" data-i="${i}" aria-label="ช่อง"></button>`).join("")}</div>`;
+KIT.mount({
+  key:"f4-4-hpbar", title:"แถบพลังเท่ากัน", subtitle:"คณิตศาสตร์ ป.4 · บทที่ 6 เศษส่วน · 6.4 เศษส่วนที่เท่ากัน",
+  heroHTML:"ชาร์จพลังให้<em>เท่ากัน</em>! ⚡", heroDesc:"แถบพลังยาวเท่ากันแต่แบ่งช่องไม่เท่ากัน · 1/2 ของแถบ = 2/4 = 3/6 พลังเท่ากันพอดี",
+  progIcon:"⚡",
+  howto:["ข้อชาร์จพลัง: แตะช่องในแถบล่างให้พลังเท่ากับแถบบน แล้วกด \"ชาร์จ\"","เศษส่วนที่เท่ากัน: คูณหรือหารทั้งตัวเศษและตัวส่วนด้วยจำนวนเดียวกัน","ข้อเติมตัวเลข: หาว่าตัวส่วนคูณด้วยอะไร แล้วคูณตัวเศษด้วยเลขเดียวกัน"],
+  note:"เศษส่วนที่เท่ากัน เกิดจากการคูณ (หรือหาร) ตัวเศษและตัวส่วนด้วยจำนวนเดียวกันที่ไม่ใช่ 0 เช่น 2/3 = (2×4)/(3×4) = 8/12",
+  levels:{
+    1:{pill:N+" แถบ", color:"var(--green)", desc:"ชาร์จแถบพลังจากรูปให้เท่ากัน"},
+    2:{pill:N+" แถบ", color:"var(--blue)", desc:"เติมตัวเลข เช่น 2/3 = □/12"},
+    3:{pill:N+" แถบ", color:"var(--purple)", desc:"หาเศษส่วนที่เท่ากัน/ไม่เท่ากัน โดยไม่มีรูปช่วย"}
+  },
+  play(level, ctx){
+    let idx = 0;
+    const done = () => { idx++; ctx.progress(idx, N); next(); };
+    const lbl = () => `แถบที่ ${idx+1} จาก ${N}`;
+    const T = () => { for (;;){ const d = rand(2, level === 1 ? 4 : 6), n = rand(1, d - 1), m = rand(2, level === 1 ? 3 : 4); if (gcd(n, d) === 1 && d * m <= 24) return {n, d, m, N2: n*m, D2: d*m}; } };
+    function next(){
+      if (idx >= N){ ctx.finish({targetSec: 180}); return; }
+      const k = PLAN[level][idx];
+      if (k === "S") return shade(); if (k === "K") return kp(); if (k === "M") return mcq(); return notEq();
+    }
+    function shade(){
+      const t = T(), on = new Set(); let miss = 0, lock = false;
+      ctx.stage.innerHTML = `<div class="qcard"><div class="qlabel">${lbl()} · ชาร์จพลัง</div><div class="qtext">แถบบนมีพลัง <span class="big">${F(t.n,t.d)}</span><br><small>ชาร์จแถบล่าง (${t.D2} ช่อง) ให้พลังเท่ากัน</small></div></div>
+        <div class="hps">${bar(t.n, t.d, "#22C55E", false)}<div id="b2"></div></div><div class="meter" id="m"></div>
+        <div class="row"><button class="btn ghost" type="button" id="clr">ล้าง</button><button class="btn" type="button" id="send">ชาร์จ</button></div>`;
+      const $ = s => ctx.stage.querySelector(s);
+      const draw = () => { $("#b2").innerHTML = bar([...on], t.D2, "#3B82F6", !lock); $("#m").innerHTML = `แถบล่าง: ${F(on.size, t.D2)}`; };
+      draw();
+      $("#b2").onclick = e => { if (lock) return; const c = e.target.closest(".cell"); if (!c) return; const i = +c.dataset.i; on.has(i) ? on.delete(i) : on.add(i); KIT.sfx.tap(); draw(); };
+      $("#clr").onclick = () => { if (!lock){ on.clear(); draw(); } };
+      $("#send").onclick = () => {
+        if (lock) return;
+        const q = `${F(t.n,t.d)} = ?/${t.D2}`, a = `${t.N2}/${t.D2}`;
+        if (on.size === t.N2){ lock = true; draw(); ctx.record({q, a, score: miss ? .5 : 1}); ctx.correct(miss ? 50 : 100, `${t.n}/${t.d} = ${t.N2}/${t.D2} พลังเท่ากัน ⚡`); ctx.after(1100, done); return; }
+        miss++;
+        if (miss < 2){ ctx.wrong(on.size > t.N2 ? "พลังมากเกินไป ลองนับใหม่ (เหลืออีก 1 ครั้ง)" : "พลังยังน้อยไป ลองดูว่า 1 ช่องบนเท่ากับกี่ช่องล่าง (เหลืออีก 1 ครั้ง)"); return; }
+        lock = true; on.clear(); for (let i = 0; i < t.N2; i++) on.add(i); draw(); ctx.wrong(null); ctx.record({q, a, score:0});
+        ctx.reveal(`📖 เฉลย: 1 ช่องบน = ${t.m} ช่องล่าง → ${t.n} × ${t.m} = ${t.N2} ช่อง · ${t.n}/${t.d} = ${t.N2}/${t.D2}`); ctx.after(3800, done);
+      };
+    }
+    function kp(){
+      const t = T(), mode = level === 3 ? pick(["n","d","r"]) : pick(["n","d"]);
+      let html, ans, ex;
+      if (mode === "n"){ html = `${F(t.n,t.d)} = ${F("□",t.D2)}`; ans = t.N2; ex = `${t.d} × ${t.m} = ${t.D2} จึงคูณตัวเศษ ${t.n} × ${t.m} = ${t.N2}`; }
+      else if (mode === "d"){ html = `${F(t.n,t.d)} = ${F(t.N2,"□")}`; ans = t.D2; ex = `${t.n} × ${t.m} = ${t.N2} จึงคูณตัวส่วน ${t.d} × ${t.m} = ${t.D2}`; }
+      else { html = `${F(t.N2,t.D2)} = ${F("□",t.d)}`; ans = t.n; ex = `${t.D2} ÷ ${t.m} = ${t.d} จึงหารตัวเศษ ${t.N2} ÷ ${t.m} = ${t.n}`; }
+      ctx.stage.innerHTML = level === 1 ? `<div class="hps">${bar(t.n,t.d,"#22C55E",false)}${bar(t.N2,t.D2,"#3B82F6",false)}</div><div id="q"></div>` : `<div id="q"></div>`;
+      KIT.keypad(ctx, ctx.stage.querySelector("#q"), {label:lbl() + " · เติมตัวเลข", html:`<span class="big">${html}</span>`, answer:ans,
+        hint: mode === "r" ? `${t.D2} หารด้วยอะไรได้ ${t.d}` : `ตัวส่วน (หรือตัวเศษ) คูณด้วยเท่าไร`, explain:ex, onNext:done});
+    }
+    function mcq(){
+      const t = T(), right = fs(t.N2, t.D2), cand = [fs(t.n + t.m, t.d + t.m), fs(t.N2 + 1, t.D2), fs(t.n * t.m, t.d + t.m), fs(t.d * t.m, t.n * t.m), fs(t.N2, t.D2 + t.d), fs(t.n + 1, t.d + 1)];
+      const list = uniq4(right, cand.filter(s => { const [a,b] = s.split("/").map(Number); return a * t.d !== b * t.n; }));
+      ctx.stage.innerHTML = level < 3 ? `<div class="hps">${bar(t.n,t.d,"#22C55E",false)}</div><div id="q"></div>` : `<div id="q"></div>`;
+      KIT.mcq(ctx, ctx.stage.querySelector("#q"), {label:lbl() + " · หาคู่", html:`ข้อใดเท่ากับ <span class="big">${F(t.n,t.d)}</span>`, options:list.map(FH), answer:list.indexOf(right),
+        explain:`${t.n}/${t.d} = (${t.n}×${t.m})/(${t.d}×${t.m}) = ${t.N2}/${t.D2}`, onNext:done});
+    }
+    function notEq(){
+      const t = T(), eqs = [2,3,4,5].map(m => fs(t.n*m, t.d*m)), wrongF = pick([fs(t.n + 1, t.d + 1), fs(t.n + 2, t.d + 2), fs(t.n*2, t.d + 2)].filter(s => { const [a,b] = s.split("/").map(Number); return a * t.d !== b * t.n; }) );
+      const list = shuffle([wrongF, ...shuffle(eqs).slice(0, 3)]);
+      KIT.mcq(ctx, ctx.stage, {label:lbl() + " · จับผิด", html:`ข้อใด<b>ไม่</b>เท่ากับ <span class="big">${F(t.n,t.d)}</span>`, options:list.map(FH), answer:list.indexOf(wrongF),
+        explain:`${wrongF} บวกเลขเพิ่มทั้งบนล่าง ไม่ได้คูณด้วยจำนวนเดียวกัน จึงไม่เท่ากัน`, onNext:done});
+    }
+    ctx.progress(0, N); ctx.say("เริ่มชาร์จพลัง!");
+    next();
+  }
+});
+
+})();
+</script>
+</body>
+</html>

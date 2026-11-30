@@ -90,7 +90,7 @@ function logicSolve(G, g0, allow) {
   for (let c = 0; c < N; c++) if (!g[c]) return null;
   return g;
 }
-const TARGET = { easy: { 6: 20, 9: 42 }, exam: { 6: 15, 9: 32 }, hard: { 6: 0, 9: 0 } }, EO_EXAM = 28;
+const TARGET = { easy: { 6: 20, 9: 42 }, exam: { 6: 17, 9: 37 }, hard: { 6: 15, 9: 32 } }, EO = { exam: 35, hard: 28 };
 function generate(typeId, level) {
   const T = TYPES.find(t => t.id === typeId);
   for (let attempt = 0; attempt < 40; attempt++) {
@@ -101,13 +101,13 @@ function generate(typeId, level) {
     if (!sol) continue;
     const shade = T.eo ? sol.map(v => v % 2 === 0 ? 1 : 0) : null;
     const allow = shade ? shade.map(s => s ? 0b101010100 : 0b1010101010) : null;
-    const g = sol.slice(); let count = G.N; const target = T.eo && level === "exam" ? EO_EXAM : TARGET[level][T.n];
+    const g = sol.slice(); let count = G.N; const target = T.eo && EO[level] ? EO[level] : TARGET[level][T.n];
     for (const c of shuffle([...Array(G.N).keys()])) {
       if (count <= target) break;
       const v = g[c]; g[c] = 0;
       if (logicSolve(G, g, allow)) count--; else g[c] = v;
     }
-    if (T.n === 9 && level === "exam" && count > 38) continue;
+    if (count > target + 2 && attempt < 39) continue;
     return { type: typeId, level, n: T.n, regions: reg, givens: g, sol, shade, clues: count };
   }
   throw new Error("generate failed");
