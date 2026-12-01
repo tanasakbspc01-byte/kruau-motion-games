@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ช่างตอกหมุดสามเหลี่ยม · คณิต ป.6</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css">
+<style>
+.tri{display:block;width:min(92vw,400px);height:auto;margin:6px auto;overflow:visible}
+.tri .tp{stroke:#1F2937;stroke-width:3;stroke-linejoin:round}
+.tri .ls{font:700 15px Mali,sans-serif;fill:#1D4ED8}
+.tri .la{font:700 14px Mali,sans-serif;fill:#B91C1C}
+.tri .lh{font:700 14px Mali,sans-serif;fill:#7C3AED}
+.tri .vn{font:700 17px Mali,sans-serif;fill:#111827}
+.tri .tk{stroke:#1F2937;stroke-width:2.5}
+.tri .ra{fill:none;stroke:#1F2937;stroke-width:2}
+.tri .ht{stroke:#7C3AED;stroke-width:3;stroke-dasharray:7 5}
+.tri .ext{stroke:#6B7280;stroke-width:2;stroke-dasharray:4 4}
+.tri .gl{stroke:#CBD5E1;stroke-width:1}
+.tri .hit{stroke:transparent;stroke-width:22;cursor:pointer;stroke-linecap:round}
+.tri .hit.sel,.tri .hit:hover{stroke:rgba(59,130,246,.35)}
+.tri .ang{fill:transparent;cursor:pointer}
+.tri .ang.sel,.tri .ang:hover{fill:rgba(239,68,68,.35)}
+.tri .vh{fill:transparent;cursor:pointer}
+.tri .vh.sel,.tri .vh:hover{fill:rgba(16,185,129,.45)}
+.tri .ht[data-part]{cursor:pointer}
+.tri .sel.ok{stroke:rgba(34,197,94,.6);fill:rgba(34,197,94,.5)}
+.choice .tri{width:100%;max-width:150px;margin:0 auto}
+.big{display:inline-block;font-size:2rem;font-weight:700;color:var(--orange-deep);margin:0 .15em;vertical-align:middle}
+.qtext .frac{font-size:1.1em}
+.cap{text-align:center;font-weight:700;color:#166534;font-size:.95rem}
+.geo{display:block;width:min(94vw,420px);height:auto;margin:8px auto;background:#92400E;border-radius:16px;box-shadow:inset 0 0 0 6px #78350F}
+.geo .pin{fill:#FDE68A;stroke:#78350F;stroke-width:2}
+.geo .pin.on{fill:#EF4444;stroke:#fff}
+.geo .hitp{fill:transparent;cursor:pointer}
+.geo .band{fill:rgba(59,130,246,.35);stroke:#60A5FA;stroke-width:5;stroke-linejoin:round}
+.steps{max-width:520px;margin:8px auto;padding-left:28px;font-weight:700;line-height:1.6}
+.steps li{background:#fff;border:2px solid #CBD5E1;border-radius:10px;padding:4px 10px;margin:4px 0}
+.steps li.ph{list-style:none;color:#94A3B8;text-align:center;border-style:dashed}
+.choice.stp{font-size:1rem;text-align:left;padding:10px 14px}
+.choice.stp:disabled{opacity:.3}
+
+</style>
+</head>
+<body>
+<script src="kit.js"></script>
+<script>
+(function(){
+const {rand, pick, shuffle, gcd, frac: F} = KIT;
+const fs = (n, d) => `${n}/${d}`;
+const uniq4 = (right, cands) => { const o = [right]; for (const c of cands) if (o.length < 4 && c != null && c !== "" && !o.includes(c)) o.push(c); return shuffle(o); };
+const FH = s => String(s).replace(/(\d+)\/(\d+)/g, (m, a, b) => F(a, b));
+const D2R = Math.PI / 180;
+/* triangle from angles at A and B (degrees), base AB along x */
+const triAng = (A, B) => { const C = 180 - A - B, b = Math.sin(B * D2R) / Math.sin(C * D2R); return [[0, 0], [1, 0], [b * Math.cos(A * D2R), b * Math.sin(A * D2R)]]; };
+/* triangle from sides a=BC, b=CA, c=AB */
+const triSides = (a, b, c) => { const x = (b * b + c * c - a * a) / (2 * c), y = Math.sqrt(Math.max(0, b * b - x * x)); return [[0, 0], [c, 0], [x, y]]; };
+const angAt = (P, i) => { const a = P[i], b = P[(i + 1) % 3], c = P[(i + 2) % 3]; const u = [b[0] - a[0], b[1] - a[1]], v = [c[0] - a[0], c[1] - a[1]]; return Math.acos((u[0] * v[0] + u[1] * v[1]) / Math.hypot(...u) / Math.hypot(...v)) / D2R; };
+/* SVG of a triangle. o: {names, sides:[AB,BC,CA], angles:[A,B,C], ticks:[AB,BC,CA], right:i, height:{from:i, label, name}, fill, parts:true, w, h, rot} */
+function triSVG(P0, o = {}){
+  const W = o.w || 320, H = o.h || 220, pad = o.pad || 34;
+  let P = P0.map(p => p.slice());
+  if (o.height){ const i = o.height.from, A = P[(i + 1) % 3], B = P[(i + 2) % 3], C = P[i]; const dx = B[0] - A[0], dy = B[1] - A[1], t = ((C[0] - A[0]) * dx + (C[1] - A[1]) * dy) / (dx * dx + dy * dy); o._foot = [A[0] + t * dx, A[1] + t * dy]; o._t = t; }
+  const all = P.concat(o._foot ? [o._foot] : []);
+  const xs = all.map(p => p[0]), ys = all.map(p => p[1]), mnx = Math.min(...xs), mxx = Math.max(...xs), mny = Math.min(...ys), mxy = Math.max(...ys);
+  const s = Math.min((W - 2 * pad) / (mxx - mnx || 1), (H - 2 * pad) / (mxy - mny || 1));
+  const ox = (W - (mxx - mnx) * s) / 2, oy = (H - (mxy - mny) * s) / 2;
+  const T = p => [ox + (p[0] - mnx) * s, H - (oy + (p[1] - mny) * s)];
+  const Q = P.map(T), G = [(Q[0][0] + Q[1][0] + Q[2][0]) / 3, (Q[0][1] + Q[1][1] + Q[2][1]) / 3];
+  const f = n => n.toFixed(1);
+  let g = `<svg class="tri" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  if (o.grid){ for (let x = 0; x <= W; x += s) g += `<line x1="${f(ox % s + x)}" y1="0" x2="${f(ox % s + x)}" y2="${H}" class="gl"/>`; for (let y = 0; y <= H; y += s) g += `<line x1="0" y1="${f(H - (oy % s + y))}" x2="${W}" y2="${f(H - (oy % s + y))}" class="gl"/>`; }
+  g += `<polygon points="${Q.map(q => q.map(f).join(",")).join(" ")}" class="tp" style="fill:${o.fill || "#FDE68A"}"/>`;
+  if (o.height){ const i = o.height.from, Fp = T(o._foot), A = Q[(i + 1) % 3], B = Q[(i + 2) % 3];
+    if (o._t < 0 || o._t > 1){ const E = o._t < 0 ? A : B; g += `<line x1="${f(E[0])}" y1="${f(E[1])}" x2="${f(Fp[0])}" y2="${f(Fp[1])}" class="ext"/>`; }
+    g += `<line x1="${f(Q[i][0])}" y1="${f(Q[i][1])}" x2="${f(Fp[0])}" y2="${f(Fp[1])}" class="ht" data-part="h"/>`;
+    const ux = (A[0] - B[0]), uy = (A[1] - B[1]), ul = Math.hypot(ux, uy), vx = Q[i][0] - Fp[0], vy = Q[i][1] - Fp[1], vl = Math.hypot(vx, vy) || 1, k = 9;
+    if (!o.height.nomark) g += `<path d="M${f(Fp[0] + ux / ul * k)},${f(Fp[1] + uy / ul * k)} l${f(vx / vl * k)},${f(vy / vl * k)} l${f(-ux / ul * k)},${f(-uy / ul * k)}" class="ra"/>`;
+    if (o.height.label) g += `<text x="${f((Q[i][0] + Fp[0]) / 2 + 6)}" y="${f((Q[i][1] + Fp[1]) / 2)}" class="lh">${o.height.label}</text>`;
+    if (o.height.name) g += `<text x="${f(Fp[0])}" y="${f(Fp[1] + 18)}" class="vn" text-anchor="middle">${o.height.name}</text>`; }
+  if (o.fake){ const a = T(o.fake[0]), b = T(o.fake[1]); g += `<line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}" class="ht"/>`; }
+  if (o.right != null){ const i = o.right, a = Q[i], b = Q[(i + 1) % 3], c = Q[(i + 2) % 3], k = 12, u = [(b[0] - a[0]), (b[1] - a[1])], v = [(c[0] - a[0]), (c[1] - a[1])], lu = Math.hypot(...u), lv = Math.hypot(...v);
+    g += `<path d="M${f(a[0] + u[0] / lu * k)},${f(a[1] + u[1] / lu * k)} l${f(v[0] / lv * k)},${f(v[1] / lv * k)} l${f(-u[0] / lu * k)},${f(-u[1] / lu * k)}" class="ra"/>`; }
+  for (let i = 0; i < 3; i++){
+    const a = Q[i], b = Q[(i + 1) % 3], tm = o.height && i === (o.height.from + 1) % 3 && o._t >= 0 && o._t <= 1 ? (o._t < .5 ? .75 : .25) : .5, m = [a[0] + (b[0] - a[0]) * tm, a[1] + (b[1] - a[1]) * tm];
+    let nx = -(b[1] - a[1]), ny = b[0] - a[0]; const nl = Math.hypot(nx, ny); nx /= nl; ny /= nl; if ((m[0] - G[0]) * nx + (m[1] - G[1]) * ny < 0){ nx = -nx; ny = -ny; }
+    if (o.parts) g += `<line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}" class="hit" data-part="s${i}"/>`;
+    if (o.ticks && o.ticks[i]){ const tx = (b[0] - a[0]) / Math.hypot(b[0] - a[0], b[1] - a[1]); const ty = (b[1] - a[1]) / Math.hypot(b[0] - a[0], b[1] - a[1]); for (let k = 0; k < o.ticks[i]; k++){ const c = [m[0] + tx * (k - (o.ticks[i] - 1) / 2) * 6, m[1] + ty * (k - (o.ticks[i] - 1) / 2) * 6]; g += `<line x1="${f(c[0] - nx * 7)}" y1="${f(c[1] - ny * 7)}" x2="${f(c[0] + nx * 7)}" y2="${f(c[1] + ny * 7)}" class="tk"/>`; } }
+    if (o.sides && o.sides[i] != null && o.sides[i] !== "") g += `<text x="${f(m[0] + nx * 18)}" y="${f(m[1] + ny * 18 + 5)}" class="ls" text-anchor="middle">${o.sides[i]}</text>`;
+  }
+  for (let i = 0; i < 3; i++){
+    const a = Q[i], dx = G[0] - a[0], dy = G[1] - a[1], l = Math.hypot(dx, dy);
+    if (o.parts){ const b = Q[(i + 1) % 3], c = Q[(i + 2) % 3], r = 30, u = [b[0] - a[0], b[1] - a[1]], v = [c[0] - a[0], c[1] - a[1]], lu = Math.hypot(...u), lv = Math.hypot(...v);
+      const p1 = [a[0] + u[0] / lu * r, a[1] + u[1] / lu * r], p2 = [a[0] + v[0] / lv * r, a[1] + v[1] / lv * r], sw = (u[0] * v[1] - u[1] * v[0]) > 0 ? 1 : 0;
+      g += `<path d="M${f(a[0])},${f(a[1])} L${f(p1[0])},${f(p1[1])} A${r},${r} 0 0 ${sw} ${f(p2[0])},${f(p2[1])} Z" class="ang" data-part="a${i}"/>`; }
+    if (o.angles && o.angles[i] != null && o.angles[i] !== "") g += `<text x="${f(a[0] + dx / l * 34)}" y="${f(a[1] + dy / l * 34 + 5)}" class="la" text-anchor="middle">${o.angles[i]}</text>`;
+    if (o.names) g += `<text x="${f(a[0] - dx / l * 16)}" y="${f(a[1] - dy / l * 16 + 6)}" class="vn" text-anchor="middle">${o.names[i]}</text>`;
+    if (o.parts) g += `<circle cx="${f(a[0])}" cy="${f(a[1])}" r="13" class="vh" data-part="v${i}"/>`;
+  }
+  return g + `</svg>`;
+}
+const N = 8;
+const PLAN = {1:["right","iso","obtuse","acute","right","iso","obtuse","acute"], 2:["legs","bh","isoright","sob","bh","legs","isoacute","bh"], 3:["ORD","bh","INEQ","sob","ORD","isoright","INEQ","ORD"]};
+const CW = 8, CH = 6;
+KIT.mount({
+  key:"t6-3-geoboard", title:"ช่างตอกหมุดสามเหลี่ยม", subtitle:"คณิตศาสตร์ ป.6 · บทที่ 6 รูปสามเหลี่ยม · 6.3 การสร้างรูปสามเหลี่ยม",
+  heroHTML:"ตอกหมุด 3 ตัว สร้าง<em>สามเหลี่ยม</em>ตามแบบ 📌", heroDesc:"แตะหมุดบนกระดาน 3 จุด เพื่อขึงยางเป็นรูปสามเหลี่ยมให้ตรงตามใบสั่งงาน และเรียงขั้นตอนการสร้างด้วยไม้บรรทัด วงเวียน โพรแทรกเตอร์",
+  progIcon:"📌",
+  howto:["แตะหมุด 3 จุด (แตะซ้ำเพื่อถอนหมุด) แล้วกด \"ตรวจงาน\"","ระยะระหว่างหมุดที่อยู่ติดกัน = 1 หน่วย","ข้อเรียงขั้นตอน: แตะขั้นตอนตามลำดับ แล้วกด \"ตรวจ\""],
+  note:"การสร้างรูปสามเหลี่ยม: รู้ด้าน 3 ด้าน (ใช้วงเวียน) · รู้ด้าน 2 ด้านกับมุมระหว่างด้าน (ใช้โพรแทรกเตอร์) · รู้มุม 2 มุมกับด้านระหว่างมุม · ด้านสองด้านรวมกันต้องยาวกว่าด้านที่สาม",
+  levels:{
+    1:{pill:N+" งาน", color:"var(--green)", desc:"สร้างสามเหลี่ยมมุมฉาก หน้าจั่ว มุมแหลม มุมป้าน"},
+    2:{pill:N+" งาน", color:"var(--blue)", desc:"สร้างตามขนาด เช่น ฐาน 4 หน่วย สูง 3 หน่วย"},
+    3:{pill:N+" งาน", color:"var(--purple)", desc:"เรียงขั้นตอนการสร้าง และด้านชุดใดสร้างได้"}
+  },
+  play(level, ctx){
+    let idx = 0;
+    const done = () => { idx++; ctx.progress(idx, N); next(); };
+    const lbl = () => `งานที่ ${idx+1} จาก ${N}`;
+    const sub = (a, b) => [a[0] - b[0], a[1] - b[1]], dot = (u, v) => u[0] * v[0] + u[1] * v[1], d2 = (a, b) => dot(sub(a, b), sub(a, b));
+    const info = P => {
+      const cr = (P[1][0] - P[0][0]) * (P[2][1] - P[0][1]) - (P[1][1] - P[0][1]) * (P[2][0] - P[0][0]);
+      if (!cr) return null;
+      const ds = [0, 1, 2].map(i => dot(sub(P[(i + 1) % 3], P[i]), sub(P[(i + 2) % 3], P[i])));
+      const L = [0, 1, 2].map(i => d2(P[i], P[(i + 1) % 3]));
+      const eq = new Set(L).size;
+      return {area2: Math.abs(cr), right: ds.some(x => x === 0), obtuse: ds.some(x => x < 0), acute: ds.every(x => x > 0), iso: eq < 3, scal: eq === 3, L, ds};
+    };
+    const name = I => !I ? "จุด 3 จุดอยู่บนเส้นตรงเดียวกัน (ไม่เป็นรูปสามเหลี่ยม)" : `สามเหลี่ยม${I.iso ? "หน้าจั่ว" : "ด้านไม่เท่า"}${I.right ? "มุมฉาก" : I.obtuse ? "มุมป้าน" : "มุมแหลม"}`;
+    const axisSide = (P, len) => { for (let i = 0; i < 3; i++){ const a = P[i], b = P[(i + 1) % 3]; if ((a[0] === b[0] || a[1] === b[1]) && d2(a, b) === len * len) return i; } return -1; };
+    const TASK = {
+      right:{t:"สร้าง<b>สามเหลี่ยมมุมฉาก</b>", ok:I => I.right, tip:"ใช้เส้นแนวนอนกับแนวตั้งมาชนกันเป็นมุมฉาก"},
+      iso:{t:"สร้าง<b>สามเหลี่ยมหน้าจั่ว</b>", ok:I => I.iso, tip:"ให้ด้าน 2 ด้านยาวเท่ากัน เช่น ยอดอยู่ตรงกลางฐาน"},
+      obtuse:{t:"สร้าง<b>สามเหลี่ยมมุมป้าน</b>", ok:I => I.obtuse, tip:"ดึงยอดให้เลยปลายฐานออกไป มุมจะกว้างกว่ามุมฉาก"},
+      acute:{t:"สร้าง<b>สามเหลี่ยมมุมแหลม</b>", ok:I => I.acute, tip:"วางยอดให้อยู่สูงกลาง ๆ ฐาน ทุกมุมจะเล็กกว่ามุมฉาก"},
+      isoright:{t:"สร้าง<b>สามเหลี่ยมหน้าจั่วมุมฉาก</b>", ok:I => I.iso && I.right, tip:"ด้านประกอบมุมฉาก 2 ด้านยาวเท่ากัน"},
+      isoacute:{t:"สร้าง<b>สามเหลี่ยมหน้าจั่วมุมแหลม</b>", ok:I => I.iso && I.acute, tip:"ยอดอยู่ตรงกลางฐาน และสูงพอ"},
+      sob:{t:"สร้าง<b>สามเหลี่ยมด้านไม่เท่ามุมป้าน</b>", ok:I => I.scal && I.obtuse, tip:"ด้านยาวไม่เท่ากันเลย และมีมุมหนึ่งกว้างกว่ามุมฉาก"}
+    };
+    function next(){
+      if (idx >= N){ ctx.finish({targetSec: 260}); return; }
+      const k = PLAN[level][idx];
+      if (k === "ORD") return order(); if (k === "INEQ") return ineq();
+      if (k === "legs"){ const a = rand(2, 5), b = rand(2, 4); return board(`สร้าง<b>สามเหลี่ยมมุมฉาก</b> ที่ด้านประกอบมุมฉากยาว <b>${a}</b> หน่วย และ <b>${b}</b> หน่วย`, (I, P) => I.right && (() => { for (let i = 0; i < 3; i++) if (I.ds[i] === 0){ const x = d2(P[i], P[(i + 1) % 3]), y = d2(P[i], P[(i + 2) % 3]); return (x === a * a && y === b * b) || (x === b * b && y === a * a); } return false; })(), `นับหมุดตามแนวนอน ${a} ช่อง และแนวตั้ง ${b} ช่อง จากมุมเดียวกัน`); }
+      if (k === "bh"){ const b = rand(2, 6), h = rand(2, 4); return board(`สร้างสามเหลี่ยมที่มี<b>ฐานยาว ${b} หน่วย</b> (แนวนอน) และ<b>สูง ${h} หน่วย</b>`, (I, P) => { for (let i = 0; i < 3; i++){ const a = P[i], c = P[(i + 1) % 3], o = P[(i + 2) % 3]; if (a[1] === c[1] && Math.abs(a[0] - c[0]) === b && Math.abs(o[1] - a[1]) === h) return true; } return false; }, `วางฐาน ${b} ช่องตามแนวนอน แล้ววางยอดสูงขึ้นไป ${h} แถว (ยอดจะอยู่ตรงไหนก็ได้ในแถวนั้น)`); }
+      const T = TASK[k]; return board(T.t, I => T.ok(I), T.tip);
+    }
+    function board(task, check, tip){
+      const pts = []; let miss = 0, lock = false;
+      ctx.stage.innerHTML = `<div class="qcard"><div class="qlabel">${lbl()} · ตอกหมุด</div><div class="qtext">📌 ${task}</div></div><div id="bd"></div><div class="meter" id="m"></div>
+        <div class="row"><button class="btn ghost" type="button" id="clr">ถอนหมุดทั้งหมด</button><button class="btn" type="button" id="ok">ตรวจงาน</button></div>`;
+      const $ = s => ctx.stage.querySelector(s), S = 44, ox = 26, oy = 22;
+      const X = p => ox + p[0] * S, Y = p => oy + (CH - 1 - p[1]) * S;
+      const draw = () => {
+        let g = `<svg class="geo" viewBox="0 0 ${ox * 2 + (CW - 1) * S} ${oy * 2 + (CH - 1) * S}">`;
+        if (pts.length === 3) g += `<polygon points="${pts.map(p => X(p) + "," + Y(p)).join(" ")}" class="band"/>`;
+        else if (pts.length === 2) g += `<line x1="${X(pts[0])}" y1="${Y(pts[0])}" x2="${X(pts[1])}" y2="${Y(pts[1])}" class="band"/>`;
+        for (let y = 0; y < CH; y++) for (let x = 0; x < CW; x++){ const on = pts.some(p => p[0] === x && p[1] === y); g += `<circle cx="${X([x, y])}" cy="${Y([x, y])}" r="${on ? 9 : 6}" class="pin${on ? " on" : ""}"/><circle cx="${X([x, y])}" cy="${Y([x, y])}" r="20" class="hitp" data-x="${x}" data-y="${y}"/>`; }
+        $("#bd").innerHTML = g + "</svg>";
+        $("#m").textContent = pts.length < 3 ? `ตอกแล้ว ${pts.length}/3 หมุด` : level === 1 || !info(pts) ? name(info(pts)) : "ตอกครบ 3 หมุดแล้ว กด ตรวจงาน";
+      };
+      draw();
+      $("#bd").onclick = e => { if (lock) return; const c = e.target.closest(".hitp"); if (!c) return; const p = [+c.dataset.x, +c.dataset.y], j = pts.findIndex(q => q[0] === p[0] && q[1] === p[1]); if (j >= 0) pts.splice(j, 1); else if (pts.length < 3) pts.push(p); else { ctx.say("ตอกครบ 3 หมุดแล้ว แตะหมุดเดิมเพื่อถอนก่อน"); return; } KIT.sfx.tap(); draw(); };
+      $("#clr").onclick = () => { if (!lock){ pts.length = 0; draw(); } };
+      const q = task.replace(/<[^>]+>/g, "");
+      $("#ok").onclick = () => {
+        if (lock) return; if (pts.length < 3){ ctx.say("ตอกหมุดให้ครบ 3 จุดก่อนนะ"); return; }
+        const I = info(pts);
+        if (I && check(I, pts)){ lock = true; ctx.record({q, a: name(I), score: miss ? .5 : 1}); ctx.correct(miss ? 50 : 100, `เยี่ยม! ได้${name(I)} 📌`); ctx.after(1300, done); return; }
+        miss++;
+        if (miss < 2){ ctx.wrong(`ตอนนี้ได้${name(I).replace(/^สามเหลี่ยม/, "สามเหลี่ยม")} · ${tip} (เหลืออีก 1 ครั้ง)`); return; }
+        lock = true; ctx.wrong(null); ctx.record({q, a: tip, score:0}); ctx.reveal("📖 วิธีทำ: " + tip);
+        const nx = document.createElement("div"); nx.className = "mcq-next"; nx.innerHTML = `<button class="btn" type="button">ไปงานต่อไป ▶</button>`; ctx.stage.appendChild(nx); nx.firstChild.onclick = () => { nx.remove(); done(); };
+      };
+    }
+    function order(){
+      const kind = rand(0, 2); let title, steps;
+      if (kind === 0){ const c = rand(5, 8), b = rand(3, c - 1), a = rand(c - b + 1, c); title = `สร้างสามเหลี่ยม ABC ที่ AB = ${c} ซม. BC = ${a} ซม. CA = ${b} ซม.`;
+        steps = [`ลากส่วนของเส้นตรง AB ยาว ${c} ซม.`, `ใช้จุด A เป็นจุดศูนย์กลาง รัศมี ${b} ซม. เขียนส่วนโค้ง`, `ใช้จุด B เป็นจุดศูนย์กลาง รัศมี ${a} ซม. เขียนส่วนโค้งตัดส่วนโค้งแรกที่จุด C`, `ลาก AC และ BC`]; }
+      else if (kind === 1){ const c = rand(5, 8), b = rand(3, 6), A = pick([40, 45, 60, 70, 80]); title = `สร้างสามเหลี่ยม ABC ที่ AB = ${c} ซม. มุม A = ${A}° และ AC = ${b} ซม.`;
+        steps = [`ลากส่วนของเส้นตรง AB ยาว ${c} ซม.`, `ที่จุด A ใช้โพรแทรกเตอร์สร้างมุมขนาด ${A}°`, `บนแขนของมุม วัดจาก A ยาว ${b} ซม. กำหนดเป็นจุด C`, `ลาก BC`]; }
+      else { const c = rand(5, 8), A = pick([40, 50, 60]), B = pick([45, 55, 65]); title = `สร้างสามเหลี่ยม ABC ที่ AB = ${c} ซม. มุม A = ${A}° และมุม B = ${B}°`;
+        steps = [`ลากส่วนของเส้นตรง AB ยาว ${c} ซม.`, `ที่จุด A สร้างมุมขนาด ${A}°`, `ที่จุด B สร้างมุมขนาด ${B}°`, `แขนของมุมทั้งสองตัดกันที่จุด C ได้สามเหลี่ยม ABC`]; }
+      const mix = shuffle([0, 1, 2, 3]), picked = []; let miss = 0, lock = false;
+      ctx.stage.innerHTML = `<div class="qcard"><div class="qlabel">${lbl()} · เรียงขั้นตอน</div><div class="qtext">${title}<br><small>แตะขั้นตอนตามลำดับ 1 → 4</small></div></div><ol class="steps" id="st"></ol><div class="choices" id="pl" style="grid-template-columns:1fr"></div>
+        <div class="row"><button class="btn ghost" type="button" id="clr">ล้าง</button><button class="btn" type="button" id="ok">ตรวจ</button></div>`;
+      const $ = s => ctx.stage.querySelector(s);
+      const draw = () => { $("#st").innerHTML = picked.map(i => `<li>${steps[i]}</li>`).join("") || `<li class="ph">ยังไม่ได้เลือก</li>`; $("#pl").innerHTML = mix.map(i => `<button class="choice stp" type="button" data-i="${i}" ${picked.includes(i) ? "disabled" : ""}>${steps[i]}</button>`).join(""); };
+      draw();
+      $("#pl").onclick = e => { const b = e.target.closest(".choice"); if (!b || lock || b.disabled) return; picked.push(+b.dataset.i); KIT.sfx.tap(); draw(); };
+      $("#clr").onclick = () => { if (!lock){ picked.length = 0; draw(); } };
+      $("#ok").onclick = () => {
+        if (lock) return; if (picked.length < 4){ ctx.say("เลือกให้ครบ 4 ขั้นตอนก่อนนะ"); return; }
+        const q = "เรียงขั้นตอน: " + title, a = steps.map((s, i) => `${i + 1}) ${s}`).join(" ");
+        if (picked.every((p, i) => p === i)){ lock = true; ctx.record({q, a, score: miss ? .5 : 1}); ctx.correct(miss ? 50 : 100, "ขั้นตอนถูกต้อง สร้างได้แล้ว! 📐"); ctx.after(1300, done); return; }
+        miss++;
+        if (miss < 2){ ctx.wrong("ลำดับยังไม่ถูก เริ่มจากลากฐานก่อนเสมอ (เหลืออีก 1 ครั้ง)"); picked.length = 0; draw(); return; }
+        lock = true; ctx.wrong(null); ctx.record({q, a, score:0}); picked.length = 0; picked.push(0, 1, 2, 3); draw(); ctx.reveal("📖 เฉลยลำดับขั้นตอนแสดงด้านบนแล้ว");
+        const nx = document.createElement("div"); nx.className = "mcq-next"; nx.innerHTML = `<button class="btn" type="button">ไปงานต่อไป ▶</button>`; ctx.stage.appendChild(nx); nx.firstChild.onclick = () => { nx.remove(); done(); };
+      };
+    }
+    function ineq(){
+      const ok = (() => { for (;;){ const a = rand(3, 9), b = rand(3, 9), c = rand(3, 9); if (a + b > c && b + c > a && a + c > b) return [a, b, c]; } })();
+      const bad = () => { const a = rand(2, 5), b = rand(2, 5), c = a + b + rand(0, 3); return shuffle([a, b, c]); };
+      const right = ok.join(", ") + " ซม.", list = uniq4(right, [bad(), bad(), bad(), bad()].map(x => x.join(", ") + " ซม."));
+      KIT.mcq(ctx, ctx.stage, {label:lbl() + " · เลือกไม้", html:"ไม้ 3 อันชุดใด<b>ต่อเป็นรูปสามเหลี่ยมได้</b>", options:list, answer:list.indexOf(right), cols:1,
+        explain:`ด้านสองด้านรวมกันต้องยาวกว่าด้านที่สามเสมอ เช่น ${ok[0]} + ${ok[1]} > ${ok[2]}`, onNext:done});
+    }
+    ctx.progress(0, N); ctx.say("หยิบค้อนมาตอกหมุดกัน!");
+    next();
+  }
+});
+
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ภารกิจสถาปนิกน้อย · คณิต ป.6</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css">
+<style>
+.tri{display:block;width:min(92vw,400px);height:auto;margin:6px auto;overflow:visible}
+.tri .tp{stroke:#1F2937;stroke-width:3;stroke-linejoin:round}
+.tri .ls{font:700 15px Mali,sans-serif;fill:#1D4ED8}
+.tri .la{font:700 14px Mali,sans-serif;fill:#B91C1C}
+.tri .lh{font:700 14px Mali,sans-serif;fill:#7C3AED}
+.tri .vn{font:700 17px Mali,sans-serif;fill:#111827}
+.tri .tk{stroke:#1F2937;stroke-width:2.5}
+.tri .ra{fill:none;stroke:#1F2937;stroke-width:2}
+.tri .ht{stroke:#7C3AED;stroke-width:3;stroke-dasharray:7 5}
+.tri .ext{stroke:#6B7280;stroke-width:2;stroke-dasharray:4 4}
+.tri .gl{stroke:#CBD5E1;stroke-width:1}
+.tri .hit{stroke:transparent;stroke-width:22;cursor:pointer;stroke-linecap:round}
+.tri .hit.sel,.tri .hit:hover{stroke:rgba(59,130,246,.35)}
+.tri .ang{fill:transparent;cursor:pointer}
+.tri .ang.sel,.tri .ang:hover{fill:rgba(239,68,68,.35)}
+.tri .vh{fill:transparent;cursor:pointer}
+.tri .vh.sel,.tri .vh:hover{fill:rgba(16,185,129,.45)}
+.tri .ht[data-part]{cursor:pointer}
+.tri .sel.ok{stroke:rgba(34,197,94,.6);fill:rgba(34,197,94,.5)}
+.choice .tri{width:100%;max-width:150px;margin:0 auto}
+.big{display:inline-block;font-size:2rem;font-weight:700;color:var(--orange-deep);margin:0 .15em;vertical-align:middle}
+.qtext .frac{font-size:1.1em}
+.cap{text-align:center;font-weight:700;color:#166534;font-size:.95rem}
+.order{position:relative;background:#EFF6FF;border:3px solid #1D4ED8;border-radius:18px;padding:24px 16px 14px;margin:6px auto 10px;font-size:1.1rem;line-height:1.75;text-align:center;box-shadow:0 5px 0 #93C5FD;background-image:linear-gradient(#DBEAFE 1px,transparent 1px),linear-gradient(90deg,#DBEAFE 1px,transparent 1px);background-size:18px 18px}
+.order .tag{position:absolute;top:-14px;left:14px;background:#1D4ED8;color:#fff;border-radius:999px;padding:2px 12px;font-size:.9rem;font-weight:700}
+.expr{text-align:center;font-size:1.3rem;font-weight:700;margin:4px 0 8px;color:#1E3A8A}
+
+</style>
+</head>
+<body>
+<script src="kit.js"></script>
+<script>
+(function(){
+const {rand, pick, shuffle, gcd, frac: F} = KIT;
+const fs = (n, d) => `${n}/${d}`;
+const uniq4 = (right, cands) => { const o = [right]; for (const c of cands) if (o.length < 4 && c != null && c !== "" && !o.includes(c)) o.push(c); return shuffle(o); };
+const FH = s => String(s).replace(/(\d+)\/(\d+)/g, (m, a, b) => F(a, b));
+const D2R = Math.PI / 180;
+/* triangle from angles at A and B (degrees), base AB along x */
+const triAng = (A, B) => { const C = 180 - A - B, b = Math.sin(B * D2R) / Math.sin(C * D2R); return [[0, 0], [1, 0], [b * Math.cos(A * D2R), b * Math.sin(A * D2R)]]; };
+/* triangle from sides a=BC, b=CA, c=AB */
+const triSides = (a, b, c) => { const x = (b * b + c * c - a * a) / (2 * c), y = Math.sqrt(Math.max(0, b * b - x * x)); return [[0, 0], [c, 0], [x, y]]; };
+const angAt = (P, i) => { const a = P[i], b = P[(i + 1) % 3], c = P[(i + 2) % 3]; const u = [b[0] - a[0], b[1] - a[1]], v = [c[0] - a[0], c[1] - a[1]]; return Math.acos((u[0] * v[0] + u[1] * v[1]) / Math.hypot(...u) / Math.hypot(...v)) / D2R; };
+/* SVG of a triangle. o: {names, sides:[AB,BC,CA], angles:[A,B,C], ticks:[AB,BC,CA], right:i, height:{from:i, label, name}, fill, parts:true, w, h, rot} */
+function triSVG(P0, o = {}){
+  const W = o.w || 320, H = o.h || 220, pad = o.pad || 34;
+  let P = P0.map(p => p.slice());
+  if (o.height){ const i = o.height.from, A = P[(i + 1) % 3], B = P[(i + 2) % 3], C = P[i]; const dx = B[0] - A[0], dy = B[1] - A[1], t = ((C[0] - A[0]) * dx + (C[1] - A[1]) * dy) / (dx * dx + dy * dy); o._foot = [A[0] + t * dx, A[1] + t * dy]; o._t = t; }
+  const all = P.concat(o._foot ? [o._foot] : []);
+  const xs = all.map(p => p[0]), ys = all.map(p => p[1]), mnx = Math.min(...xs), mxx = Math.max(...xs), mny = Math.min(...ys), mxy = Math.max(...ys);
+  const s = Math.min((W - 2 * pad) / (mxx - mnx || 1), (H - 2 * pad) / (mxy - mny || 1));
+  const ox = (W - (mxx - mnx) * s) / 2, oy = (H - (mxy - mny) * s) / 2;
+  const T = p => [ox + (p[0] - mnx) * s, H - (oy + (p[1] - mny) * s)];
+  const Q = P.map(T), G = [(Q[0][0] + Q[1][0] + Q[2][0]) / 3, (Q[0][1] + Q[1][1] + Q[2][1]) / 3];
+  const f = n => n.toFixed(1);
+  let g = `<svg class="tri" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  if (o.grid){ for (let x = 0; x <= W; x += s) g += `<line x1="${f(ox % s + x)}" y1="0" x2="${f(ox % s + x)}" y2="${H}" class="gl"/>`; for (let y = 0; y <= H; y += s) g += `<line x1="0" y1="${f(H - (oy % s + y))}" x2="${W}" y2="${f(H - (oy % s + y))}" class="gl"/>`; }
+  g += `<polygon points="${Q.map(q => q.map(f).join(",")).join(" ")}" class="tp" style="fill:${o.fill || "#FDE68A"}"/>`;
+  if (o.height){ const i = o.height.from, Fp = T(o._foot), A = Q[(i + 1) % 3], B = Q[(i + 2) % 3];
+    if (o._t < 0 || o._t > 1){ const E = o._t < 0 ? A : B; g += `<line x1="${f(E[0])}" y1="${f(E[1])}" x2="${f(Fp[0])}" y2="${f(Fp[1])}" class="ext"/>`; }
+    g += `<line x1="${f(Q[i][0])}" y1="${f(Q[i][1])}" x2="${f(Fp[0])}" y2="${f(Fp[1])}" class="ht" data-part="h"/>`;
+    const ux = (A[0] - B[0]), uy = (A[1] - B[1]), ul = Math.hypot(ux, uy), vx = Q[i][0] - Fp[0], vy = Q[i][1] - Fp[1], vl = Math.hypot(vx, vy) || 1, k = 9;
+    if (!o.height.nomark) g += `<path d="M${f(Fp[0] + ux / ul * k)},${f(Fp[1] + uy / ul * k)} l${f(vx / vl * k)},${f(vy / vl * k)} l${f(-ux / ul * k)},${f(-uy / ul * k)}" class="ra"/>`;
+    if (o.height.label) g += `<text x="${f((Q[i][0] + Fp[0]) / 2 + 6)}" y="${f((Q[i][1] + Fp[1]) / 2)}" class="lh">${o.height.label}</text>`;
+    if (o.height.name) g += `<text x="${f(Fp[0])}" y="${f(Fp[1] + 18)}" class="vn" text-anchor="middle">${o.height.name}</text>`; }
+  if (o.fake){ const a = T(o.fake[0]), b = T(o.fake[1]); g += `<line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}" class="ht"/>`; }
+  if (o.right != null){ const i = o.right, a = Q[i], b = Q[(i + 1) % 3], c = Q[(i + 2) % 3], k = 12, u = [(b[0] - a[0]), (b[1] - a[1])], v = [(c[0] - a[0]), (c[1] - a[1])], lu = Math.hypot(...u), lv = Math.hypot(...v);
+    g += `<path d="M${f(a[0] + u[0] / lu * k)},${f(a[1] + u[1] / lu * k)} l${f(v[0] / lv * k)},${f(v[1] / lv * k)} l${f(-u[0] / lu * k)},${f(-u[1] / lu * k)}" class="ra"/>`; }
+  for (let i = 0; i < 3; i++){
+    const a = Q[i], b = Q[(i + 1) % 3], tm = o.height && i === (o.height.from + 1) % 3 && o._t >= 0 && o._t <= 1 ? (o._t < .5 ? .75 : .25) : .5, m = [a[0] + (b[0] - a[0]) * tm, a[1] + (b[1] - a[1]) * tm];
+    let nx = -(b[1] - a[1]), ny = b[0] - a[0]; const nl = Math.hypot(nx, ny); nx /= nl; ny /= nl; if ((m[0] - G[0]) * nx + (m[1] - G[1]) * ny < 0){ nx = -nx; ny = -ny; }
+    if (o.parts) g += `<line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}" class="hit" data-part="s${i}"/>`;
+    if (o.ticks && o.ticks[i]){ const tx = (b[0] - a[0]) / Math.hypot(b[0] - a[0], b[1] - a[1]); const ty = (b[1] - a[1]) / Math.hypot(b[0] - a[0], b[1] - a[1]); for (let k = 0; k < o.ticks[i]; k++){ const c = [m[0] + tx * (k - (o.ticks[i] - 1) / 2) * 6, m[1] + ty * (k - (o.ticks[i] - 1) / 2) * 6]; g += `<line x1="${f(c[0] - nx * 7)}" y1="${f(c[1] - ny * 7)}" x2="${f(c[0] + nx * 7)}" y2="${f(c[1] + ny * 7)}" class="tk"/>`; } }
+    if (o.sides && o.sides[i] != null && o.sides[i] !== "") g += `<text x="${f(m[0] + nx * 18)}" y="${f(m[1] + ny * 18 + 5)}" class="ls" text-anchor="middle">${o.sides[i]}</text>`;
+  }
+  for (let i = 0; i < 3; i++){
+    const a = Q[i], dx = G[0] - a[0], dy = G[1] - a[1], l = Math.hypot(dx, dy);
+    if (o.parts){ const b = Q[(i + 1) % 3], c = Q[(i + 2) % 3], r = 30, u = [b[0] - a[0], b[1] - a[1]], v = [c[0] - a[0], c[1] - a[1]], lu = Math.hypot(...u), lv = Math.hypot(...v);
+      const p1 = [a[0] + u[0] / lu * r, a[1] + u[1] / lu * r], p2 = [a[0] + v[0] / lv * r, a[1] + v[1] / lv * r], sw = (u[0] * v[1] - u[1] * v[0]) > 0 ? 1 : 0;
+      g += `<path d="M${f(a[0])},${f(a[1])} L${f(p1[0])},${f(p1[1])} A${r},${r} 0 0 ${sw} ${f(p2[0])},${f(p2[1])} Z" class="ang" data-part="a${i}"/>`; }
+    if (o.angles && o.angles[i] != null && o.angles[i] !== "") g += `<text x="${f(a[0] + dx / l * 34)}" y="${f(a[1] + dy / l * 34 + 5)}" class="la" text-anchor="middle">${o.angles[i]}</text>`;
+    if (o.names) g += `<text x="${f(a[0] - dx / l * 16)}" y="${f(a[1] - dy / l * 16 + 6)}" class="vn" text-anchor="middle">${o.names[i]}</text>`;
+    if (o.parts) g += `<circle cx="${f(a[0])}" cy="${f(a[1])}" r="13" class="vh" data-part="v${i}"/>`;
+  }
+  return g + `</svg>`;
+}
+const N = 6;
+const PLAN = {1:["flag","ribbon","fence","flag","miss","ribbon"], 2:["fence","lawn","flagN","miss","ribbon","lawn"], 3:["lawn","cut","height","compare","fenceIso","cut"]};
+const L = n => Number(n).toLocaleString();
+KIT.mount({
+  key:"t6-6-architect", title:"ภารกิจสถาปนิกน้อย", subtitle:"คณิตศาสตร์ ป.6 · บทที่ 6 รูปสามเหลี่ยม · 6.6 โจทย์ปัญหารูปสามเหลี่ยม",
+  heroHTML:"สถาปนิกน้อยรับงาน<em>สามเหลี่ยม</em> 📐", heroDesc:"อ่านใบสั่งงาน เลือกวิธีคิดให้ถูก (รอบรูป หรือ พื้นที่) แล้วคำนวณคำตอบส่งลูกค้า",
+  progIcon:"📐",
+  howto:["งานละ 2 ขั้น: ① เลือกวิธีคิด ② เลือกคำตอบ","ล้อมรั้ว เย็บขอบ ติดริบบิ้นรอบ → ความยาวรอบรูป","ปูหญ้า ทาสี ใช้ผ้า → พื้นที่ = ½ × ฐาน × สูง"],
+  note:"รอบรูป = ผลบวกความยาวทุกด้าน (หน่วยความยาว) · พื้นที่ = ½ × ฐาน × สูง (ตารางหน่วย) · ราคารวม = จำนวน × ราคาต่อหน่วย",
+  levels:{
+    1:{pill:N+" งาน", color:"var(--green)", desc:"รอบรูป พื้นที่ และหาด้านที่หายไป"},
+    2:{pill:N+" งาน", color:"var(--blue)", desc:"คิดราคารั้ว ราคาหญ้า หลายชิ้น"},
+    3:{pill:N+" งาน", color:"var(--purple)", desc:"พื้นที่ที่เหลือ หาความสูง เปรียบเทียบ"}
+  },
+  play(level, ctx){
+    let idx = 0;
+    const done = () => { idx++; ctx.progress(idx, N); next(); };
+    const ev = s => { const t = s.replace(/½/g, "0.5").match(/\d+(\.\d+)?|[-+×÷−()]/g); let i = 0;
+      const E = () => { let v = Tm(); while (t[i] === "+" || t[i] === "−" || t[i] === "-"){ const o = t[i++], w = Tm(); v = o === "+" ? v + w : v - w; } return v; };
+      const Tm = () => { let v = Fc(); while (t[i] === "×" || t[i] === "÷"){ const o = t[i++], w = Fc(); v = o === "×" ? v * w : v / w; } return v; };
+      const Fc = () => { if (t[i] === "("){ i++; const v = E(); i++; return v; } return parseFloat(t[i++]); };
+      return E(); };
+    const tri = () => { for (;;){ const a = rand(5, 30), b = rand(5, 30), c = rand(5, 30); if (a + b > c && a + c > b && b + c > a && new Set([a, b, c]).size === 3) return [a, b, c]; } };
+    const bh = (mx = 20) => { for (;;){ const b = rand(4, mx), h = rand(3, mx); if (b * h % 2 === 0) return [b, h]; } };
+    const G = {
+      flag(){ const [b, h] = bh(30); return {story:`ธงสามเหลี่ยม 1 ผืน ฐานยาว ${b} ซม. สูง ${h} ซม.<br>ต้องใช้ผ้า<b>อย่างน้อย</b>กี่ตารางเซนติเมตร`, unit:"ตร.ซม.", expr:`½ × ${b} × ${h}`, wrongE:[`${b} + ${h}`, `${b} × ${h}`, `(${b} + ${h}) × 2`], extra:[b * h, b + h, 2 * (b + h)]}; },
+      ribbon(){ const a = rand(10, 40), n = level === 1 ? 1 : rand(2, 6); return {story:`ธงสามเหลี่ยมด้านเท่า ยาวด้านละ ${a} ซม. ${n > 1 ? `จำนวน ${n} ผืน ` : ""}ติดริบบิ้น<b>รอบ</b>ธง${n > 1 ? "ทุกผืน" : ""}<br>ต้องใช้ริบบิ้นยาวกี่เซนติเมตร`, unit:"ซม.", expr: n > 1 ? `${a} × 3 × ${n}` : `${a} × 3`, wrongE: n > 1 ? [`${a} × ${n}`, `½ × ${a} × ${a} × ${n}`, `${a} × 2 × ${n}`] : [`${a} × 2`, `½ × ${a} × ${a}`, `${a} + 3`], extra:[a * n, a * 2 * n, a + 3]}; },
+      fence(){ const [a, b, c] = tri(), p = level === 1 ? 0 : pick([20, 25, 50, 80, 100, 120]);
+        if (!p) return {story:`สวนรูปสามเหลี่ยม มีด้านยาว ${a} ม. ${b} ม. และ ${c} ม.<br>ต้องใช้รั้วล้อม<b>รอบ</b>สวนยาวกี่เมตร`, unit:"ม.", expr:`${a} + ${b} + ${c}`, wrongE:[`${a} × ${b} × ${c}`, `½ × ${a} × ${b}`, `${a} + ${b}`], extra:[a + b, a * b / 2, a + c]};
+        return {story:`สวนรูปสามเหลี่ยม มีด้านยาว ${a} ม. ${b} ม. และ ${c} ม. ล้อมรั้วรอบสวน ค่ารั้วเมตรละ ${p} บาท<br>ต้องจ่ายค่ารั้วกี่บาท`, unit:"บาท", expr:`(${a} + ${b} + ${c}) × ${p}`, wrongE:[`${a} + ${b} + ${c} + ${p}`, `½ × ${a} × ${b} × ${p}`, `(${a} + ${b}) × ${p}`], extra:[a + b + c, (a + b) * p, (a + b + c) * p + p]}; },
+      miss(){ const [a, b, c] = tri(), s = a + b + c; return {story:`ที่ดินรูปสามเหลี่ยม ล้อมรั้วรอบยาว ${s} ม. ด้านหนึ่งยาว ${a} ม. อีกด้านยาว ${b} ม.<br>ด้านที่<b>สาม</b>ยาวกี่เมตร`, unit:"ม.", expr:`${s} − ${a} − ${b}`, wrongE:[`${s} − ${a} + ${b}`, `${a} + ${b}`, `${s} ÷ 3`], extra:[a + b, s - a, s + a + b]}; },
+      lawn(){ const [b, h] = bh(24), p = pick([15, 20, 25, 30, 40, 50]); return {story:`สนามรูปสามเหลี่ยม ฐานยาว ${b} ม. สูง ${h} ม. ปูหญ้าราคาตารางเมตรละ ${p} บาท<br>ต้องจ่ายค่าหญ้ากี่บาท`, unit:"บาท", expr:`½ × ${b} × ${h} × ${p}`, wrongE:[`${b} × ${h} × ${p}`, `(${b} + ${h}) × ${p}`, `½ × ${b} × ${h} + ${p}`], extra:[b * h * p, b * h / 2, (b + h) * p]}; },
+      flagN(){ const [b, h] = bh(24), n = rand(3, 12); return {story:`โรงเรียนทำธงสามเหลี่ยม ${n} ผืน แต่ละผืนฐาน ${b} ซม. สูง ${h} ซม.<br>ใช้ผ้า<b>รวม</b>กี่ตารางเซนติเมตร`, unit:"ตร.ซม.", expr:`½ × ${b} × ${h} × ${n}`, wrongE:[`${b} × ${h} × ${n}`, `½ × ${b} × ${h} + ${n}`, `(${b} + ${h}) × ${n}`], extra:[b * h * n, b * h / 2, (b + h) * n]}; },
+      cut(){ const w = rand(4, 15) * 2, l = rand(6, 20); return {story:`กระดาษรูปสี่เหลี่ยมผืนผ้า กว้าง ${w} ซม. ยาว ${l} ซม. ตัดเป็นรูปสามเหลี่ยมฐานยาว ${l} ซม. สูง ${w} ซม. ออกไป 1 รูป<br>กระดาษ<b>เหลือ</b>กี่ตารางเซนติเมตร`, unit:"ตร.ซม.", expr:`(${l} × ${w}) − (½ × ${l} × ${w})`, wrongE:[`${l} × ${w}`, `(${l} × ${w}) + (½ × ${l} × ${w})`, `(${l} + ${w}) × 2 − ${l}`], extra:[l * w, l * w * 1.5, l + w]}; },
+      height(){ const [b, h] = bh(24), A = b * h / 2; return {story:`ป้ายรูปสามเหลี่ยม มีพื้นที่ ${L(A)} ตร.ซม. ฐานยาว ${b} ซม.<br>ป้ายนี้<b>สูง</b>กี่เซนติเมตร`, unit:"ซม.", expr:`(${A} × 2) ÷ ${b}`, wrongE:[`${A} ÷ ${b}`, `${A} × ${b}`, `${A} − ${b}`], extra:[A / b, A - b, 2 * h]}; },
+      compare(){ for (;;){ const [b1, h1] = bh(20), [b2, h2] = bh(20), A1 = b1 * h1 / 2, A2 = b2 * h2 / 2; if (A1 !== A2){ const big = A1 > A2;
+          return {story:`ที่ดินแปลง ก เป็นรูปสามเหลี่ยม ฐาน ${b1} ม. สูง ${h1} ม. · แปลง ข ฐาน ${b2} ม. สูง ${h2} ม.<br>แปลงที่ใหญ่กว่า มีพื้นที่<b>มากกว่า</b>อีกแปลงกี่ตารางเมตร`, unit:"ตร.ม.",
+            expr: big ? `(½ × ${b1} × ${h1}) − (½ × ${b2} × ${h2})` : `(½ × ${b2} × ${h2}) − (½ × ${b1} × ${h1})`, wrongE:[`(½ × ${b1} × ${h1}) + (½ × ${b2} × ${h2})`, `(${b1} × ${h1}) − (${b2} × ${h2})`, `(${b1} + ${h1}) − (${b2} + ${h2})`], extra:[A1 + A2, Math.abs(b1 * h1 - b2 * h2), Math.abs(A1 - A2) + 2]}; } } },
+      fenceIso(){ for (;;){ const l = rand(8, 30), b = rand(5, 2 * l - 1), p = pick([50, 60, 75, 100]); if (b !== l) return {story:`ที่ดินรูปสามเหลี่ยมหน้าจั่ว ด้านที่เท่ากันยาวด้านละ ${l} ม. ฐานยาว ${b} ม. ล้อมรั้ว 1 รอบ ค่ารั้วเมตรละ ${p} บาท<br>ต้องจ่ายค่ารั้วกี่บาท`, unit:"บาท", expr:`((${l} × 2) + ${b}) × ${p}`, wrongE:[`(${l} + ${b}) × ${p}`, `½ × ${l} × ${b} × ${p}`, `((${b} × 2) + ${l}) × ${p}`], extra:[(l + b) * p, (2 * b + l) * p, 2 * l + b]}; } }
+    };
+    function next(){
+      if (idx >= N){ ctx.finish({targetSec: 280}); return; }
+      const P = G[PLAN[level][idx]](), lbl = `งานที่ ${idx+1} จาก ${N}`;
+      P.ans = ev(P.expr);
+      const story = `<div class="order"><span class="tag">📐 ใบสั่งงาน</span>${P.story}</div>`;
+      const eList = uniq4(P.expr, P.wrongE.filter(e => e !== P.expr && Math.abs(ev(e) - P.ans) > 1e-9));
+      ctx.stage.innerHTML = story + `<div id="q"></div>`;
+      const area = /½/.test(P.expr) || P.unit.startsWith("ตร");
+      KIT.mcq(ctx, ctx.stage.querySelector("#q"), {label:lbl + " · ① เลือกวิธีคิด", html:"ควรคิดอย่างไร", options:eList, answer:eList.indexOf(P.expr), cols:1,
+        explain: area ? "งานนี้ใช้พื้นที่ = ½ × ฐาน × สูง" : "งานนี้ใช้ความยาวรอบรูป", onNext:() => step2(P, lbl, story)});
+    }
+    function step2(P, lbl, story){
+      const fmt = v => L(v) + " " + P.unit;
+      const list = uniq4(String(P.ans), P.extra.filter(v => v > 0 && Math.abs(v - P.ans) > 1e-9).map(String));
+      ctx.stage.innerHTML = story + `<div class="expr">${P.expr} = □</div><div id="q"></div>`;
+      KIT.mcq(ctx, ctx.stage.querySelector("#q"), {label:lbl + " · ② หาคำตอบ", html:"□ เท่ากับเท่าไร", options:list.map(fmt), answer:list.indexOf(String(P.ans)),
+        explain:`${P.expr} = ${fmt(P.ans)}`, onNext:done});
+    }
+    ctx.progress(0, N); ctx.say("รับใบสั่งงานแรก!");
+    next();
+  }
+});
+
+})();
+</script>
+</body>
+</html>

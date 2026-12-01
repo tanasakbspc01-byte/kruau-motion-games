@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>แข่งวิ่งเศษส่วน · คณิต ป.4</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css">
+<style>
+.pies{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:6px auto}
+.pie{width:min(40vw,150px);height:auto;overflow:visible}
+.pie .sl{fill:#FFF6E6;stroke:#7A5230;stroke-width:1.8;cursor:pointer;transition:fill .12s}
+.pie .sl.on{fill:var(--c)}
+.pies.ro{pointer-events:none}
+.big{display:inline-block;font-size:2.1rem;font-weight:700;color:var(--orange-deep);margin:0 .15em;vertical-align:middle}
+.meter{text-align:center;font-weight:700;font-size:1.1rem}
+.choice .frac{font-size:1.25em}
+.qtext .frac{font-size:1.15em}
+@media (max-width:520px){.pie{width:min(40vw,120px)}}
+
+.track{display:flex;flex-direction:column;gap:10px;width:min(94%,560px);margin:8px auto;padding:10px 12px;background:#14532D;border-radius:16px}
+.lane{position:relative;padding:22px 64px 4px 0}
+.ticks{display:flex;height:16px;border:2px solid #fff;border-radius:6px;overflow:hidden;background:#166534}
+.ticks i{flex:1;border-right:1px solid rgba(255,255,255,.6)}.ticks i:last-child{border-right:0}
+.ticks i.on{background:var(--c)}
+.rn{position:absolute;top:-2px;font-size:1.5rem;transform:scaleX(-1)}
+.lf{position:absolute;right:0;bottom:-4px;background:#fff;border-radius:10px;padding:0 6px;font-size:1.05rem}
+.cbox{display:inline-block;min-width:1.6em;border:3px dashed var(--orange);border-radius:10px;margin:0 .3em;vertical-align:middle;font-weight:700}
+.slots{display:flex;justify-content:center;align-items:center;gap:6px;margin:10px auto;flex-wrap:wrap}
+.slot{min-width:64px;min-height:64px;display:inline-flex;align-items:center;justify-content:center;border:3px dashed #CBD5E1;border-radius:14px;color:#94A3B8;font-weight:700;font-size:1.2rem;background:#fff}
+.slot.full{border:3px solid var(--orange);color:var(--ink);cursor:pointer}
+.lt{font-size:1.4rem;color:var(--orange-deep)}
+.pool .choice:disabled{opacity:.35}
+
+</style>
+</head>
+<body>
+<script src="kit.js"></script>
+<script>
+(function(){
+const {rand, pick, shuffle, gcd, frac: F} = KIT;
+const fs = (n, d) => `${n}/${d}`;
+const pie = (on, d, col, idx0 = 0) => { let s = `<svg viewBox="-54 -54 108 108" class="pie" style="--c:${col}">`; for (let i = 0; i < d; i++) { const a0 = -Math.PI / 2 + i * 2 * Math.PI / d, a1 = a0 + 2 * Math.PI / d, p = (a) => `${(50 * Math.cos(a)).toFixed(2)} ${(50 * Math.sin(a)).toFixed(2)}`; const on_ = (Array.isArray(on) ? on.includes(i) : i < on); s += d === 1 ? `<circle r="50" data-i="${idx0 + i}" class="sl${on_ ? " on" : ""}"/>` : `<path d="M0 0L${p(a0)}A50 50 0 0 1 ${p(a1)}Z" data-i="${idx0 + i}" class="sl${on_ ? " on" : ""}"/>`; } return s + `</svg>`; };
+const pies = (count, d, k, col) => `<div class="pies">${[...Array(k).keys()].map(j => pie(Math.max(0, Math.min(d, count - j * d)), d, col, j * d)).join("")}</div>`;
+const uniq4 = (right, cands) => { const o = [right]; for (const c of cands) if (o.length < 4 && c && !o.includes(c)) o.push(c); return shuffle(o); };
+const FH = s => String(s).replace(/(\d+)\/(\d+)/g, (m, a, b) => F(a, b));
+const N = 8;
+const PLAN = {1:["C","C","O","C","B","C","O","B"], 2:["C","O","C","B","C","O","C","B"], 3:["C","O","B","C","O","C","B","O"]};
+const val = s => { const [a, b] = s.split("/").map(Number); return a / b; };
+const cmp = (x, y) => { const [a, b] = x.split("/").map(Number), [c, d] = y.split("/").map(Number); return Math.sign(a * d - c * b); };
+const RC = ["#EF4444","#3B82F6","#22C55E","#A855F7"], RUN = ["🐇","🐢","🐎","🐆"];
+KIT.mount({
+  key:"f4-6-race", title:"แข่งวิ่งเศษส่วน", subtitle:"คณิตศาสตร์ ป.4 · บทที่ 6 เศษส่วน · 6.6 การเปรียบเทียบและเรียงลำดับเศษส่วน",
+  heroHTML:"ใครวิ่งได้<em>ไกลกว่า</em>? 🏁", heroDesc:"ลู่วิ่งยาวเท่ากัน ใครได้เศษส่วนมากกว่าก็ไปได้ไกลกว่า เปรียบเทียบ >, <, = และเรียงลำดับนักวิ่ง",
+  progIcon:"🏁",
+  howto:["ข้อเปรียบเทียบ: เลือก > < หรือ =","ข้อเรียงลำดับ: แตะเศษส่วนจาก<b>น้อยไปมาก</b> แตะซ้ำเพื่อเอาออก แล้วกด \"ตรวจ\"","ตัวส่วนเท่ากัน ดูตัวเศษ · ตัวเศษเท่ากัน ตัวส่วนน้อยกว่าจะมากกว่า · ตัวส่วนต่างกัน ทำให้ตัวส่วนเท่ากันก่อน"],
+  note:"ตัวส่วนเท่ากัน: ตัวเศษมากกว่าเศษส่วนมากกว่า · ตัวเศษเท่ากัน: ตัวส่วนน้อยกว่าเศษส่วนมากกว่า · ตัวส่วนเป็นพหุคูณกัน: ทำให้ตัวส่วนเท่ากันก่อน เช่น 2/3 = 4/6 > 3/6",
+  levels:{
+    1:{pill:N+" รอบ", color:"var(--green)", desc:"ตัวส่วนเท่ากัน มีลู่วิ่งช่วยดู"},
+    2:{pill:N+" รอบ", color:"var(--blue)", desc:"ตัวเศษเท่ากัน หรือตัวส่วนเป็นพหุคูณกัน"},
+    3:{pill:N+" รอบ", color:"var(--purple)", desc:"ปนทุกแบบ ไม่มีรูปช่วย เรียง 4 จำนวน"}
+  },
+  play(level, ctx){
+    let idx = 0;
+    const done = () => { idx++; ctx.progress(idx, N); next(); };
+    const lbl = () => `รอบที่ ${idx+1} จาก ${N}`;
+    const pic = level < 3;
+    function set(k){
+      for (let g = 0; g < 200; g++){
+        const kind = level === 1 ? "D" : level === 2 ? pick(["D","N","M","M"]) : pick(["D","N","M","M","M"]);
+        let o = [];
+        if (kind === "D"){ const d = rand(k > 2 ? 6 : 3, 12); o = shuffle([...Array(d - 1).keys()].map(i => i + 1)).slice(0, k).map(n => fs(n, d)); }
+        else if (kind === "N"){ const n = rand(1, 5); o = shuffle([...Array(12 - n).keys()].map(i => i + n + 1)).slice(0, k).map(d => fs(n, d)); }
+        else { const d = rand(2, 4), dens = k > 2 && d * 4 <= 16 ? [d, d * 2, d * 4] : [d, d * 2]; o = [...Array(k).keys()].map(i => { const D = i < 2 ? dens[i] : pick(dens); return fs(rand(1, D - 1), D); }); }
+        const vs = o.map(val);
+        if (o.length === k && new Set(o).size === k && (k === 2 || new Set(vs.map(v => v.toFixed(6))).size === k)) return o;
+      }
+    }
+    const track = list => `<div class="track">${list.map((s, i) => { const [a, b] = s.split("/").map(Number); return `<div class="lane" style="--c:${RC[i]}"><div class="ticks">${[...Array(b).keys()].map(j => `<i class="${j < a ? "on" : ""}"></i>`).join("")}</div><span class="rn" style="left:calc((100% - 64px) * ${a / b} - 14px)">${RUN[i]}</span><b class="lf">${F(a, b)}</b></div>`; }).join("")}</div>`;
+    function next(){
+      if (idx >= N){ ctx.finish({targetSec: 200}); return; }
+      const k = PLAN[level][idx];
+      if (k === "C") return compare(); if (k === "O") return order(); return best();
+    }
+    function compare(){
+      let [x, y] = set(2);
+      if (level > 1 && Math.random() < .2){ const [a, b] = x.split("/").map(Number), m = rand(2, 3); y = fs(a * m, b * m); if (b * m > 24) y = fs(a * 2, b * 2); }
+      const c = cmp(x, y), opts = [">", "<", "="], right = c > 0 ? 0 : c < 0 ? 1 : 2;
+      ctx.stage.innerHTML = `${pic ? track([x, y]) : ""}<div id="q"></div>`;
+      KIT.mcq(ctx, ctx.stage.querySelector("#q"), {label:lbl() + " · เปรียบเทียบ", html:`<span class="big">${FH(x)}</span> <span class="cbox">?</span> <span class="big">${FH(y)}</span>`, options:opts, answer:right, cols:3,
+        explain: why(x, y, opts[right]), onNext:done});
+    }
+    function why(x, y, sg){
+      const [a, b] = x.split("/").map(Number), [c, d] = y.split("/").map(Number);
+      if (b === d) return `ตัวส่วนเท่ากัน ดูตัวเศษ ${a} กับ ${c} → ${a}/${b} ${sg} ${c}/${d}`;
+      if (a === c) return `ตัวเศษเท่ากัน ตัวส่วนน้อยกว่ามีค่ามากกว่า → ${a}/${b} ${sg} ${c}/${d}`;
+      if (d % b === 0) return `${a}/${b} = ${a * d / b}/${d} จึง ${a}/${b} ${sg} ${c}/${d}`;
+      if (b % d === 0) return `${c}/${d} = ${c * b / d}/${b} จึง ${a}/${b} ${sg} ${c}/${d}`;
+      return `${a}/${b} ${sg} ${c}/${d}`;
+    }
+    function order(){
+      const k = level === 3 ? 4 : 3, list = set(k), sorted = list.slice().sort(cmp), picked = []; let miss = 0, lock = false;
+      ctx.stage.innerHTML = `<div class="qcard"><div class="qlabel">${lbl()} · เรียงลำดับ</div><div class="qtext">แตะเรียงจาก<b>น้อยไปมาก</b> 🏁</div></div>
+        ${pic ? track(list) : ""}<div class="slots" id="sl"></div><div class="choices pool" id="pl" style="grid-template-columns:repeat(${k},1fr)"></div>
+        <div class="row"><button class="btn ghost" type="button" id="clr">ล้าง</button><button class="btn" type="button" id="ok">ตรวจ</button></div>`;
+      const $ = s => ctx.stage.querySelector(s);
+      const draw = () => {
+        $("#sl").innerHTML = [...Array(k).keys()].map(i => `<span class="slot${picked[i] != null ? " full" : ""}" data-i="${i}">${picked[i] != null ? FH(list[picked[i]]) : i + 1}</span>`).join('<b class="lt">&lt;</b>');
+        $("#pl").innerHTML = list.map((s, i) => `<button class="choice" type="button" data-i="${i}" ${picked.includes(i) ? "disabled" : ""} style="--c:${pic ? RC[i] : "var(--orange)"}">${pic ? RUN[i] + " " : ""}${FH(s)}</button>`).join("");
+      };
+      draw();
+      $("#pl").onclick = e => { const b = e.target.closest(".choice"); if (!b || lock || b.disabled) return; picked.push(+b.dataset.i); KIT.sfx.tap(); draw(); };
+      $("#sl").onclick = e => { const s = e.target.closest(".slot.full"); if (!s || lock) return; picked.splice(+s.dataset.i, 1); draw(); };
+      $("#clr").onclick = () => { if (!lock){ picked.length = 0; draw(); } };
+      const q = `เรียงจากน้อยไปมาก: ${list.map(FH).join(", ")}`, a = sorted.map(FH).join(" < ");
+      $("#ok").onclick = () => {
+        if (lock) return;
+        if (picked.length < k){ ctx.say("แตะให้ครบทุกตัวก่อนนะ"); return; }
+        if (picked.every((p, i) => cmp(list[p], sorted[i]) === 0)){ lock = true; ctx.record({q, a, score: miss ? .5 : 1}); ctx.correct(miss ? 50 : 100, `${sorted.join(" < ")} 🏁`); ctx.after(1300, done); return; }
+        miss++;
+        if (miss < 2){ ctx.wrong("ยังเรียงไม่ถูก ลองเทียบทีละคู่ (เหลืออีก 1 ครั้ง)"); picked.length = 0; draw(); return; }
+        lock = true; ctx.wrong(null); ctx.record({q, a, score:0});
+        picked.length = 0; sorted.forEach(s => picked.push(list.indexOf(s))); draw();
+        ctx.reveal(`📖 เฉลย: ${sorted.join(" < ")}`);
+        const nx = document.createElement("div"); nx.className = "mcq-next"; nx.innerHTML = `<button class="btn" type="button">ไปข้อต่อไป ▶</button>`; ctx.stage.appendChild(nx); nx.firstChild.onclick = () => { nx.remove(); done(); };
+      };
+    }
+    function best(){
+      const list = set(4), most = Math.random() < .5, s = list.slice().sort(cmp), right = most ? s[3] : s[0];
+      ctx.stage.innerHTML = `${pic ? track(list) : ""}<div id="q"></div>`;
+      KIT.mcq(ctx, ctx.stage.querySelector("#q"), {label:lbl() + " · หาแชมป์", html: most ? "นักวิ่งคนไหนวิ่งได้<b>ไกลที่สุด</b> (เศษส่วนมากที่สุด)" : "นักวิ่งคนไหนวิ่งได้<b>น้อยที่สุด</b> (เศษส่วนน้อยที่สุด)",
+        options:list.map((x, i) => (pic ? RUN[i] + " " : "") + FH(x)), answer:list.indexOf(right), explain:`เรียงได้ ${s.join(" < ")}`, onNext:done});
+    }
+    ctx.progress(0, N); ctx.say("เข้าเส้นสตาร์ต!");
+    next();
+  }
+});
+
+})();
+</script>
+</body>
+</html>

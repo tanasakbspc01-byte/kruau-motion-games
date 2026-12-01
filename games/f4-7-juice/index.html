@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ร้านน้ำผลไม้ผสม · คณิต ป.4</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css">
+<style>
+.pies{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:6px auto}
+.pie{width:min(40vw,150px);height:auto;overflow:visible}
+.pie .sl{fill:#FFF6E6;stroke:#7A5230;stroke-width:1.8;cursor:pointer;transition:fill .12s}
+.pie .sl.on{fill:var(--c)}
+.pies.ro{pointer-events:none}
+.big{display:inline-block;font-size:2.1rem;font-weight:700;color:var(--orange-deep);margin:0 .15em;vertical-align:middle}
+.meter{text-align:center;font-weight:700;font-size:1.1rem}
+.choice .frac{font-size:1.25em}
+.qtext .frac{font-size:1.15em}
+@media (max-width:520px){.pie{width:min(40vw,120px)}}
+
+.cups{display:flex;justify-content:center;align-items:flex-end;gap:10px;margin:8px auto;flex-wrap:wrap}
+.cup{display:flex;flex-direction:column;width:64px;height:150px;border:3px solid #475569;border-top:0;border-radius:0 0 18px 18px;overflow:hidden;background:rgba(255,255,255,.7)}
+.cup i{flex:1;border-top:1px dashed #94A3B8}
+.cup i.on{background:var(--c)}
+.cup i.cut{background:repeating-linear-gradient(45deg,var(--c) 0 5px,#fff 5px 10px);opacity:.55}
+.eq{font-size:1.8rem;font-weight:700;color:var(--orange-deep);align-self:center}
+.cupcap{text-align:center;font-weight:700;color:#166534}
+.whole{font-size:1.25em;margin-right:.12em;vertical-align:middle}
+@media (max-width:520px){.cup{width:52px;height:120px}}
+
+</style>
+</head>
+<body>
+<script src="kit.js"></script>
+<script>
+(function(){
+const {rand, pick, shuffle, gcd, frac: F} = KIT;
+const fs = (n, d) => `${n}/${d}`;
+const pie = (on, d, col, idx0 = 0) => { let s = `<svg viewBox="-54 -54 108 108" class="pie" style="--c:${col}">`; for (let i = 0; i < d; i++) { const a0 = -Math.PI / 2 + i * 2 * Math.PI / d, a1 = a0 + 2 * Math.PI / d, p = (a) => `${(50 * Math.cos(a)).toFixed(2)} ${(50 * Math.sin(a)).toFixed(2)}`; const on_ = (Array.isArray(on) ? on.includes(i) : i < on); s += d === 1 ? `<circle r="50" data-i="${idx0 + i}" class="sl${on_ ? " on" : ""}"/>` : `<path d="M0 0L${p(a0)}A50 50 0 0 1 ${p(a1)}Z" data-i="${idx0 + i}" class="sl${on_ ? " on" : ""}"/>`; } return s + `</svg>`; };
+const pies = (count, d, k, col) => `<div class="pies">${[...Array(k).keys()].map(j => pie(Math.max(0, Math.min(d, count - j * d)), d, col, j * d)).join("")}</div>`;
+const uniq4 = (right, cands) => { const o = [right]; for (const c of cands) if (o.length < 4 && c && !o.includes(c)) o.push(c); return shuffle(o); };
+const FH = s => String(s).replace(/(\d+)\/(\d+)/g, (m, a, b) => F(a, b));
+const N = 8;
+const PLAN = {1:["A","S","A","M","S","A","S","M"], 2:["A","X","S","M","X","S","X","M"], 3:["X","Y","M","X","W","Y","M","W"]};
+const val = s => { const [a, b] = s.split("/").map(Number); return a / b; };
+const mixH = (w, n, d) => n ? `${w ? `<b class="whole">${w}</b>` : ""}${F(n, d)}` : `<b class="whole">${w}</b>`;
+KIT.mount({
+  key:"f4-7-juice", title:"ร้านน้ำผลไม้ผสม", subtitle:"คณิตศาสตร์ ป.4 · บทที่ 6 เศษส่วน · 6.7 การบวก การลบเศษส่วน",
+  heroHTML:"ผสมน้ำผลไม้ให้ได้<em>ตามสูตร</em> 🧃", heroDesc:"เทน้ำส้ม 2/8 แก้ว กับน้ำแตงโม 3/8 แก้ว ได้น้ำผลไม้รวม 5/8 แก้ว · ตัวส่วนเท่ากัน บวกลบเฉพาะตัวเศษ",
+  progIcon:"🧃",
+  howto:["ตัวส่วนเท่ากัน: บวกหรือลบเฉพาะตัวเศษ ตัวส่วนเท่าเดิม","ตัวส่วนไม่เท่ากัน: ทำให้ตัวส่วนเท่ากันก่อน เช่น 1/4 = 2/8","ข้อเติมตัวเลข: ใช้แป้นตัวเลขแล้วกด \"ตอบ\""],
+  note:"2/8 + 3/8 = (2+3)/8 = 5/8 · ตัวส่วนไม่บวกกันนะ! · 1/4 + 3/8 → 2/8 + 3/8 = 5/8 · จำนวนคละ: บวกจำนวนนับกับจำนวนนับ เศษส่วนกับเศษส่วน",
+  levels:{
+    1:{pill:N+" แก้ว", color:"var(--green)", desc:"บวก ลบ ตัวส่วนเท่ากัน มีแก้วช่วยดู"},
+    2:{pill:N+" แก้ว", color:"var(--blue)", desc:"ตัวส่วนเป็นพหุคูณกัน เช่น 1/3 + 2/6"},
+    3:{pill:N+" แก้ว", color:"var(--purple)", desc:"จำนวนคละ ลบออกจาก 1 และไม่มีรูปช่วย"}
+  },
+  play(level, ctx){
+    let idx = 0;
+    const done = () => { idx++; ctx.progress(idx, N); next(); };
+    const lbl = () => `แก้วที่ ${idx+1} จาก ${N}`;
+    const pic = level < 3;
+    const cupH = (x, dd, col, cut = 0) => `<div class="cup">${[...Array(dd).keys()].reverse().map(i => `<i class="${i < x ? "on" : ""}${cut && i >= x - cut && i < x ? " cut" : ""}" style="--c:${col}"></i>`).join("")}</div>`;
+    const cups = (parts, d) => `<div class="cups">${parts.map(([x, col, cut]) => cupH(x, d, col, cut)).join('<span class="eq">+</span>')}</div>`;
+    function next(){
+      if (idx >= N){ ctx.finish({targetSec: 220}); return; }
+      const k = PLAN[level][idx];
+      if (k === "A") return same(true); if (k === "S") return same(false); if (k === "X") return mult(); if (k === "Y") return mixed(); if (k === "W") return fromOne();
+      return mcq();
+    }
+    function same(add){
+      const d = rand(4, level === 1 ? 10 : 12);
+      let a, b; if (add){ a = rand(1, d - 2); b = rand(1, d - 1 - a); } else { a = rand(3, d); b = rand(1, a - 1); }
+      const r = add ? a + b : a - b, op = add ? "+" : "−";
+      ctx.stage.innerHTML = `${pic ? (add ? cups([[a, "#F97316"], [b, "#EC4899"]], d) : `<div class="cups">${cupH(a, d, "#F97316", b)}</div>`) : ""}<div id="q"></div>`;
+      KIT.keypad(ctx, ctx.stage.querySelector("#q"), {label:lbl() + (add ? " · เทรวมกัน" : " · ดื่มไป"), html:`<span class="big">${F(a,d)} ${op} ${F(b,d)} = ${F("□",d)}</span>`,
+        answer:r, hint:`ตัวส่วนเท่ากัน ${add ? "บวก" : "ลบ"}เฉพาะตัวเศษ ${a} ${op} ${b}`, explain:`(${a} ${op} ${b})/${d} = ${r}/${d}`, onNext:done});
+    }
+    function mult(){
+      const d = rand(2, 5), m = rand(2, level === 2 ? 3 : 4), D = d * m, add = Math.random() < .6;
+      const a = rand(1, d - 1), A = a * m;
+      let b; if (add){ if (D - A < 1) return mult(); b = rand(1, D - A); } else { b = rand(1, A - 1); }
+      const r = add ? A + b : A - b, op = add ? "+" : "−", first = Math.random() < .5 || !add;
+      const L = first ? `${F(a,d)} ${op} ${F(b,D)}` : `${F(b,D)} ${op} ${F(a,d)}`;
+      ctx.stage.innerHTML = `${pic ? `<div class="cups">${cupH(a, d, "#22C55E")}<span class="eq">=</span>${cupH(A, D, "#22C55E")}<span class="eq">${op}</span>${cupH(b, D, "#3B82F6")}</div><div class="cupcap">${a}/${d} เท่ากับ ${A}/${D}</div>` : ""}<div id="q"></div>`;
+      KIT.keypad(ctx, ctx.stage.querySelector("#q"), {label:lbl() + " · ตัวส่วนไม่เท่ากัน", html:`<span class="big">${L} = ${F("□",D)}</span>`,
+        answer:r, hint:`เปลี่ยน ${a}/${d} เป็น ?/${D} ก่อน`, explain:`${a}/${d} = ${A}/${D} → ${first ? `${A} ${op} ${b}` : `${b} + ${A}`} = ${r} → ${r}/${D}`, onNext:done});
+    }
+    function mcq(){
+      const d = level === 1 ? rand(4, 10) : rand(3, 6) * 2, add = Math.random() < .6;
+      let a, b; if (add){ a = rand(1, d - 2); b = rand(1, d - 1 - a); } else { a = rand(3, d - 1); b = rand(1, a - 1); }
+      const r = add ? a + b : a - b, op = add ? "+" : "−", right = fs(r, d);
+      const list = uniq4(right, [add ? fs(a + b, d + d) : fs(a - b, 0), fs(r + 1, d), fs(Math.max(1, r - 1), d), fs(r, d + 1), fs(add ? a * b : a + b, d)].filter(s => !/\/0$/.test(s) && val(s) !== r / d));
+      KIT.mcq(ctx, ctx.stage, {label:lbl() + " · เลือกคำตอบ", html:`<span class="big">${F(a,d)} ${op} ${F(b,d)}</span> = ?`, options:list.map(FH), answer:list.indexOf(right),
+        explain:`ตัวส่วนเท่ากัน ${add ? "บวก" : "ลบ"}เฉพาะตัวเศษ (${a} ${op} ${b})/${d} = ${r}/${d} · ห้ามเอาตัวส่วนมา${add ? "บวก" : "ลบ"}กันนะ`, onNext:done});
+    }
+    function mixed(){
+      const d = rand(3, 8), add = Math.random() < .6;
+      let w1 = rand(1, 4), w2 = rand(1, 3), n1, n2;
+      if (add){ n1 = rand(1, d - 2); n2 = rand(1, d - 1 - n1); } else { if (w1 <= w2) w1 = w2 + rand(1, 2); n1 = rand(2, d - 1); n2 = rand(1, n1 - 1); }
+      const W = add ? w1 + w2 : w1 - w2, Nn = add ? n1 + n2 : n1 - n2, op = add ? "+" : "−", askW = Math.random() < .5;
+      KIT.keypad(ctx, ctx.stage, {label:lbl() + " · จำนวนคละ", html:`<span class="big">${mixH(w1,n1,d)} ${op} ${mixH(w2,n2,d)}</span><br>= <span class="big">${askW ? `<b class="whole">□</b>${F(Nn,d)}` : mixH(W, "□", d)}</span>`,
+        answer: askW ? W : Nn, hint: askW ? `${add ? "บวก" : "ลบ"}จำนวนนับ ${w1} ${op} ${w2}` : `${add ? "บวก" : "ลบ"}ตัวเศษ ${n1} ${op} ${n2}`, explain:`จำนวนนับ ${w1} ${op} ${w2} = ${W} · เศษส่วน ${n1}/${d} ${op} ${n2}/${d} = ${Nn}/${d}`, onNext:done});
+    }
+    function fromOne(){
+      const d = rand(3, 12), a = rand(1, d - 1), right = fs(d - a, d);
+      const list = uniq4(right, [fs(a, d), fs(1 - 0, d), fs(d - a, d - 1), fs(d - a + 1, d), fs(d + a, d)].filter(s => val(s) !== (d - a) / d));
+      KIT.mcq(ctx, ctx.stage, {label:lbl() + " · เหลือเท่าไร", html:`น้ำผลไม้เต็ม 1 เหยือก เทไป <span class="big">${F(a,d)}</span> เหยือก<br>เหลือกี่เหยือก`, options:list.map(FH), answer:list.indexOf(right),
+        explain:`1 = ${d}/${d} → ${d}/${d} − ${a}/${d} = ${d - a}/${d}`, onNext:done});
+    }
+    ctx.progress(0, N); ctx.say("ร้านเปิดแล้ว!");
+    next();
+  }
+});
+
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>สวนดอกไม้ 100 ช่อง · คณิต ป.5</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css">
+<style>
+.pies{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:6px auto}
+.pie{width:min(40vw,150px);height:auto;overflow:visible}
+.pie .sl{fill:#FFF6E6;stroke:#7A5230;stroke-width:1.8;cursor:pointer;transition:fill .12s}
+.pie .sl.on{fill:var(--c)}
+.pies.ro{pointer-events:none}
+.big{display:inline-block;font-size:2.1rem;font-weight:700;color:var(--orange-deep);margin:0 .15em;vertical-align:middle}
+.meter{text-align:center;font-weight:700;font-size:1.1rem}
+.choice .frac{font-size:1.25em}
+.qtext .frac{font-size:1.15em}
+@media (max-width:520px){.pie{width:min(40vw,120px)}}
+
+.g100{display:grid;grid-template-columns:repeat(10,1fr);gap:2px;width:min(88vw,340px);margin:6px auto;padding:6px;background:#78350F;border-radius:12px}
+.g100 .gc{aspect-ratio:1;border:0;border-radius:4px;background:#D9F99D;padding:0;cursor:pointer;min-width:0}
+.g100 .gc.on{background:var(--c)}
+.g100.ro{pointer-events:none}
+
+</style>
+</head>
+<body>
+<script src="kit.js"></script>
+<script>
+(function(){
+const {rand, pick, shuffle, gcd, frac: F} = KIT;
+const fs = (n, d) => `${n}/${d}`;
+const pie = (on, d, col, idx0 = 0) => { let s = `<svg viewBox="-54 -54 108 108" class="pie" style="--c:${col}">`; for (let i = 0; i < d; i++) { const a0 = -Math.PI / 2 + i * 2 * Math.PI / d, a1 = a0 + 2 * Math.PI / d, p = (a) => `${(50 * Math.cos(a)).toFixed(2)} ${(50 * Math.sin(a)).toFixed(2)}`; const on_ = (Array.isArray(on) ? on.includes(i) : i < on); s += d === 1 ? `<circle r="50" data-i="${idx0 + i}" class="sl${on_ ? " on" : ""}"/>` : `<path d="M0 0L${p(a0)}A50 50 0 0 1 ${p(a1)}Z" data-i="${idx0 + i}" class="sl${on_ ? " on" : ""}"/>`; } return s + `</svg>`; };
+const pies = (count, d, k, col) => `<div class="pies">${[...Array(k).keys()].map(j => pie(Math.max(0, Math.min(d, count - j * d)), d, col, j * d)).join("")}</div>`;
+const uniq4 = (right, cands) => { const o = [right]; for (const c of cands) if (o.length < 4 && c && !o.includes(c)) o.push(c); return shuffle(o); };
+const FH = s => String(s).replace(/(\d+)\/(\d+)/g, (m, a, b) => F(a, b));
+const N = 8;
+const PLAN = {1:["G","P","W","G","P","W","G","P"], 2:["G","F","P","W","F","G","F","P"], 3:["F","D","G","F","X","D","P","X"]};
+const grid = (on, edit, col = "#22C55E") => `<div class="g100${edit ? "" : " ro"}" style="--c:${col}">${[...Array(100).keys()].map(i => `<button type="button" class="gc${i < on ? " on" : ""}" data-i="${i}" aria-label="ช่อง ${i+1}"></button>`).join("")}</div>`;
+KIT.mount({
+  key:"p5-1-garden", title:"สวนดอกไม้ 100 ช่อง", subtitle:"คณิตศาสตร์ ป.5 · บทที่ 5 ร้อยละ · 5.1 การอ่านและการเขียนร้อยละ หรือเปอร์เซ็นต์",
+  heroHTML:"ปลูกดอกไม้ให้ได้<em>ร้อยละ</em>ตามสั่ง 🌷", heroDesc:"สวนมี 100 ช่อง ปลูก 35 ช่อง = 35 ใน 100 = 35/100 = ร้อยละ 35 = 35%",
+  progIcon:"🌷",
+  howto:["ร้อยละ คือ เศษส่วนที่มีตัวส่วนเป็น 100 เช่น 35/100 อ่านว่า ร้อยละสามสิบห้า หรือ สามสิบห้าเปอร์เซ็นต์ เขียน 35%","ข้อปลูกดอกไม้: แตะช่องสุดท้ายที่ต้องการ ระบบจะปลูกให้ตั้งแต่ช่องแรกถึงช่องนั้น แล้วกด \"ปลูก\"","เศษส่วนตัวส่วนไม่ใช่ 100 ให้ทำตัวส่วนเป็น 100 ก่อน เช่น 3/4 = 75/100 = 75%"],
+  note:"ร้อยละ 35 = 35% = 35/100 · 1/2 = 50% · 1/4 = 25% · 3/4 = 75% · 1/5 = 20% · 1/10 = 10% · 0.35 = 35/100 = 35%",
+  levels:{
+    1:{pill:N+" แปลง", color:"var(--green)", desc:"อ่าน เขียน ร้อยละจากตาราง 100 ช่อง"},
+    2:{pill:N+" แปลง", color:"var(--blue)", desc:"เปลี่ยนเศษส่วนเป็นร้อยละ เช่น 3/5 = □%"},
+    3:{pill:N+" แปลง", color:"var(--purple)", desc:"ทศนิยม ↔ ร้อยละ และเปลี่ยนร้อยละเป็นเศษส่วน"}
+  },
+  play(level, ctx){
+    let idx = 0;
+    const done = () => { idx++; ctx.progress(idx, N); next(); };
+    const lbl = () => `แปลงที่ ${idx+1} จาก ${N}`;
+    const P = () => level === 1 ? rand(1, 9) * 10 + pick([0, 0, 5, rand(1, 9)]) : rand(3, 97);
+    const FR = [[1,2],[1,4],[3,4],[1,5],[2,5],[3,5],[4,5],[1,10],[3,10],[7,10],[9,10],[1,20],[3,20],[7,20],[11,20],[1,25],[4,25],[12,25],[1,50],[9,50],[21,50],[17,20],[6,25]];
+    function next(){
+      if (idx >= N){ ctx.finish({targetSec: 190}); return; }
+      const k = PLAN[level][idx];
+      return {G:read, P:paint, W:words, F:frac, D:dec, X:toFrac}[k]();
+    }
+    function read(){
+      const p = Math.min(99, P()), col = pick(["#22C55E","#EC4899","#F59E0B","#8B5CF6"]), r = `${p}%`;
+      const list = uniq4(r, [`${100 - p}%`, `${p + 10 > 99 ? p - 10 : p + 10}%`, `${(p % 10) * 10 + Math.floor(p / 10)}%`, `${p + 1}%`, `${Math.max(1, p - 1)}%`]);
+      ctx.stage.innerHTML = `${grid(p, false, col)}<div id="q"></div>`;
+      KIT.mcq(ctx, ctx.stage.querySelector("#q"), {label:lbl() + " · อ่านสวน", html:`ปลูกดอกไม้ไปกี่เปอร์เซ็นต์ของสวน`, options:list, answer:list.indexOf(r),
+        explain:`ปลูก ${p} ช่อง จาก 100 ช่อง = ${p}/100 = ${p}%`, onNext:done});
+    }
+    function paint(){
+      const p = Math.min(99, P()); let on = 0, miss = 0, lock = false;
+      const asWord = level > 1 && Math.random() < .5, ask = asWord ? `ร้อยละ ${p}` : `${p}%`;
+      ctx.stage.innerHTML = `<div class="qcard"><div class="qlabel">${lbl()} · ปลูกดอกไม้</div><div class="qtext">ปลูกดอกไม้ให้ได้ <span class="big">${ask}</span> ของสวน</div></div>
+        <div id="gg"></div><div class="meter" id="m"></div><div class="row"><button class="btn ghost" type="button" id="clr">ล้าง</button><button class="btn" type="button" id="send">ปลูก 🌷</button></div>`;
+      const $ = s => ctx.stage.querySelector(s);
+      const draw = () => { $("#gg").innerHTML = grid(on, !lock, "#EC4899"); $("#m").innerHTML = `ปลูกแล้ว ${on} ช่อง = ${F(on, 100)} = ${on}%`; };
+      draw();
+      $("#gg").onclick = e => { if (lock) return; const c = e.target.closest(".gc"); if (!c) return; const i = +c.dataset.i; on = on === i + 1 ? i : i + 1; KIT.sfx.tap(); draw(); };
+      $("#clr").onclick = () => { if (!lock){ on = 0; draw(); } };
+      $("#send").onclick = () => {
+        if (lock) return; const q = `ปลูกดอกไม้ ${ask}`, a = `${p} ช่อง จาก 100 ช่อง`;
+        if (on === p){ lock = true; draw(); ctx.record({q, a, score: miss ? .5 : 1}); ctx.correct(miss ? 50 : 100, `${p} ใน 100 = ${p}% 🌷`); ctx.after(1100, done); return; }
+        miss++;
+        if (miss < 2){ ctx.wrong(`ตอนนี้ ${on} ช่อง ${on > p ? "มากเกินไป" : "ยังน้อยไป"} · แถวละ 10 ช่องนะ (เหลืออีก 1 ครั้ง)`); return; }
+        lock = true; on = p; draw(); ctx.wrong(null); ctx.record({q, a, score:0});
+        ctx.reveal(`📖 เฉลย: ${ask} = ${p} ช่องจาก 100 ช่อง (${Math.floor(p / 10)} แถวเต็ม กับอีก ${p % 10} ช่อง)`); ctx.after(3600, done);
+      };
+    }
+    function words(){
+      const p = Math.min(99, P()), mode = pick(["w","s","f"]);
+      const forms = {w:`ร้อยละ ${p}`, s:`${p}%`, f:`${p}/100`};
+      const give = forms[mode], askMode = pick(Object.keys(forms).filter(k => k !== mode)), right = forms[askMode];
+      const alt = askMode === "w" ? [`ร้อยละ ${100 - p}`, `ร้อยละ ${p * 10 > 999 ? p + 1 : p * 10}`, `ร้อยละ ${p + 1}`, `ร้อยละ ${Math.max(1, p - 10)}`] : askMode === "s" ? [`${100 - p}%`, `${p / 10}%`, `${p + 1}%`, `${Math.max(1, p - 10)}%`] : [`${p}/10`, `${100 - p}/100`, `100/${p}`, `${p + 1}/100`];
+      const list = uniq4(right, alt);
+      KIT.mcq(ctx, ctx.stage, {label:lbl() + " · จับคู่", html:`<span class="big">${FH(give)}</span><br>เขียนอีกแบบได้อย่างไร`, options:list.map(FH), answer:list.indexOf(right), say: mode === "w" ? `ร้อยละ ${p}` : undefined,
+        explain:`ร้อยละ ${p} = ${p}% = ${p}/100`, onNext:done});
+    }
+    function frac(){
+      const [a, b] = pick(FR), p = a * 100 / b, m = 100 / b;
+      ctx.stage.innerHTML = level === 2 ? `${grid(p, false, "#3B82F6")}<div id="q"></div>` : `<div id="q"></div>`;
+      KIT.keypad(ctx, ctx.stage.querySelector("#q"), {label:lbl() + " · เศษส่วน → ร้อยละ", html:`<span class="big">${F(a,b)} = ${F("□", 100)} = □%</span>`, answer:p, unit:"%",
+        hint:`${b} × ${m} = 100 จึงคูณตัวเศษ ${a} × ${m}`, explain:`${a}/${b} = (${a}×${m})/(${b}×${m}) = ${p}/100 = ${p}%`, onNext:done});
+    }
+    function dec(){
+      const p = rand(1, 99), d = (p / 100).toFixed(2), toP = Math.random() < .5;
+      if (toP) KIT.keypad(ctx, ctx.stage, {label:lbl() + " · ทศนิยม → ร้อยละ", html:`<span class="big">${d} = □%</span>`, answer:p, unit:"%", hint:`${d} = ?/100`, explain:`${d} = ${p}/100 = ${p}%`, onNext:done});
+      else KIT.keypad(ctx, ctx.stage, {label:lbl() + " · ร้อยละ → ทศนิยม", html:`<span class="big">${p}% = □</span>`, answer:+d, decimal:true, hint:`${p}% = ${p}/100 เขียนเป็นทศนิยม 2 ตำแหน่ง`, explain:`${p}% = ${p}/100 = ${d}`, onNext:done});
+    }
+    function toFrac(){
+      const [a, b] = pick(FR), p = a * 100 / b, right = fs(a, b);
+      const list = uniq4(right, [fs(p, 10), fs(b, a), fs(a, b * 10), fs(p, 1000), fs(Math.max(1, a + 1), b), fs(100 - p, 100)].filter(s => { const [x, y] = s.split("/").map(Number); return y && x * b !== y * a; }));
+      KIT.mcq(ctx, ctx.stage, {label:lbl() + " · ร้อยละ → เศษส่วน", html:`<span class="big">${p}%</span> เขียนเป็นเศษส่วนอย่างต่ำได้เท่าไร`, options:list.map(FH), answer:list.indexOf(right),
+        explain:`${p}% = ${p}/100 = ${a}/${b}`, onNext:done});
+    }
+    ctx.progress(0, N); ctx.say("สวนพร้อมปลูกแล้ว!");
+    next();
+  }
+});
+
+})();
+</script>
+</body>
+</html>

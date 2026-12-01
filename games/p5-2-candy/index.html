@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>โรงงานลูกอมร้อยละ · คณิต ป.5</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css">
+<style>
+.pies{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:6px auto}
+.pie{width:min(40vw,150px);height:auto;overflow:visible}
+.pie .sl{fill:#FFF6E6;stroke:#7A5230;stroke-width:1.8;cursor:pointer;transition:fill .12s}
+.pie .sl.on{fill:var(--c)}
+.pies.ro{pointer-events:none}
+.big{display:inline-block;font-size:2.1rem;font-weight:700;color:var(--orange-deep);margin:0 .15em;vertical-align:middle}
+.meter{text-align:center;font-weight:700;font-size:1.1rem}
+.choice .frac{font-size:1.25em}
+.qtext .frac{font-size:1.15em}
+@media (max-width:520px){.pie{width:min(40vw,120px)}}
+
+.bar10{display:flex;width:min(94%,560px);margin:10px auto 4px;border:3px solid #7C2D12;border-radius:12px;overflow:hidden;background:#FFF7ED}
+.bar10 .seg{flex:1;height:52px;border-right:2px solid #7C2D12;display:flex;align-items:flex-end;justify-content:center;font-weight:700;color:#7C2D12}
+.bar10 .seg:last-child{border-right:0}
+.bar10 .seg.on{background:repeating-linear-gradient(45deg,#FB923C 0 8px,#FDBA74 8px 16px);color:#fff}
+.bar10 small{font-size:.75rem;padding-bottom:2px}
+.barcap{text-align:center;font-weight:700;color:#7C2D12;font-size:.95rem}
+
+</style>
+</head>
+<body>
+<script src="kit.js"></script>
+<script>
+(function(){
+const {rand, pick, shuffle, gcd, frac: F} = KIT;
+const fs = (n, d) => `${n}/${d}`;
+const pie = (on, d, col, idx0 = 0) => { let s = `<svg viewBox="-54 -54 108 108" class="pie" style="--c:${col}">`; for (let i = 0; i < d; i++) { const a0 = -Math.PI / 2 + i * 2 * Math.PI / d, a1 = a0 + 2 * Math.PI / d, p = (a) => `${(50 * Math.cos(a)).toFixed(2)} ${(50 * Math.sin(a)).toFixed(2)}`; const on_ = (Array.isArray(on) ? on.includes(i) : i < on); s += d === 1 ? `<circle r="50" data-i="${idx0 + i}" class="sl${on_ ? " on" : ""}"/>` : `<path d="M0 0L${p(a0)}A50 50 0 0 1 ${p(a1)}Z" data-i="${idx0 + i}" class="sl${on_ ? " on" : ""}"/>`; } return s + `</svg>`; };
+const pies = (count, d, k, col) => `<div class="pies">${[...Array(k).keys()].map(j => pie(Math.max(0, Math.min(d, count - j * d)), d, col, j * d)).join("")}</div>`;
+const uniq4 = (right, cands) => { const o = [right]; for (const c of cands) if (o.length < 4 && c && !o.includes(c)) o.push(c); return shuffle(o); };
+const FH = s => String(s).replace(/(\d+)\/(\d+)/g, (m, a, b) => F(a, b));
+const N = 8;
+const PLAN = {1:["B","K","B","M","K","B","R","K"], 2:["K","R","M","B","K","R","M","K"], 3:["K","R","M","R","K","M","R","K"]};
+KIT.mount({
+  key:"p5-2-candy", title:"โรงงานลูกอมร้อยละ", subtitle:"คณิตศาสตร์ ป.5 · บทที่ 5 ร้อยละ · 5.2 ร้อยละของจำนวนนับ",
+  heroHTML:"แพ็กลูกอมให้ได้<em>ร้อยละ</em>ตามออร์เดอร์ 🍬", heroDesc:"ร้อยละ 30 ของ 200 = 30/100 × 200 = 60 · ลูกอม 200 เม็ด ทุก ๆ 100 เม็ดแบ่ง 30 เม็ด ได้ 60 เม็ด",
+  progIcon:"🍬",
+  howto:["ร้อยละ a ของ b = a/100 × b","หาว่า a เป็นร้อยละเท่าไรของ b: เขียน a/b แล้วทำตัวส่วนให้เป็น 100","ข้อเติมตัวเลข: ใช้แป้นตัวเลข แล้วกด \"ตอบ\""],
+  note:"ร้อยละ 25 ของ 80 = 25/100 × 80 = 20 · 12 เป็นร้อยละเท่าไรของ 48 → 12/48 = 1/4 = 25/100 = ร้อยละ 25 · ร้อยละ 10 ของจำนวนใด คือ จำนวนนั้น ÷ 10",
+  levels:{
+    1:{pill:N+" กล่อง", color:"var(--green)", desc:"มีแถบ 10 ช่องช่วย ร้อยละ 10, 20, … 90"},
+    2:{pill:N+" กล่อง", color:"var(--blue)", desc:"ร้อยละลงท้าย 5 จำนวนถึง 1,000 และหาว่าเป็นร้อยละเท่าไร"},
+    3:{pill:N+" กล่อง", color:"var(--purple)", desc:"ร้อยละใดก็ได้ ไม่มีรูปช่วย"}
+  },
+  play(level, ctx){
+    let idx = 0;
+    const done = () => { idx++; ctx.progress(idx, N); next(); };
+    const lbl = () => `กล่องที่ ${idx+1} จาก ${N}`;
+    const T = () => {
+      for (;;){
+        let p, b;
+        if (level === 1){ p = rand(1, 9) * 10; b = rand(1, 12) * 10 * pick([1, 1, 2, 5]); }
+        else if (level === 2){ p = rand(1, 19) * 5; b = rand(1, 50) * 20; }
+        else { p = rand(1, 99); b = rand(2, 40) * pick([20, 25, 50, 100]); }
+        const a = p * b / 100;
+        if (Number.isInteger(a) && a > 0 && b <= 1000) return {p, b, a};
+      }
+    };
+    const bar = (p, b, show) => `<div class="bar10">${[...Array(10).keys()].map(i => `<div class="seg${i < p / 10 ? " on" : ""}"><small>${b / 10}</small></div>`).join("")}</div><div class="barcap">ทั้งหมด ${b.toLocaleString()} เม็ด = 100% · ช่องละ 10% = ${(b / 10).toLocaleString()} เม็ด${show ? "" : ""}</div>`;
+    function next(){
+      if (idx >= N){ ctx.finish({targetSec: 210}); return; }
+      return {B:barQ, K:kp, R:rate, M:mcq}[PLAN[level][idx]]();
+    }
+    function barQ(){
+      let t; do { t = T(); } while (t.p % 10 || t.b % 10);
+      ctx.stage.innerHTML = `${bar(t.p, t.b)}<div id="q"></div>`;
+      KIT.keypad(ctx, ctx.stage.querySelector("#q"), {label:lbl() + " · แถบลูกอม", html:`ร้อยละ <span class="big">${t.p}</span> ของ <span class="big">${t.b.toLocaleString()}</span> = □ เม็ด`, answer:t.a, unit:"เม็ด",
+        hint:`${t.p}% คือ ${t.p / 10} ช่อง ช่องละ ${t.b / 10} เม็ด`, explain:`${t.p / 10} ช่อง × ${t.b / 10} = ${t.a} หรือ ${t.p}/100 × ${t.b} = ${t.a}`, onNext:done});
+    }
+    function kp(){
+      const t = T();
+      KIT.keypad(ctx, ctx.stage, {label:lbl() + " · คำนวณ", html:`ร้อยละ <span class="big">${t.p}</span> ของ <span class="big">${t.b.toLocaleString()}</span> เท่ากับเท่าไร<br><small>${F(t.p, 100)} × ${t.b.toLocaleString()} = □</small>`, answer:t.a,
+        hint:`${t.b} ÷ 100 = ${t.b / 100} แล้วคูณด้วย ${t.p}`, explain:`${t.p}/100 × ${t.b} = ${t.a}`, onNext:done});
+    }
+    function rate(){
+      const t = T();
+      KIT.keypad(ctx, ctx.stage, {label:lbl() + " · หาร้อยละ", html:`<span class="big">${t.a.toLocaleString()}</span> เป็นร้อยละเท่าไรของ <span class="big">${t.b.toLocaleString()}</span>`, answer:t.p, unit:"%",
+        hint:`เขียน ${t.a}/${t.b} แล้วทำตัวส่วนเป็น 100`, explain:`${t.a}/${t.b} = ${t.p}/100 = ร้อยละ ${t.p}`, onNext:done});
+    }
+    function mcq(){
+      const t = T(), r = String(t.a);
+      const list = uniq4(r, [t.b - t.a, t.p, t.a * 10, t.a / 10, t.a + t.b / 10, Math.abs(t.b - t.p)].filter(x => Number.isInteger(x) && x > 0).map(String));
+      KIT.mcq(ctx, ctx.stage, {label:lbl() + " · ตรวจออร์เดอร์", html:`ลูกอม ${t.b.toLocaleString()} เม็ด เป็นรสส้ม<b>ร้อยละ ${t.p}</b><br>มีลูกอมรสส้มกี่เม็ด`, options:list.map(x => Number(x).toLocaleString() + " เม็ด"), answer:list.indexOf(r),
+        explain:`${t.p}/100 × ${t.b} = ${t.a} เม็ด`, onNext:done});
+    }
+    ctx.progress(0, N); ctx.say("เครื่องจักรเริ่มทำงาน!");
+    next();
+  }
+});
+
+})();
+</script>
+</body>
+</html>

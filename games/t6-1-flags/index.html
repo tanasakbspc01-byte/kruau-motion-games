@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>นักสะสมธงสามเหลี่ยม · คณิต ป.6</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css">
+<style>
+.tri{display:block;width:min(92vw,400px);height:auto;margin:6px auto;overflow:visible}
+.tri .tp{stroke:#1F2937;stroke-width:3;stroke-linejoin:round}
+.tri .ls{font:700 15px Mali,sans-serif;fill:#1D4ED8}
+.tri .la{font:700 14px Mali,sans-serif;fill:#B91C1C}
+.tri .lh{font:700 14px Mali,sans-serif;fill:#7C3AED}
+.tri .vn{font:700 17px Mali,sans-serif;fill:#111827}
+.tri .tk{stroke:#1F2937;stroke-width:2.5}
+.tri .ra{fill:none;stroke:#1F2937;stroke-width:2}
+.tri .ht{stroke:#7C3AED;stroke-width:3;stroke-dasharray:7 5}
+.tri .ext{stroke:#6B7280;stroke-width:2;stroke-dasharray:4 4}
+.tri .gl{stroke:#CBD5E1;stroke-width:1}
+.tri .hit{stroke:transparent;stroke-width:22;cursor:pointer;stroke-linecap:round}
+.tri .hit.sel,.tri .hit:hover{stroke:rgba(59,130,246,.35)}
+.tri .ang{fill:transparent;cursor:pointer}
+.tri .ang.sel,.tri .ang:hover{fill:rgba(239,68,68,.35)}
+.tri .vh{fill:transparent;cursor:pointer}
+.tri .vh.sel,.tri .vh:hover{fill:rgba(16,185,129,.45)}
+.tri .ht[data-part]{cursor:pointer}
+.tri .sel.ok{stroke:rgba(34,197,94,.6);fill:rgba(34,197,94,.5)}
+.choice .tri{width:100%;max-width:150px;margin:0 auto}
+.big{display:inline-block;font-size:2rem;font-weight:700;color:var(--orange-deep);margin:0 .15em;vertical-align:middle}
+.qtext .frac{font-size:1.1em}
+.cap{text-align:center;font-weight:700;color:#166534;font-size:.95rem}
+
+</style>
+</head>
+<body>
+<script src="kit.js"></script>
+<script>
+(function(){
+const {rand, pick, shuffle, gcd, frac: F} = KIT;
+const fs = (n, d) => `${n}/${d}`;
+const uniq4 = (right, cands) => { const o = [right]; for (const c of cands) if (o.length < 4 && c != null && c !== "" && !o.includes(c)) o.push(c); return shuffle(o); };
+const FH = s => String(s).replace(/(\d+)\/(\d+)/g, (m, a, b) => F(a, b));
+const D2R = Math.PI / 180;
+/* triangle from angles at A and B (degrees), base AB along x */
+const triAng = (A, B) => { const C = 180 - A - B, b = Math.sin(B * D2R) / Math.sin(C * D2R); return [[0, 0], [1, 0], [b * Math.cos(A * D2R), b * Math.sin(A * D2R)]]; };
+/* triangle from sides a=BC, b=CA, c=AB */
+const triSides = (a, b, c) => { const x = (b * b + c * c - a * a) / (2 * c), y = Math.sqrt(Math.max(0, b * b - x * x)); return [[0, 0], [c, 0], [x, y]]; };
+const angAt = (P, i) => { const a = P[i], b = P[(i + 1) % 3], c = P[(i + 2) % 3]; const u = [b[0] - a[0], b[1] - a[1]], v = [c[0] - a[0], c[1] - a[1]]; return Math.acos((u[0] * v[0] + u[1] * v[1]) / Math.hypot(...u) / Math.hypot(...v)) / D2R; };
+/* SVG of a triangle. o: {names, sides:[AB,BC,CA], angles:[A,B,C], ticks:[AB,BC,CA], right:i, height:{from:i, label, name}, fill, parts:true, w, h, rot} */
+function triSVG(P0, o = {}){
+  const W = o.w || 320, H = o.h || 220, pad = o.pad || 34;
+  let P = P0.map(p => p.slice());
+  if (o.height){ const i = o.height.from, A = P[(i + 1) % 3], B = P[(i + 2) % 3], C = P[i]; const dx = B[0] - A[0], dy = B[1] - A[1], t = ((C[0] - A[0]) * dx + (C[1] - A[1]) * dy) / (dx * dx + dy * dy); o._foot = [A[0] + t * dx, A[1] + t * dy]; o._t = t; }
+  const all = P.concat(o._foot ? [o._foot] : []);
+  const xs = all.map(p => p[0]), ys = all.map(p => p[1]), mnx = Math.min(...xs), mxx = Math.max(...xs), mny = Math.min(...ys), mxy = Math.max(...ys);
+  const s = Math.min((W - 2 * pad) / (mxx - mnx || 1), (H - 2 * pad) / (mxy - mny || 1));
+  const ox = (W - (mxx - mnx) * s) / 2, oy = (H - (mxy - mny) * s) / 2;
+  const T = p => [ox + (p[0] - mnx) * s, H - (oy + (p[1] - mny) * s)];
+  const Q = P.map(T), G = [(Q[0][0] + Q[1][0] + Q[2][0]) / 3, (Q[0][1] + Q[1][1] + Q[2][1]) / 3];
+  const f = n => n.toFixed(1);
+  let g = `<svg class="tri" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  if (o.grid){ for (let x = 0; x <= W; x += s) g += `<line x1="${f(ox % s + x)}" y1="0" x2="${f(ox % s + x)}" y2="${H}" class="gl"/>`; for (let y = 0; y <= H; y += s) g += `<line x1="0" y1="${f(H - (oy % s + y))}" x2="${W}" y2="${f(H - (oy % s + y))}" class="gl"/>`; }
+  g += `<polygon points="${Q.map(q => q.map(f).join(",")).join(" ")}" class="tp" style="fill:${o.fill || "#FDE68A"}"/>`;
+  if (o.height){ const i = o.height.from, Fp = T(o._foot), A = Q[(i + 1) % 3], B = Q[(i + 2) % 3];
+    if (o._t < 0 || o._t > 1){ const E = o._t < 0 ? A : B; g += `<line x1="${f(E[0])}" y1="${f(E[1])}" x2="${f(Fp[0])}" y2="${f(Fp[1])}" class="ext"/>`; }
+    g += `<line x1="${f(Q[i][0])}" y1="${f(Q[i][1])}" x2="${f(Fp[0])}" y2="${f(Fp[1])}" class="ht" data-part="h"/>`;
+    const ux = (A[0] - B[0]), uy = (A[1] - B[1]), ul = Math.hypot(ux, uy), vx = Q[i][0] - Fp[0], vy = Q[i][1] - Fp[1], vl = Math.hypot(vx, vy) || 1, k = 9;
+    if (!o.height.nomark) g += `<path d="M${f(Fp[0] + ux / ul * k)},${f(Fp[1] + uy / ul * k)} l${f(vx / vl * k)},${f(vy / vl * k)} l${f(-ux / ul * k)},${f(-uy / ul * k)}" class="ra"/>`;
+    if (o.height.label) g += `<text x="${f((Q[i][0] + Fp[0]) / 2 + 6)}" y="${f((Q[i][1] + Fp[1]) / 2)}" class="lh">${o.height.label}</text>`;
+    if (o.height.name) g += `<text x="${f(Fp[0])}" y="${f(Fp[1] + 18)}" class="vn" text-anchor="middle">${o.height.name}</text>`; }
+  if (o.fake){ const a = T(o.fake[0]), b = T(o.fake[1]); g += `<line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}" class="ht"/>`; }
+  if (o.right != null){ const i = o.right, a = Q[i], b = Q[(i + 1) % 3], c = Q[(i + 2) % 3], k = 12, u = [(b[0] - a[0]), (b[1] - a[1])], v = [(c[0] - a[0]), (c[1] - a[1])], lu = Math.hypot(...u), lv = Math.hypot(...v);
+    g += `<path d="M${f(a[0] + u[0] / lu * k)},${f(a[1] + u[1] / lu * k)} l${f(v[0] / lv * k)},${f(v[1] / lv * k)} l${f(-u[0] / lu * k)},${f(-u[1] / lu * k)}" class="ra"/>`; }
+  for (let i = 0; i < 3; i++){
+    const a = Q[i], b = Q[(i + 1) % 3], tm = o.height && i === (o.height.from + 1) % 3 && o._t >= 0 && o._t <= 1 ? (o._t < .5 ? .75 : .25) : .5, m = [a[0] + (b[0] - a[0]) * tm, a[1] + (b[1] - a[1]) * tm];
+    let nx = -(b[1] - a[1]), ny = b[0] - a[0]; const nl = Math.hypot(nx, ny); nx /= nl; ny /= nl; if ((m[0] - G[0]) * nx + (m[1] - G[1]) * ny < 0){ nx = -nx; ny = -ny; }
+    if (o.parts) g += `<line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}" class="hit" data-part="s${i}"/>`;
+    if (o.ticks && o.ticks[i]){ const tx = (b[0] - a[0]) / Math.hypot(b[0] - a[0], b[1] - a[1]); const ty = (b[1] - a[1]) / Math.hypot(b[0] - a[0], b[1] - a[1]); for (let k = 0; k < o.ticks[i]; k++){ const c = [m[0] + tx * (k - (o.ticks[i] - 1) / 2) * 6, m[1] + ty * (k - (o.ticks[i] - 1) / 2) * 6]; g += `<line x1="${f(c[0] - nx * 7)}" y1="${f(c[1] - ny * 7)}" x2="${f(c[0] + nx * 7)}" y2="${f(c[1] + ny * 7)}" class="tk"/>`; } }
+    if (o.sides && o.sides[i] != null && o.sides[i] !== "") g += `<text x="${f(m[0] + nx * 18)}" y="${f(m[1] + ny * 18 + 5)}" class="ls" text-anchor="middle">${o.sides[i]}</text>`;
+  }
+  for (let i = 0; i < 3; i++){
+    const a = Q[i], dx = G[0] - a[0], dy = G[1] - a[1], l = Math.hypot(dx, dy);
+    if (o.parts){ const b = Q[(i + 1) % 3], c = Q[(i + 2) % 3], r = 30, u = [b[0] - a[0], b[1] - a[1]], v = [c[0] - a[0], c[1] - a[1]], lu = Math.hypot(...u), lv = Math.hypot(...v);
+      const p1 = [a[0] + u[0] / lu * r, a[1] + u[1] / lu * r], p2 = [a[0] + v[0] / lv * r, a[1] + v[1] / lv * r], sw = (u[0] * v[1] - u[1] * v[0]) > 0 ? 1 : 0;
+      g += `<path d="M${f(a[0])},${f(a[1])} L${f(p1[0])},${f(p1[1])} A${r},${r} 0 0 ${sw} ${f(p2[0])},${f(p2[1])} Z" class="ang" data-part="a${i}"/>`; }
+    if (o.angles && o.angles[i] != null && o.angles[i] !== "") g += `<text x="${f(a[0] + dx / l * 34)}" y="${f(a[1] + dy / l * 34 + 5)}" class="la" text-anchor="middle">${o.angles[i]}</text>`;
+    if (o.names) g += `<text x="${f(a[0] - dx / l * 16)}" y="${f(a[1] - dy / l * 16 + 6)}" class="vn" text-anchor="middle">${o.names[i]}</text>`;
+    if (o.parts) g += `<circle cx="${f(a[0])}" cy="${f(a[1])}" r="13" class="vh" data-part="v${i}"/>`;
+  }
+  return g + `</svg>`;
+}
+const N = 8;
+const PLAN = {1:["SS","SA","SS","AN","SA","SS","SA","AN"], 2:["SA","SS","AN","PR","SS","AN","SA","PR"], 3:["BO","AN","PR","BO","AN","SS","BO","PR"]};
+const COLS = ["#FDE68A","#BFDBFE","#FBCFE8","#BBF7D0","#DDD6FE","#FED7AA"];
+const SN = ["ด้านเท่า","หน้าจั่ว","ด้านไม่เท่า"], AN_ = ["มุมแหลม","มุมฉาก","มุมป้าน"];
+KIT.mount({
+  key:"t6-1-flags", title:"นักสะสมธงสามเหลี่ยม", subtitle:"คณิตศาสตร์ ป.6 · บทที่ 6 รูปสามเหลี่ยม · 6.1 ชนิดและสมบัติของรูปสามเหลี่ยม",
+  heroHTML:"สะสมธง<em>สามเหลี่ยม</em>ให้ครบทุกชนิด 🚩", heroDesc:"แบ่งตามด้าน: ด้านเท่า หน้าจั่ว ด้านไม่เท่า · แบ่งตามมุม: มุมแหลม มุมฉาก มุมป้าน · มุมภายในรวมกัน 180°",
+  progIcon:"🚩",
+  howto:["ดูความยาวด้าน (ขีดเล็ก ๆ บนด้าน = ด้านที่ยาวเท่ากัน) หรือขนาดมุม แล้วเลือกชนิดของธง","มุมภายในของรูปสามเหลี่ยมรวมกันได้ 180° เสมอ","ข้อเติมตัวเลข: ใช้แป้นตัวเลข แล้วกด \"ตอบ\""],
+  note:"ด้านเท่า: ยาวเท่ากันทั้ง 3 ด้าน (มุมละ 60°) · หน้าจั่ว: ยาวเท่ากัน 2 ด้าน มุมที่ฐานเท่ากัน · มุมฉาก: มีมุม 90° หนึ่งมุม · มุมป้าน: มีมุมมากกว่า 90° หนึ่งมุม · มุมแหลม: ทุกมุมเล็กกว่า 90°",
+  levels:{
+    1:{pill:N+" ผืน", color:"var(--green)", desc:"มีความยาวด้าน ขีดบอกด้านเท่า และขนาดมุม"},
+    2:{pill:N+" ผืน", color:"var(--blue)", desc:"หามุมที่หายไป และสมบัติของรูปสามเหลี่ยม"},
+    3:{pill:N+" ผืน", color:"var(--purple)", desc:"เรียกชื่อทั้งด้านและมุม หามุมสามเหลี่ยมหน้าจั่ว"}
+  },
+  play(level, ctx){
+    let idx = 0;
+    const done = () => { idx++; ctx.progress(idx, N); next(); };
+    const lbl = () => `ธงผืนที่ ${idx+1} จาก ${N}`;
+    const col = () => pick(COLS);
+    const bySide = () => {
+      const k = rand(0, 2);
+      if (k === 0){ const s = rand(3, 12); return {k, L:[s, s, s]}; }
+      if (k === 1){ for (;;){ const L = rand(4, 12), b = rand(3, 2 * L - 1); if (b !== L) return {k, L: shuffle([L, L, b])}; } }
+      for (;;){ const a = rand(3, 12), b = rand(3, 12), c = rand(3, 12); if (a !== b && b !== c && a !== c && a + b > c && b + c > a && a + c > b) return {k, L:[a, b, c]}; }
+    };
+    const byAng = (kind) => {
+      const k = kind != null ? kind : rand(0, 2);
+      for (;;){
+        let A, B; if (k === 1){ A = 90; B = rand(4, 13) * 5; } else if (k === 2){ A = rand(20, 28) * 5; B = rand(3, Math.min(10, (170 - A) / 5)) * 5; } else { A = rand(9, 17) * 5; B = rand(9, 17) * 5; }
+        const C = 180 - A - B; if (C <= 0 || (k === 0 && C >= 90)) continue;
+        const ang = shuffle([A, B, C]); return {k, ang};
+      }
+    };
+    const drawS = (t, ticks) => { const [c, a, b] = t.L; const P = triSides(a, b, c); const tk = ticks ? (t.k === 0 ? [1,1,1] : t.k === 1 ? [c, a, b].map((x, i, arr) => arr.filter(y => y === x).length > 1 ? 1 : 0) : [0,0,0]) : null; return triSVG(P, {sides:[c, a, b].map(x => x + " ซม."), ticks:tk, fill:col()}); };
+    const drawA = (t, show = true) => { const [A, B, C] = t.ang; const P = triAng(A, B); const ri = t.ang.indexOf(90); return triSVG(P, {angles: show ? t.ang.map(x => x + "°") : null, right: ri >= 0 ? ri : null, fill:col()}); };
+    function next(){
+      if (idx >= N){ ctx.finish({targetSec: 200}); return; }
+      return {SS:ss, SA:sa, AN:an, PR:pr, BO:bo}[PLAN[level][idx]]();
+    }
+    function ss(){
+      const t = bySide();
+      ctx.stage.innerHTML = `${drawS(t, level === 1)}<div id="q"></div>`;
+      KIT.mcq(ctx, ctx.stage.querySelector("#q"), {label:lbl() + " · แบ่งตามด้าน", html:"ธงผืนนี้เป็นรูปสามเหลี่ยมชนิดใด (ดูความยาวด้าน)", options:SN.map(x => "สามเหลี่ยม" + x), answer:t.k, cols:1,
+        explain:["ยาวเท่ากันทั้ง 3 ด้าน","ยาวเท่ากัน 2 ด้าน","ยาวไม่เท่ากันเลย"][t.k] + ` (${t.L.join(", ")} ซม.)`, onNext:done});
+    }
+    function sa(){
+      const t = byAng();
+      ctx.stage.innerHTML = `${drawA(t)}<div id="q"></div>`;
+      KIT.mcq(ctx, ctx.stage.querySelector("#q"), {label:lbl() + " · แบ่งตามมุม", html:"ธงผืนนี้เป็นรูปสามเหลี่ยมชนิดใด (ดูขนาดมุม)", options:AN_.map(x => "สามเหลี่ยม" + x), answer:t.k, cols:1,
+        explain:["ทุกมุมเล็กกว่า 90°","มีมุมฉาก 90° หนึ่งมุม","มีมุมใหญ่กว่า 90° หนึ่งมุม"][t.k], onNext:done});
+    }
+    function an(){
+      const iso = level > 1 && Math.random() < .55;
+      if (iso){
+        const base = rand(6, 16) * 5, apex = 180 - 2 * base, askApex = Math.random() < .5;
+        const P = triAng(base, base);
+        ctx.stage.innerHTML = `${triSVG(P, {angles: askApex ? [base + "°", "", "?"] : ["?", "", apex + "°"], ticks:[0,1,1], fill:col()})}<div id="q"></div>`;
+        KIT.keypad(ctx, ctx.stage.querySelector("#q"), {label:lbl() + " · หามุม (หน้าจั่ว)", html:`สามเหลี่ยมหน้าจั่ว มุม ? มีขนาดกี่องศา`, answer: askApex ? apex : base, unit:"องศา",
+          hint: askApex ? "มุมที่ฐานเท่ากัน 2 มุม รวมทั้งหมด 180°" : `มุมที่ฐาน 2 มุมรวมกัน = 180 − ${apex}`, explain: askApex ? `180 − ${base} − ${base} = ${apex}°` : `(180 − ${apex}) ÷ 2 = ${base}°`, onNext:done});
+        return;
+      }
+      const t = byAng(), miss = rand(0, 2), lab = t.ang.map((x, i) => i === miss ? "?" : x + "°");
+      const P = triAng(t.ang[0], t.ang[1]), ri = t.ang.indexOf(90);
+      ctx.stage.innerHTML = `${triSVG(P, {angles:lab, right: ri >= 0 && ri !== miss ? ri : null, fill:col()})}<div id="q"></div>`;
+      const o = t.ang.filter((_, i) => i !== miss);
+      KIT.keypad(ctx, ctx.stage.querySelector("#q"), {label:lbl() + " · หามุมที่หายไป", html:`มุม ? มีขนาดกี่องศา`, answer:t.ang[miss], unit:"องศา",
+        hint:"มุมภายในรวมกันได้ 180°", explain:`180 − ${o[0]} − ${o[1]} = ${t.ang[miss]}°`, onNext:done});
+    }
+    const FACTS = [
+      ["มุมภายในของรูปสามเหลี่ยมรวมกันได้กี่องศา", "180°", ["90°","360°","270°"], "มุมภายในรวมกัน 180° เสมอ"],
+      ["สามเหลี่ยมด้านเท่า แต่ละมุมมีขนาดกี่องศา", "60°", ["90°","45°","30°"], "180 ÷ 3 = 60°"],
+      ["สามเหลี่ยมหนึ่งรูป มีมุมฉากได้มากที่สุดกี่มุม", "1 มุม", ["2 มุม","3 มุม","ไม่มีเลย"], "ถ้ามี 2 มุมฉาก รวมกัน 180° แล้ว มุมที่สามจะเป็น 0°"],
+      ["สามเหลี่ยมหน้าจั่ว มีมุมที่เท่ากันกี่มุม", "2 มุม (มุมที่ฐาน)", ["3 มุม","ไม่มีเลย","1 มุม"], "ด้านเท่ากัน 2 ด้าน มุมที่ฐานจึงเท่ากัน 2 มุม"],
+      ["สามเหลี่ยมมุมป้าน มีมุมป้านได้กี่มุม", "1 มุม", ["2 มุม","3 มุม","0 มุม"], "มุมป้าน 2 มุมรวมกันเกิน 180° แล้ว"],
+      ["สามเหลี่ยมมุมฉาก มุมที่เหลือ 2 มุมรวมกันได้กี่องศา", "90°", ["180°","45°","60°"], "180 − 90 = 90°"],
+      ["ข้อใดเป็นสามเหลี่ยมได้", "มุม 50°, 60°, 70°", ["มุม 90°, 90°, 10°","มุม 100°, 50°, 40°","มุม 60°, 60°, 70°"], "50 + 60 + 70 = 180°"],
+      ["สามเหลี่ยมมุมแหลม มีมุมแหลมกี่มุม", "3 มุม", ["2 มุม","1 มุม","0 มุม"], "ทุกมุมเล็กกว่า 90°"],
+      ["สามเหลี่ยมด้านเท่า เป็นสามเหลี่ยมชนิดใดเมื่อแบ่งตามมุม", "สามเหลี่ยมมุมแหลม", ["สามเหลี่ยมมุมฉาก","สามเหลี่ยมมุมป้าน","บอกไม่ได้"], "มุมละ 60° เล็กกว่า 90° ทุกมุม"]
+    ];
+    let used = shuffle(FACTS.slice());
+    function pr(){
+      const [q, r, w, ex] = used.pop() || pick(FACTS), list = uniq4(r, w);
+      KIT.mcq(ctx, ctx.stage, {label:lbl() + " · สมบัติ", html:q, options:list, answer:list.indexOf(r), cols:2, explain:ex, onNext:done});
+    }
+    function bo(){
+      const combos = [[0,0],[1,0],[1,1],[1,2],[2,0],[2,1],[2,2]], [s, a] = pick(combos);
+      let P, sides, ticks, ang, ri = null;
+      if (s === 0){ P = triAng(60, 60); ang = [60,60,60]; ticks = [1,1,1]; }
+      else if (s === 1){ const base = a === 1 ? 45 : a === 2 ? rand(4, 7) * 5 : rand(11, 17) * 5; P = triAng(base, base); ang = [base, base, 180 - 2 * base]; ticks = [0,1,1]; if (a === 1) ri = 2; }
+      else { const t = byAng(a); ang = t.ang; if (new Set(ang).size < 3) return bo(); P = triAng(ang[0], ang[1]); ticks = [0,0,0]; ri = ang.indexOf(90); if (ri < 0) ri = null; }
+      const right = `สามเหลี่ยม${SN[s]}${AN_[a]}`, cands = [];
+      for (const [x, y] of combos) if (x !== s || y !== a) cands.push(`สามเหลี่ยม${SN[x]}${AN_[y]}`);
+      const list = uniq4(right, shuffle(cands));
+      ctx.stage.innerHTML = `${triSVG(P, {angles:ang.map(x => x + "°"), ticks, right:ri, fill:col()})}<div id="q"></div>`;
+      KIT.mcq(ctx, ctx.stage.querySelector("#q"), {label:lbl() + " · เรียกชื่อเต็ม", html:"เรียกชื่อธงผืนนี้ทั้งตามด้านและตามมุม", options:list, answer:list.indexOf(right), cols:1,
+        explain:`ด้าน: ${SN[s]} · มุม: ${AN_[a]}`, onNext:done});
+    }
+    ctx.progress(0, N); ctx.say("เริ่มสะสมธง!");
+    next();
+  }
+});
+
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>นักสืบเศษส่วน · คณิต ป.4</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css">
+<style>
+.pies{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:6px auto}
+.pie{width:min(40vw,150px);height:auto;overflow:visible}
+.pie .sl{fill:#FFF6E6;stroke:#7A5230;stroke-width:1.8;cursor:pointer;transition:fill .12s}
+.pie .sl.on{fill:var(--c)}
+.pies.ro{pointer-events:none}
+.big{display:inline-block;font-size:2.1rem;font-weight:700;color:var(--orange-deep);margin:0 .15em;vertical-align:middle}
+.meter{text-align:center;font-weight:700;font-size:1.1rem}
+.choice .frac{font-size:1.25em}
+.qtext .frac{font-size:1.15em}
+@media (max-width:520px){.pie{width:min(40vw,120px)}}
+
+.clue{position:relative;background:#FFFBEB;border:3px solid #B45309;border-radius:18px;padding:22px 16px 14px;margin:6px auto 10px;font-size:1.12rem;line-height:1.75;text-align:center;box-shadow:0 5px 0 #FCD34D}
+.clue .tag{position:absolute;top:-14px;left:14px;background:#B45309;color:#fff;border-radius:999px;padding:2px 12px;font-size:.9rem;font-weight:700}
+.clue .frac{font-size:1.05em}
+.expr{text-align:center;font-size:1.5rem;font-weight:700;margin:4px 0 8px;color:#1E3A8A}
+.whole{font-size:1.2em;margin-right:.1em;vertical-align:middle}
+.choice .whole{font-size:1.15em}
+
+</style>
+</head>
+<body>
+<script src="kit.js"></script>
+<script>
+(function(){
+const {rand, pick, shuffle, gcd, frac: F} = KIT;
+const fs = (n, d) => `${n}/${d}`;
+const pie = (on, d, col, idx0 = 0) => { let s = `<svg viewBox="-54 -54 108 108" class="pie" style="--c:${col}">`; for (let i = 0; i < d; i++) { const a0 = -Math.PI / 2 + i * 2 * Math.PI / d, a1 = a0 + 2 * Math.PI / d, p = (a) => `${(50 * Math.cos(a)).toFixed(2)} ${(50 * Math.sin(a)).toFixed(2)}`; const on_ = (Array.isArray(on) ? on.includes(i) : i < on); s += d === 1 ? `<circle r="50" data-i="${idx0 + i}" class="sl${on_ ? " on" : ""}"/>` : `<path d="M0 0L${p(a0)}A50 50 0 0 1 ${p(a1)}Z" data-i="${idx0 + i}" class="sl${on_ ? " on" : ""}"/>`; } return s + `</svg>`; };
+const pies = (count, d, k, col) => `<div class="pies">${[...Array(k).keys()].map(j => pie(Math.max(0, Math.min(d, count - j * d)), d, col, j * d)).join("")}</div>`;
+const uniq4 = (right, cands) => { const o = [right]; for (const c of cands) if (o.length < 4 && c && !o.includes(c)) o.push(c); return shuffle(o); };
+const FH = s => String(s).replace(/(\d+)\/(\d+)/g, (m, a, b) => F(a, b));
+const N = 6;
+const val = s => { s = String(s).trim(); let m = s.match(/^(\d+) (\d+)\/(\d+)$/); if (m) return +m[1] + m[2] / m[3]; m = s.match(/^(\d+)\/(\d+)$/); return m ? m[1] / m[2] : +s; };
+const mixH = (w, n, d) => `<b class="whole">${w}</b>${F(n, d)}`;
+const FX = s => FH(String(s).replace(/(\d+) (\d+)\/(\d+)/g, (m, w, n, d) => mixH(w, n, d)));
+const PLAN = {1:["addS","subS","whole","addS","subS","whole"], 2:["addM","subS","subM","whole","addM","subM"], 3:["diff","two","mix","subM","diff","two"]};
+const NAMES = ["ต้น","ก้อย","ฟ้า","บีม","มิว","ข้าวหอม","ภูมิ","ใบเตย"];
+KIT.mount({
+  key:"f4-8-detective", title:"นักสืบเศษส่วน", subtitle:"คณิตศาสตร์ ป.4 · บทที่ 6 เศษส่วน · 6.8 โจทย์ปัญหาการบวก การลบเศษส่วน",
+  heroHTML:"ไขคดี<em>โจทย์ปัญหา</em>เศษส่วน 🕵️", heroDesc:"อ่านเบาะแส หาประโยคสัญลักษณ์ที่ถูกต้อง แล้วคำนวณหาคำตอบ ปิดคดีให้ครบทุกคดี!",
+  progIcon:"🕵️",
+  howto:["คดีละ 2 ขั้น: ① เลือกประโยคสัญลักษณ์ ② เลือกคำตอบ","คำว่า รวม ทั้งหมด → บวก · เหลือ มากกว่า น้อยกว่า → ลบ","ตัวส่วนไม่เท่ากัน ทำให้เท่ากันก่อน ค่อยบวกลบ"],
+  note:"ขั้นตอนแก้โจทย์: อ่าน → หาสิ่งที่โจทย์ถาม → เขียนประโยคสัญลักษณ์ → คำนวณ → ตอบพร้อมหน่วย · ของทั้งหมด 1 ชิ้น = d/d",
+  levels:{
+    1:{pill:N+" คดี", color:"var(--green)", desc:"บวก ลบ ตัวส่วนเท่ากัน และเหลือจาก 1"},
+    2:{pill:N+" คดี", color:"var(--blue)", desc:"ตัวส่วนเป็นพหุคูณกัน"},
+    3:{pill:N+" คดี", color:"var(--purple)", desc:"หาผลต่าง โจทย์ 2 ขั้น และจำนวนคละ"}
+  },
+  play(level, ctx){
+    let idx = 0;
+    const done = () => { idx++; ctx.progress(idx, N); next(); };
+    const nm = () => shuffle(NAMES.slice()).slice(0, 2);
+    const conv = () => { const d = rand(2, 5), m = rand(2, 3); return {d, D: d * m, m}; };
+    const G = {
+      addS(){ const d = rand(5, 12), a = rand(1, d - 3), b = rand(1, d - 1 - a), [p, q] = nm();
+        return {story:`แม่ซื้อพิซซ่า 1 ถาด แบ่งเป็น ${d} ชิ้นเท่า ๆ กัน ${p}กิน ${a} ชิ้น ${q}กิน ${b} ชิ้น<br>สองคนกินพิซซ่า<b>รวมกัน</b>กี่ส่วนของถาด`, unit:"ของถาด",
+          expr:`${a}/${d} + ${b}/${d}`, wrongE:[`${a}/${d} − ${b}/${d}`, `${d}/${d} − ${a}/${d}`, `${a}/${d} + ${b}/${d} + ${d}/${d}`].filter(e => a > b || !e.startsWith(`${a}/${d} −`)), ans:`${a + b}/${d}`, wrongA:[`${a + b}/${d + d}`, `${a + b + 1}/${d}`, `${d - a - b}/${d}`, `${Math.abs(a - b) || 1}/${d}`]}; },
+      subS(){ const d = rand(4, 10), a = rand(3, d), b = rand(1, a - 1), [p] = nm();
+        return {story:`${p}มีน้ำผลไม้ ${a}/${d} ลิตร ดื่มไป ${b}/${d} ลิตร<br>${p}<b>เหลือ</b>น้ำผลไม้กี่ลิตร`, unit:"ลิตร",
+          expr:`${a}/${d} − ${b}/${d}`, wrongE:[`${a}/${d} + ${b}/${d}`, `${b}/${d} − ${a}/${d}`, `${d}/${d} − ${b}/${d}`], ans:`${a - b}/${d}`, wrongA:[`${a + b}/${d}`, `${a - b}/0`, `${a - b + 1}/${d}`, `${b}/${d}`]}; },
+      whole(){ const d = rand(3, 12), a = rand(1, d - 1);
+        return {story:`เค้ก 1 ก้อน แบ่งเป็น ${d} ชิ้นเท่า ๆ กัน นักเรียนกินไป ${a} ชิ้น<br>เค้ก<b>เหลือ</b>กี่ส่วนของก้อน`, unit:"ของก้อน",
+          expr:`1 − ${a}/${d}`, wrongE:[`1 + ${a}/${d}`, `${a}/${d} − 1`, `${d} − ${a}`], ans:`${d - a}/${d}`, wrongA:[`${a}/${d}`, `${d - a}/${d - 1}`, `${d - a + 1}/${d}`, `${d + a}/${d}`]}; },
+      addM(){ const {d, D, m} = conv(), a = rand(1, d - 1), b = rand(1, D - a * m > 0 ? D - a * m : 1), [p] = nm();
+        return {story:`${p}วิ่งวันจันทร์ ${a}/${d} กิโลเมตร วันอังคาร ${b}/${D} กิโลเมตร<br>สองวัน${p}วิ่ง<b>รวม</b>กี่กิโลเมตร`, unit:"กิโลเมตร",
+          expr:`${a}/${d} + ${b}/${D}`, wrongE:[`${a}/${d} − ${b}/${D}`, `${b}/${D} − ${a}/${d}`, `1 − ${a}/${d}`], ans:`${a * m + b}/${D}`, wrongA:[`${a + b}/${d + D}`, `${a + b}/${D}`, `${a * m + b + 1}/${D}`, `${Math.abs(a * m - b) || 1}/${D}`]}; },
+      subM(){ const {d, D, m} = conv(), a = rand(1, d - 1), b = rand(1, a * m - 1 || 1), [p] = nm();
+        if (a * m - b < 1) return G.subM();
+        return {story:`${p}มีริบบิ้นยาว ${a}/${d} เมตร ตัดไปผูกของขวัญ ${b}/${D} เมตร<br>ริบบิ้น<b>เหลือ</b>ยาวกี่เมตร`, unit:"เมตร",
+          expr:`${a}/${d} − ${b}/${D}`, wrongE:[`${a}/${d} + ${b}/${D}`, `${b}/${D} − ${a}/${d}`, `1 − ${b}/${D}`], ans:`${a * m - b}/${D}`, wrongA:[`${Math.abs(a - b) || 1}/${Math.abs(D - d)}`, `${a * m + b}/${D}`, `${Math.abs(a - b) || 2}/${D}`, `${a * m - b + 1}/${D}`]}; },
+      diff(){ const {d, D, m} = conv(), [p, q] = nm(); let a, b; do { a = rand(1, d - 1); b = rand(1, D - 1); } while (a * m === b);
+        const big = a * m > b, hi = big ? `${a}/${d}` : `${b}/${D}`, lo = big ? `${b}/${D}` : `${a}/${d}`, w = big ? p : q, l = big ? q : p;
+        return {story:`${p}อ่านหนังสือได้ ${a}/${d} เล่ม ${q}อ่านได้ ${b}/${D} เล่ม (เล่มเดียวกัน)<br>${w}อ่านได้<b>มากกว่า</b>${l}กี่ส่วนของเล่ม`, unit:"ของเล่ม",
+          expr:`${hi} − ${lo}`, wrongE:[`${hi} + ${lo}`, `${lo} − ${hi}`, `1 − ${lo}`], ans:`${Math.abs(a * m - b)}/${D}`, wrongA:[`${a * m + b}/${D}`, `${Math.abs(a - b) || 1}/${D - d}`, `${Math.abs(a * m - b) + 1}/${D}`, `${D - Math.abs(a * m - b)}/${D}`]}; },
+      two(){ const d = rand(6, 12), a = rand(1, d - 3), b = rand(1, d - 1 - a);
+        return {story:`แม่มีแป้ง 1 ถุง ใช้ทำขนมครก ${a}/${d} ถุง ทำขนมปัง ${b}/${d} ถุง<br>แม่<b>เหลือ</b>แป้งกี่ถุง`, unit:"ถุง",
+          expr:`1 − ${a}/${d} − ${b}/${d}`, wrongE:[`${a}/${d} + ${b}/${d}`, `1 + ${a}/${d} − ${b}/${d}`, `1 − ${a}/${d} + ${b}/${d}`], ans:`${d - a - b}/${d}`, wrongA:[`${a + b}/${d}`, `${d - a}/${d}`, `${d - a - b + 1}/${d}`, `${d - b}/${d}`]}; },
+      mix(){ const d = rand(3, 8), w1 = rand(1, 4), w2 = rand(1, 3), n1 = rand(1, d - 2), n2 = rand(1, d - 1 - n1), [p] = nm();
+        return {story:`${p}มีเชือก 2 เส้น ยาว ${w1} ${n1}/${d} เมตร และ ${w2} ${n2}/${d} เมตร นำมาต่อกัน (ไม่คิดส่วนที่ผูก)<br>เชือก<b>รวม</b>ยาวกี่เมตร`, unit:"เมตร",
+          expr:`${w1} ${n1}/${d} + ${w2} ${n2}/${d}`, wrongE:[`${w1} ${n1}/${d} − ${w2} ${n2}/${d}`, `${w1 + w2} + ${n1}/${d}`, `${w1} + ${w2}`], ans:`${w1 + w2} ${n1 + n2}/${d}`, wrongA:[`${w1 + w2} ${n1 + n2}/${d + d}`, `${w1 + w2 + 1} ${n1 + n2}/${d}`, `${Math.abs(w1 - w2) || 1} ${n1 + n2}/${d}`, `${w1 + w2} ${Math.abs(n1 - n2) || d - 1}/${d}`]}; }
+    };
+    function next(){
+      if (idx >= N){ ctx.finish({targetSec: 260}); return; }
+      const P = G[PLAN[level][idx]](), lbl = `คดีที่ ${idx+1} จาก ${N}`;
+      const story = `<div class="clue"><span class="tag">🔍 เบาะแส</span>${FX(P.story)}</div>`;
+      const eList = uniq4(P.expr, P.wrongE.filter(e => e !== P.expr));
+      ctx.stage.innerHTML = story + `<div id="q"></div>`;
+      KIT.mcq(ctx, ctx.stage.querySelector("#q"), {label:lbl + " · ① ประโยคสัญลักษณ์", html:"เขียนประโยคสัญลักษณ์ได้อย่างไร", options:eList.map(e => FX(e) + " = □"), answer:eList.indexOf(P.expr), cols:1,
+        explain:"ดูคำสำคัญในโจทย์ " + (P.expr.includes("+") && !P.expr.includes("−") ? "(รวม → บวก)" : "(เหลือ / มากกว่า → ลบ)"), onNext:() => step2(P, lbl, story)});
+    }
+    function step2(P, lbl, story){
+      const v = val(P.ans), aList = uniq4(P.ans, P.wrongA.filter(s => !/\/0$/.test(s) && Math.abs(val(s) - v) > 1e-9 && !/\b0\//.test(s)));
+      ctx.stage.innerHTML = story + `<div class="expr">${FX(P.expr)} = □</div><div id="q"></div>`;
+      KIT.mcq(ctx, ctx.stage.querySelector("#q"), {label:lbl + " · ② หาคำตอบ", html:`□ เท่ากับเท่าไร (${P.unit})`, options:aList.map(FX), answer:aList.indexOf(P.ans),
+        explain:`${P.expr} = ${P.ans} ${P.unit}`, onNext:done});
+    }
+    ctx.progress(0, N); ctx.say("รับคดีแรกได้เลย!");
+    next();
+  }
+});
+
+})();
+</script>
+</body>
+</html>

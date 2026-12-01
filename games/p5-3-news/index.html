@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ห้องข่าวร้อยละ · คณิต ป.5</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css">
+<style>
+.pies{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:6px auto}
+.pie{width:min(40vw,150px);height:auto;overflow:visible}
+.pie .sl{fill:#FFF6E6;stroke:#7A5230;stroke-width:1.8;cursor:pointer;transition:fill .12s}
+.pie .sl.on{fill:var(--c)}
+.pies.ro{pointer-events:none}
+.big{display:inline-block;font-size:2.1rem;font-weight:700;color:var(--orange-deep);margin:0 .15em;vertical-align:middle}
+.meter{text-align:center;font-weight:700;font-size:1.1rem}
+.choice .frac{font-size:1.25em}
+.qtext .frac{font-size:1.15em}
+@media (max-width:520px){.pie{width:min(40vw,120px)}}
+
+.news{position:relative;background:#F8FAFC;border:3px solid #1E293B;border-radius:18px;padding:24px 16px 14px;margin:6px auto 10px;font-size:1.12rem;line-height:1.75;text-align:center;box-shadow:0 5px 0 #94A3B8}
+.news .tag{position:absolute;top:-14px;left:14px;background:#DC2626;color:#fff;border-radius:999px;padding:2px 12px;font-size:.9rem;font-weight:700}
+.expr{text-align:center;font-size:1.4rem;font-weight:700;margin:4px 0 8px;color:#1E3A8A}
+
+</style>
+</head>
+<body>
+<script src="kit.js"></script>
+<script>
+(function(){
+const {rand, pick, shuffle, gcd, frac: F} = KIT;
+const fs = (n, d) => `${n}/${d}`;
+const pie = (on, d, col, idx0 = 0) => { let s = `<svg viewBox="-54 -54 108 108" class="pie" style="--c:${col}">`; for (let i = 0; i < d; i++) { const a0 = -Math.PI / 2 + i * 2 * Math.PI / d, a1 = a0 + 2 * Math.PI / d, p = (a) => `${(50 * Math.cos(a)).toFixed(2)} ${(50 * Math.sin(a)).toFixed(2)}`; const on_ = (Array.isArray(on) ? on.includes(i) : i < on); s += d === 1 ? `<circle r="50" data-i="${idx0 + i}" class="sl${on_ ? " on" : ""}"/>` : `<path d="M0 0L${p(a0)}A50 50 0 0 1 ${p(a1)}Z" data-i="${idx0 + i}" class="sl${on_ ? " on" : ""}"/>`; } return s + `</svg>`; };
+const pies = (count, d, k, col) => `<div class="pies">${[...Array(k).keys()].map(j => pie(Math.max(0, Math.min(d, count - j * d)), d, col, j * d)).join("")}</div>`;
+const uniq4 = (right, cands) => { const o = [right]; for (const c of cands) if (o.length < 4 && c && !o.includes(c)) o.push(c); return shuffle(o); };
+const FH = s => String(s).replace(/(\d+)\/(\d+)/g, (m, a, b) => F(a, b));
+const N = 6;
+const PLAN = {1:["part","pct","part","rest","pct","part"], 2:["rest","pct","save","part","rest","pct"], 3:["disc","pay","rest2","pct","disc","compare"]};
+const NM = ["ต้น","ก้อย","ฟ้า","บีม","มิว","ภูมิ","ใบเตย","ข้าวหอม"];
+const L = n => Number(n).toLocaleString();
+KIT.mount({
+  key:"p5-3-news", title:"ห้องข่าวร้อยละ", subtitle:"คณิตศาสตร์ ป.5 · บทที่ 5 ร้อยละ · 5.3 โจทย์ปัญหาร้อยละ",
+  heroHTML:"นักข่าวตัวน้อยไขข่าว<em>ร้อยละ</em> 📰", heroDesc:"อ่านข่าวในโรงเรียน เลือกวิธีคิดที่ถูกต้อง แล้วหาคำตอบให้ทันก่อนข่าวออกอากาศ!",
+  progIcon:"📰",
+  howto:["ข่าวละ 2 ขั้น: ① เลือกวิธีคิด ② เลือกคำตอบ","หาจำนวนจากร้อยละ: ร้อยละ a ของ b = a/100 × b","หาร้อยละ: ส่วนที่ต้องการ/ทั้งหมด × 100"],
+  note:"ถ้าส่วนหนึ่งเป็นร้อยละ 40 ส่วนที่เหลือเป็นร้อยละ 100 − 40 = 60 · ลดราคาร้อยละ 20 จากราคา 500 บาท ลดไป 20/100 × 500 = 100 บาท จ่าย 400 บาท",
+  levels:{
+    1:{pill:N+" ข่าว", color:"var(--green)", desc:"หาจำนวนจากร้อยละ และหาร้อยละ"},
+    2:{pill:N+" ข่าว", color:"var(--blue)", desc:"ส่วนที่เหลือ และการออมเงิน"},
+    3:{pill:N+" ข่าว", color:"var(--purple)", desc:"ลดราคา จ่ายเงินจริง และเปรียบเทียบ"}
+  },
+  play(level, ctx){
+    let idx = 0;
+    const done = () => { idx++; ctx.progress(idx, N); next(); };
+    const nm = () => shuffle(NM.slice())[0];
+    const PB = (ps, bs) => { for (;;){ const p = pick(ps), b = pick(bs), a = p * b / 100; if (Number.isInteger(a) && a > 0) return {p, b, a}; } };
+    const ten = [10,20,25,30,40,50,60,75,80], five = [5,15,35,45,55,65,85,95];
+    const G = {
+      part(){ const {p, b, a} = PB(level === 1 ? ten : ten.concat(five), level === 1 ? [200,300,400,500,600,800] : [120,240,360,480,560,640,720]);
+        return {story:`โรงเรียนมีนักเรียน ${L(b)} คน เป็นนักเรียนหญิง<b>ร้อยละ ${p}</b><br>มีนักเรียนหญิงกี่คน`, unit:"คน",
+          right:`${p}/100 × ${b}`, wrongE:[`${b} − ${p}`, `${b} ÷ ${p}`, `${p} × ${b}`], ans:a, wrongA:[b - a, a * 10, b - p, p]}; },
+      pct(){ const {p, b, a} = PB(level === 1 ? [10,20,25,40,50,60,75,80,90] : ten.concat(five), [20,25,40,50]);
+        return {story:`ห้อง ป.5 มีนักเรียน ${b} คน สอบผ่าน ${a} คน<br>นักเรียนสอบผ่าน<b>คิดเป็นร้อยละเท่าไร</b>`, unit:"%", pre:"ร้อยละ ",
+          right:`${a}/${b} × 100`, wrongE:[`${b}/${a} × 100`, `${b} − ${a}`, `${a}/100 × ${b}`], ans:p, wrongA:[100 - p, a, b - a, Math.round(b / a * 10)]}; },
+      rest(){ const {p, b, a} = PB(ten.concat(five), [200,300,400,500,600,800,1000]), q = 100 - p;
+        return {story:`ชมรมกีฬามีสมาชิก ${L(b)} คน เล่นฟุตบอล<b>ร้อยละ ${p}</b> ที่เหลือเล่นวอลเลย์บอล<br>มีคนเล่นวอลเลย์บอลกี่คน`, unit:"คน",
+          right:`${q}/100 × ${b}`, wrongE:[`${p}/100 × ${b}`, `${b} − ${p}`, `${q} × ${b}`], ans:b - a, wrongA:[a, b - p, q, b - a + 10]}; },
+      save(){ const n = nm(), {p, b, a} = PB([10,20,25,30,40,50], [60,80,100,120,150,200,250,300]);
+        return {story:`${n}ได้ค่าขนมสัปดาห์ละ ${b} บาท ออมไว้<b>ร้อยละ ${p}</b><br>${n}ออมเงินสัปดาห์ละกี่บาท`, unit:"บาท",
+          right:`${p}/100 × ${b}`, wrongE:[`${b} − ${p}`, `${b} ÷ ${p}`, `${100 - p}/100 × ${b}`], ans:a, wrongA:[b - a, b - p, a * 2, a + 10]}; },
+      disc(){ const {p, b, a} = PB([10,15,20,25,30,40,50], [80,120,150,200,240,300,360,400,450,500,600,800]);
+        return {story:`ร้านขายกระเป๋านักเรียนราคา ${L(b)} บาท <b>ลดราคาร้อยละ ${p}</b><br>ร้านลดราคาให้กี่บาท`, unit:"บาท",
+          right:`${p}/100 × ${b}`, wrongE:[`${b} − ${p}`, `${100 - p}/100 × ${b}`, `${b} ÷ ${p}`], ans:a, wrongA:[b - a, b - p, p, a * 2]}; },
+      pay(){ const {p, b, a} = PB([10,15,20,25,30,40,50], [120,150,200,240,300,360,400,500,600,800]);
+        return {story:`รองเท้ากีฬาราคา ${L(b)} บาท ลดราคาร้อยละ ${p}<br>ต้อง<b>จ่ายเงิน</b>กี่บาท`, unit:"บาท",
+          right:`${b} − (${p}/100 × ${b})`, wrongE:[`${p}/100 × ${b}`, `${b} − ${p}`, `${b} + (${p}/100 × ${b})`], ans:b - a, wrongA:[a, b - p, b + a, b - a - 10]}; },
+      rest2(){ const n = nm(), {p, b, a} = PB([20,25,40,50,60,75], [40,60,80,120,160,200,240]);
+        return {story:`${n}มีลูกแก้ว ${b} ลูก แบ่งให้น้อง<b>ร้อยละ ${p}</b><br>${n}<b>เหลือ</b>ลูกแก้วกี่ลูก`, unit:"ลูก",
+          right:`${b} − (${p}/100 × ${b})`, wrongE:[`${p}/100 × ${b}`, `${b} − ${p}`, `${b} + (${p}/100 × ${b})`], ans:b - a, wrongA:[a, b - p, b + a, p]}; },
+      compare(){ for (;;){ const x = PB([40,60,75,80], [20,40]), y = PB([50,60,75,80], [20,40]); if (x.a !== y.a && x.b !== y.b){
+          const big = x.a > y.a, diff = Math.abs(x.a - y.a);
+          return {story:`ห้อง ป.5/1 มีนักเรียน ${x.b} คน มาโรงเรียนร้อยละ ${x.p} · ห้อง ป.5/2 มีนักเรียน ${y.b} คน มาโรงเรียนร้อยละ ${y.p}<br>ห้องที่มาเรียนมากกว่า มีนักเรียนมา<b>มากกว่า</b>อีกห้องกี่คน`, unit:"คน",
+            right: big ? `(${x.p}/100 × ${x.b}) − (${y.p}/100 × ${y.b})` : `(${y.p}/100 × ${y.b}) − (${x.p}/100 × ${x.b})`,
+            wrongE:[`${Math.max(x.p, y.p)} − ${Math.min(x.p, y.p)}`, `(${x.p}/100 × ${x.b}) + (${y.p}/100 × ${y.b})`, `${Math.max(x.b, y.b)} − ${Math.min(x.b, y.b)}`], ans:diff, wrongA:[Math.abs(x.p - y.p), x.a + y.a, Math.abs(x.b - y.b), diff + 2]}; } } }
+    };
+    function next(){
+      if (idx >= N){ ctx.finish({targetSec: 260}); return; }
+      const P = G[PLAN[level][idx]](), lbl = `ข่าวที่ ${idx+1} จาก ${N}`;
+      const story = `<div class="news"><span class="tag">📰 ข่าวด่วน</span>${P.story}</div>`;
+      const eList = uniq4(P.right, P.wrongE.filter(e => e !== P.right));
+      ctx.stage.innerHTML = story + `<div id="q"></div>`;
+      KIT.mcq(ctx, ctx.stage.querySelector("#q"), {label:lbl + " · ① เลือกวิธีคิด", html:"ควรคิดอย่างไร", options:eList.map(e => FH(e)), answer:eList.indexOf(P.right), cols:1,
+        explain: P.unit === "%" ? "ส่วนที่ต้องการ ÷ ทั้งหมด × 100" : "ร้อยละ a ของ b = a/100 × b", onNext:() => step2(P, lbl, story)});
+    }
+    function step2(P, lbl, story){
+      const fmt = v => (P.pre || "") + L(v) + (P.unit === "%" ? "" : " " + P.unit);
+      const list = uniq4(String(P.ans), P.wrongA.filter(v => v > 0 && v !== P.ans && Number.isInteger(v)).map(String));
+      ctx.stage.innerHTML = story + `<div class="expr">${FH(P.right)} = □</div><div id="q"></div>`;
+      KIT.mcq(ctx, ctx.stage.querySelector("#q"), {label:lbl + " · ② หาคำตอบ", html:"□ เท่ากับเท่าไร", options:list.map(fmt), answer:list.indexOf(String(P.ans)),
+        explain:`${P.right} = ${fmt(P.ans)}`, onNext:done});
+    }
+    ctx.progress(0, N); ctx.say("ข่าวแรกเข้ามาแล้ว!");
+    next();
+  }
+});
+
+})();
+</script>
+</body>
+</html>

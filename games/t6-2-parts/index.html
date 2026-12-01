@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>เรดาร์ส่วนต่าง ๆ ของสามเหลี่ยม · คณิต ป.6</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css">
+<style>
+.tri{display:block;width:min(92vw,400px);height:auto;margin:6px auto;overflow:visible}
+.tri .tp{stroke:#1F2937;stroke-width:3;stroke-linejoin:round}
+.tri .ls{font:700 15px Mali,sans-serif;fill:#1D4ED8}
+.tri .la{font:700 14px Mali,sans-serif;fill:#B91C1C}
+.tri .lh{font:700 14px Mali,sans-serif;fill:#7C3AED}
+.tri .vn{font:700 17px Mali,sans-serif;fill:#111827}
+.tri .tk{stroke:#1F2937;stroke-width:2.5}
+.tri .ra{fill:none;stroke:#1F2937;stroke-width:2}
+.tri .ht{stroke:#7C3AED;stroke-width:3;stroke-dasharray:7 5}
+.tri .ext{stroke:#6B7280;stroke-width:2;stroke-dasharray:4 4}
+.tri .gl{stroke:#CBD5E1;stroke-width:1}
+.tri .hit{stroke:transparent;stroke-width:22;cursor:pointer;stroke-linecap:round}
+.tri .hit.sel,.tri .hit:hover{stroke:rgba(59,130,246,.35)}
+.tri .ang{fill:transparent;cursor:pointer}
+.tri .ang.sel,.tri .ang:hover{fill:rgba(239,68,68,.35)}
+.tri .vh{fill:transparent;cursor:pointer}
+.tri .vh.sel,.tri .vh:hover{fill:rgba(16,185,129,.45)}
+.tri .ht[data-part]{cursor:pointer}
+.tri .sel.ok{stroke:rgba(34,197,94,.6);fill:rgba(34,197,94,.5)}
+.choice .tri{width:100%;max-width:150px;margin:0 auto}
+.big{display:inline-block;font-size:2rem;font-weight:700;color:var(--orange-deep);margin:0 .15em;vertical-align:middle}
+.qtext .frac{font-size:1.1em}
+.cap{text-align:center;font-weight:700;color:#166534;font-size:.95rem}
+
+</style>
+</head>
+<body>
+<script src="kit.js"></script>
+<script>
+(function(){
+const {rand, pick, shuffle, gcd, frac: F} = KIT;
+const fs = (n, d) => `${n}/${d}`;
+const uniq4 = (right, cands) => { const o = [right]; for (const c of cands) if (o.length < 4 && c != null && c !== "" && !o.includes(c)) o.push(c); return shuffle(o); };
+const FH = s => String(s).replace(/(\d+)\/(\d+)/g, (m, a, b) => F(a, b));
+const D2R = Math.PI / 180;
+/* triangle from angles at A and B (degrees), base AB along x */
+const triAng = (A, B) => { const C = 180 - A - B, b = Math.sin(B * D2R) / Math.sin(C * D2R); return [[0, 0], [1, 0], [b * Math.cos(A * D2R), b * Math.sin(A * D2R)]]; };
+/* triangle from sides a=BC, b=CA, c=AB */
+const triSides = (a, b, c) => { const x = (b * b + c * c - a * a) / (2 * c), y = Math.sqrt(Math.max(0, b * b - x * x)); return [[0, 0], [c, 0], [x, y]]; };
+const angAt = (P, i) => { const a = P[i], b = P[(i + 1) % 3], c = P[(i + 2) % 3]; const u = [b[0] - a[0], b[1] - a[1]], v = [c[0] - a[0], c[1] - a[1]]; return Math.acos((u[0] * v[0] + u[1] * v[1]) / Math.hypot(...u) / Math.hypot(...v)) / D2R; };
+/* SVG of a triangle. o: {names, sides:[AB,BC,CA], angles:[A,B,C], ticks:[AB,BC,CA], right:i, height:{from:i, label, name}, fill, parts:true, w, h, rot} */
+function triSVG(P0, o = {}){
+  const W = o.w || 320, H = o.h || 220, pad = o.pad || 34;
+  let P = P0.map(p => p.slice());
+  if (o.height){ const i = o.height.from, A = P[(i + 1) % 3], B = P[(i + 2) % 3], C = P[i]; const dx = B[0] - A[0], dy = B[1] - A[1], t = ((C[0] - A[0]) * dx + (C[1] - A[1]) * dy) / (dx * dx + dy * dy); o._foot = [A[0] + t * dx, A[1] + t * dy]; o._t = t; }
+  const all = P.concat(o._foot ? [o._foot] : []);
+  const xs = all.map(p => p[0]), ys = all.map(p => p[1]), mnx = Math.min(...xs), mxx = Math.max(...xs), mny = Math.min(...ys), mxy = Math.max(...ys);
+  const s = Math.min((W - 2 * pad) / (mxx - mnx || 1), (H - 2 * pad) / (mxy - mny || 1));
+  const ox = (W - (mxx - mnx) * s) / 2, oy = (H - (mxy - mny) * s) / 2;
+  const T = p => [ox + (p[0] - mnx) * s, H - (oy + (p[1] - mny) * s)];
+  const Q = P.map(T), G = [(Q[0][0] + Q[1][0] + Q[2][0]) / 3, (Q[0][1] + Q[1][1] + Q[2][1]) / 3];
+  const f = n => n.toFixed(1);
+  let g = `<svg class="tri" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  if (o.grid){ for (let x = 0; x <= W; x += s) g += `<line x1="${f(ox % s + x)}" y1="0" x2="${f(ox % s + x)}" y2="${H}" class="gl"/>`; for (let y = 0; y <= H; y += s) g += `<line x1="0" y1="${f(H - (oy % s + y))}" x2="${W}" y2="${f(H - (oy % s + y))}" class="gl"/>`; }
+  g += `<polygon points="${Q.map(q => q.map(f).join(",")).join(" ")}" class="tp" style="fill:${o.fill || "#FDE68A"}"/>`;
+  if (o.height){ const i = o.height.from, Fp = T(o._foot), A = Q[(i + 1) % 3], B = Q[(i + 2) % 3];
+    if (o._t < 0 || o._t > 1){ const E = o._t < 0 ? A : B; g += `<line x1="${f(E[0])}" y1="${f(E[1])}" x2="${f(Fp[0])}" y2="${f(Fp[1])}" class="ext"/>`; }
+    g += `<line x1="${f(Q[i][0])}" y1="${f(Q[i][1])}" x2="${f(Fp[0])}" y2="${f(Fp[1])}" class="ht" data-part="h"/>`;
+    const ux = (A[0] - B[0]), uy = (A[1] - B[1]), ul = Math.hypot(ux, uy), vx = Q[i][0] - Fp[0], vy = Q[i][1] - Fp[1], vl = Math.hypot(vx, vy) || 1, k = 9;
+    if (!o.height.nomark) g += `<path d="M${f(Fp[0] + ux / ul * k)},${f(Fp[1] + uy / ul * k)} l${f(vx / vl * k)},${f(vy / vl * k)} l${f(-ux / ul * k)},${f(-uy / ul * k)}" class="ra"/>`;
+    if (o.height.label) g += `<text x="${f((Q[i][0] + Fp[0]) / 2 + 6)}" y="${f((Q[i][1] + Fp[1]) / 2)}" class="lh">${o.height.label}</text>`;
+    if (o.height.name) g += `<text x="${f(Fp[0])}" y="${f(Fp[1] + 18)}" class="vn" text-anchor="middle">${o.height.name}</text>`; }
+  if (o.fake){ const a = T(o.fake[0]), b = T(o.fake[1]); g += `<line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}" class="ht"/>`; }
+  if (o.right != null){ const i = o.right, a = Q[i], b = Q[(i + 1) % 3], c = Q[(i + 2) % 3], k = 12, u = [(b[0] - a[0]), (b[1] - a[1])], v = [(c[0] - a[0]), (c[1] - a[1])], lu = Math.hypot(...u), lv = Math.hypot(...v);
+    g += `<path d="M${f(a[0] + u[0] / lu * k)},${f(a[1] + u[1] / lu * k)} l${f(v[0] / lv * k)},${f(v[1] / lv * k)} l${f(-u[0] / lu * k)},${f(-u[1] / lu * k)}" class="ra"/>`; }
+  for (let i = 0; i < 3; i++){
+    const a = Q[i], b = Q[(i + 1) % 3], tm = o.height && i === (o.height.from + 1) % 3 && o._t >= 0 && o._t <= 1 ? (o._t < .5 ? .75 : .25) : .5, m = [a[0] + (b[0] - a[0]) * tm, a[1] + (b[1] - a[1]) * tm];
+    let nx = -(b[1] - a[1]), ny = b[0] - a[0]; const nl = Math.hypot(nx, ny); nx /= nl; ny /= nl; if ((m[0] - G[0]) * nx + (m[1] - G[1]) * ny < 0){ nx = -nx; ny = -ny; }
+    if (o.parts) g += `<line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}" class="hit" data-part="s${i}"/>`;
+    if (o.ticks && o.ticks[i]){ const tx = (b[0] - a[0]) / Math.hypot(b[0] - a[0], b[1] - a[1]); const ty = (b[1] - a[1]) / Math.hypot(b[0] - a[0], b[1] - a[1]); for (let k = 0; k < o.ticks[i]; k++){ const c = [m[0] + tx * (k - (o.ticks[i] - 1) / 2) * 6, m[1] + ty * (k - (o.ticks[i] - 1) / 2) * 6]; g += `<line x1="${f(c[0] - nx * 7)}" y1="${f(c[1] - ny * 7)}" x2="${f(c[0] + nx * 7)}" y2="${f(c[1] + ny * 7)}" class="tk"/>`; } }
+    if (o.sides && o.sides[i] != null && o.sides[i] !== "") g += `<text x="${f(m[0] + nx * 18)}" y="${f(m[1] + ny * 18 + 5)}" class="ls" text-anchor="middle">${o.sides[i]}</text>`;
+  }
+  for (let i = 0; i < 3; i++){
+    const a = Q[i], dx = G[0] - a[0], dy = G[1] - a[1], l = Math.hypot(dx, dy);
+    if (o.parts){ const b = Q[(i + 1) % 3], c = Q[(i + 2) % 3], r = 30, u = [b[0] - a[0], b[1] - a[1]], v = [c[0] - a[0], c[1] - a[1]], lu = Math.hypot(...u), lv = Math.hypot(...v);
+      const p1 = [a[0] + u[0] / lu * r, a[1] + u[1] / lu * r], p2 = [a[0] + v[0] / lv * r, a[1] + v[1] / lv * r], sw = (u[0] * v[1] - u[1] * v[0]) > 0 ? 1 : 0;
+      g += `<path d="M${f(a[0])},${f(a[1])} L${f(p1[0])},${f(p1[1])} A${r},${r} 0 0 ${sw} ${f(p2[0])},${f(p2[1])} Z" class="ang" data-part="a${i}"/>`; }
+    if (o.angles && o.angles[i] != null && o.angles[i] !== "") g += `<text x="${f(a[0] + dx / l * 34)}" y="${f(a[1] + dy / l * 34 + 5)}" class="la" text-anchor="middle">${o.angles[i]}</text>`;
+    if (o.names) g += `<text x="${f(a[0] - dx / l * 16)}" y="${f(a[1] - dy / l * 16 + 6)}" class="vn" text-anchor="middle">${o.names[i]}</text>`;
+    if (o.parts) g += `<circle cx="${f(a[0])}" cy="${f(a[1])}" r="13" class="vh" data-part="v${i}"/>`;
+  }
+  return g + `</svg>`;
+}
+const N = 8;
+const PLAN = {1:["TV","TS","TA","TV","TS","TA","MQ","TH"], 2:["TA","TH","MQ","TS","HB","TA","TH","MQ"], 3:["TH","HB","PIC","TA","HB","PIC","TH","MQ"]};
+const NAMESETS = [["A","B","C"],["ก","ข","ค"],["P","Q","R"],["D","E","F"],["K","L","M"]];
+KIT.mount({
+  key:"t6-2-parts", title:"เรดาร์ส่วนต่าง ๆ ของสามเหลี่ยม", subtitle:"คณิตศาสตร์ ป.6 · บทที่ 6 รูปสามเหลี่ยม · 6.2 ส่วนต่าง ๆ ของรูปสามเหลี่ยม",
+  heroHTML:"ใช้เรดาร์แตะหา<em>ส่วนต่าง ๆ</em> ของสามเหลี่ยม 📡", heroDesc:"รูปสามเหลี่ยมมี จุดยอด 3 จุด ด้าน 3 ด้าน มุม 3 มุม · ส่วนสูง คือ ส่วนของเส้นตรงที่ลากจากจุดยอดไปตั้งฉากกับฐาน (หรือส่วนต่อของฐาน)",
+  progIcon:"📡",
+  howto:["ข้อแตะ: แตะจุดยอด ด้าน มุม หรือส่วนสูง บนรูปให้ถูก แล้วกด \"ยืนยัน\"","มุม ABC คือ มุมที่มีจุดยอดอยู่ที่ B (ตัวอักษรตัวกลาง)","ส่วนสูงของสามเหลี่ยมมุมป้าน อาจอยู่นอกรูป ต้องต่อฐานออกไป"],
+  note:"ด้าน AB, BC, CA · มุม ABC (หรือ มุม B) จุดยอดอยู่ตัวกลาง · ส่วนสูงตั้งฉากกับฐาน (มีเครื่องหมาย ∟) · สามเหลี่ยม 1 รูปมีส่วนสูง 3 เส้น คู่กับฐาน 3 ฐาน",
+  levels:{
+    1:{pill:N+" ภารกิจ", color:"var(--green)", desc:"แตะจุดยอด ด้าน มุม"},
+    2:{pill:N+" ภารกิจ", color:"var(--blue)", desc:"ส่วนสูงและฐานที่คู่กัน"},
+    3:{pill:N+" ภารกิจ", color:"var(--purple)", desc:"ส่วนสูงนอกรูป และเลือกรูปที่ลากส่วนสูงถูก"}
+  },
+  play(level, ctx){
+    let idx = 0;
+    const done = () => { idx++; ctx.progress(idx, N); next(); };
+    const lbl = () => `ภารกิจที่ ${idx+1} จาก ${N}`;
+    const T = (obtuse) => { for (;;){ const A = obtuse ? rand(21, 26) * 5 : rand(8, 15) * 5, B = obtuse ? rand(4, 7) * 5 : rand(8, 15) * 5; if (180 - A - B >= (obtuse ? 15 : 35)) return triAng(A, B); } };
+    const sideName = (n, i) => n[i] + n[(i + 1) % 3];
+    const angName = (n, i) => n[(i + 2) % 3] + n[i] + n[(i + 1) % 3];
+    function next(){
+      if (idx >= N){ ctx.finish({targetSec: 200}); return; }
+      return {TV:() => tap("v"), TS:() => tap("s"), TA:() => tap("a"), TH:() => tap("h"), MQ:mq, HB:hb, PIC:pic}[PLAN[level][idx]]();
+    }
+    function tap(kind){
+      const n = pick(NAMESETS), i = rand(0, 2), ob = kind === "h" && level === 3 && Math.random() < .6, P = T(ob);
+      const hf = kind === "h" ? i : rand(0, 2);
+      const opt = {names:n, parts:true, fill:"#E0F2FE"};
+      if (kind === "h" || (level > 1 && Math.random() < .5)) opt.height = {from: hf, name:"H"};
+      const target = kind === "h" ? "h" : kind + i;
+      const ask = kind === "v" ? `จุดยอด ${n[i]}` : kind === "s" ? `ด้าน ${sideName(n, i)}` : kind === "a" ? `มุม ${angName(n, i)}` : `ส่วนสูงที่ลากจากจุดยอด ${n[i]}`;
+      let sel = null, miss = 0, lock = false;
+      ctx.stage.innerHTML = `<div class="qcard"><div class="qlabel">${lbl()} · แตะบนรูป</div><div class="qtext">📡 แตะ <span class="big2">${ask}</span></div></div>${triSVG(P, opt)}
+        <div class="row"><button class="btn" type="button" id="ok">ยืนยัน</button></div>`;
+      const svg = ctx.stage.querySelector("svg");
+      svg.onclick = e => { if (lock) return; const el = e.target.closest("[data-part]"); if (!el) return; svg.querySelectorAll(".sel").forEach(x => x.classList.remove("sel")); el.classList.add("sel"); sel = el.dataset.part; KIT.sfx.tap(); };
+      const q = `แตะ ${ask}`, a = ask;
+      ctx.stage.querySelector("#ok").onclick = () => {
+        if (lock) return; if (!sel){ ctx.say("แตะบนรูปก่อนนะ"); return; }
+        if (sel === target){ lock = true; svg.querySelector(".sel").classList.add("ok"); ctx.record({q, a, score: miss ? .5 : 1}); ctx.correct(miss ? 50 : 100, `ใช่แล้ว นี่คือ${ask} ✨`); ctx.after(1200, done); return; }
+        miss++;
+        const why = kind === "a" ? `มุม ${angName(n, i)} จุดยอดอยู่ที่ตัวกลาง คือ ${n[i]}` : kind === "s" ? `ด้าน ${sideName(n, i)} คือเส้นที่เชื่อมจุด ${n[i]} กับ ${n[(i + 1) % 3]}` : kind === "h" ? "ส่วนสูงคือเส้นประที่ตั้งฉากกับฐาน" : `หาตัวอักษร ${n[i]}`;
+        if (miss < 2){ ctx.wrong(why + " (เหลืออีก 1 ครั้ง)"); return; }
+        lock = true; ctx.wrong(null); ctx.record({q, a, score:0});
+        svg.querySelectorAll(".sel").forEach(x => x.classList.remove("sel")); const t = svg.querySelector(`[data-part="${target}"]`); if (t) t.classList.add("sel", "ok");
+        ctx.reveal("📖 เฉลย: " + why);
+        const nx = document.createElement("div"); nx.className = "mcq-next"; nx.innerHTML = `<button class="btn" type="button">ไปข้อต่อไป ▶</button>`; ctx.stage.appendChild(nx); nx.firstChild.onclick = () => { nx.remove(); done(); };
+      };
+    }
+    const MQS = [
+      ["รูปสามเหลี่ยม 1 รูป มีจุดยอดกี่จุด", "3 จุด", ["2 จุด","4 จุด","6 จุด"], "จุดยอด 3 จุด"],
+      ["รูปสามเหลี่ยม 1 รูป มีส่วนสูงได้กี่เส้น", "3 เส้น", ["1 เส้น","2 เส้น","4 เส้น"], "ลากจากจุดยอดแต่ละจุดไปตั้งฉากกับด้านตรงข้าม ได้ 3 เส้น"],
+      ["ส่วนสูงของรูปสามเหลี่ยม ต้องทำมุมกับฐานกี่องศา", "90°", ["45°","60°","180°"], "ส่วนสูงตั้งฉากกับฐาน"],
+      ["สามเหลี่ยมมุมฉาก ส่วนสูงที่คู่กับฐานซึ่งเป็นด้านประกอบมุมฉาก คือเส้นใด", "ด้านประกอบมุมฉากอีกด้าน", ["ด้านที่ยาวที่สุด","เส้นที่ลากจากกึ่งกลางฐาน","ไม่มีส่วนสูง"], "ด้านประกอบมุมฉากตั้งฉากกันอยู่แล้ว"],
+      ["มุม PQR มีจุดยอดอยู่ที่จุดใด", "Q", ["P","R","PR"], "ตัวอักษรตัวกลางคือจุดยอดของมุม"],
+      ["ส่วนสูงของสามเหลี่ยมมุมป้าน (ที่ลากจากจุดยอดมุมแหลม) อยู่ที่ใด", "อยู่นอกรูป บนส่วนต่อของฐาน", ["อยู่ในรูปเสมอ","ทับด้านที่ยาวที่สุด","ไม่มีส่วนสูง"], "ต้องต่อฐานออกไปแล้วลากเส้นตั้งฉาก"]
+    ];
+    let bank = shuffle(MQS.slice());
+    function mq(){
+      const [q, r, w, ex] = bank.pop() || pick(MQS), list = uniq4(r, w);
+      KIT.mcq(ctx, ctx.stage, {label:lbl() + " · ตอบคำถาม", html:q, options:list, answer:list.indexOf(r), cols:2, explain:ex, onNext:done});
+    }
+    function hb(){
+      const n = pick(NAMESETS), i = rand(0, 2), P = T(level === 3 && Math.random() < .5);
+      const base = sideName(n, (i + 1) % 3), list = uniq4(base, [sideName(n, i), sideName(n, (i + 2) % 3), n[i] + "H"]);
+      ctx.stage.innerHTML = `${triSVG(P, {names:n, height:{from:i, name:"H"}, fill:"#E0F2FE"})}<div id="q"></div>`;
+      KIT.mcq(ctx, ctx.stage.querySelector("#q"), {label:lbl() + " · ฐานคู่ส่วนสูง", html:`${n[i]}H เป็นส่วนสูง ฐานที่คู่กับส่วนสูงนี้คือด้านใด`, options:list, answer:list.indexOf(base), cols:2,
+        explain:`${n[i]}H ตั้งฉากกับด้าน ${base} (หรือส่วนต่อของด้าน ${base})`, onNext:done});
+    }
+    function pic(){
+      const n = pick(NAMESETS); let P, i;
+      for (let g = 0; ; g++){ P = T(false); i = rand(0, 2); const an = [0, 1, 2].map(k => angAt(P, k)); const A0 = P[(i + 1) % 3], B0 = P[(i + 2) % 3], C0 = P[i], ddx = B0[0] - A0[0], ddy = B0[1] - A0[1], tt = ((C0[0] - A0[0]) * ddx + (C0[1] - A0[1]) * ddy) / (ddx * ddx + ddy * ddy); if (Math.min(...an) >= 35 && Math.abs(tt - .5) > .15 && tt > .15 && tt < .85) break; }
+      const A = P[(i + 1) % 3], B = P[(i + 2) % 3], C = P[i], dx = B[0] - A[0], dy = B[1] - A[1], t = ((C[0] - A[0]) * dx + (C[1] - A[1]) * dy) / (dx * dx + dy * dy);
+      const at = u => [A[0] + u * dx, A[1] + u * dy];
+      const far = t < .5 ? Math.min(.95, Math.max(.5, t) + .35) : Math.max(.05, Math.min(.5, t) - .35);
+      const o = {names:n, w:220, h:170, fill:"#FEF3C7"};
+      const right = triSVG(P, Object.assign({height:{from:i, nomark:true}}, o));
+      const wrong = [triSVG(P, Object.assign({fake:[C, at(.5)]}, o)), triSVG(P, Object.assign({fake:[C, at(far)]}, o)), triSVG(P, Object.assign({fake:[A, at(t < .5 ? .9 : .1).map((v, k) => (v + C[k]) / 2)]}, o))];
+      const list = shuffle([right, ...wrong]), r = list.indexOf(right);
+      KIT.mcq(ctx, ctx.stage, {label:lbl() + " · จับผิด", html:`รูปใดลาก<b>ส่วนสูง</b>จากจุดยอด ${n[i]} ได้ถูกต้อง`, options:list, answer:r, cols:2,
+        explain:"ส่วนสูงต้องตั้งฉาก (90°) กับฐานหรือส่วนต่อของฐาน", onNext:done});
+    }
+    ctx.progress(0, N); ctx.say("เปิดเรดาร์!");
+    next();
+  }
+});
+
+})();
+</script>
+</body>
+</html>

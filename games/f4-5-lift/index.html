@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ลิฟต์ทอนเศษส่วน · คณิต ป.4</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css">
+<style>
+.pies{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:6px auto}
+.pie{width:min(40vw,150px);height:auto;overflow:visible}
+.pie .sl{fill:#FFF6E6;stroke:#7A5230;stroke-width:1.8;cursor:pointer;transition:fill .12s}
+.pie .sl.on{fill:var(--c)}
+.pies.ro{pointer-events:none}
+.big{display:inline-block;font-size:2.1rem;font-weight:700;color:var(--orange-deep);margin:0 .15em;vertical-align:middle}
+.meter{text-align:center;font-weight:700;font-size:1.1rem}
+.choice .frac{font-size:1.25em}
+.qtext .frac{font-size:1.15em}
+@media (max-width:520px){.pie{width:min(40vw,120px)}}
+
+.shaft{display:flex;flex-direction:column;gap:6px;align-items:center;margin:10px auto;padding:10px;background:linear-gradient(#E0F2FE,#F0F9FF);border:3px solid #0369A1;border-radius:16px;width:min(92%,320px)}
+.fl{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:6px 10px;border-radius:12px;background:#fff;border:2px dashed #93C5FD;font-size:1.35rem;font-weight:700;opacity:.65}
+.fl small{position:absolute;left:10px;font-size:.8rem;color:#0369A1;font-weight:700}
+.fl.cur{opacity:1;border:3px solid #0369A1;background:#FEF3C7}
+.fl .cab{position:absolute;right:10px;font-size:1.5rem}
+.lb .dv{--c:#0EA5E9;min-width:64px;font-size:1.2rem}
+.lb .okb{--c:#16A34A}
+
+</style>
+</head>
+<body>
+<script src="kit.js"></script>
+<script>
+(function(){
+const {rand, pick, shuffle, gcd, frac: F} = KIT;
+const fs = (n, d) => `${n}/${d}`;
+const pie = (on, d, col, idx0 = 0) => { let s = `<svg viewBox="-54 -54 108 108" class="pie" style="--c:${col}">`; for (let i = 0; i < d; i++) { const a0 = -Math.PI / 2 + i * 2 * Math.PI / d, a1 = a0 + 2 * Math.PI / d, p = (a) => `${(50 * Math.cos(a)).toFixed(2)} ${(50 * Math.sin(a)).toFixed(2)}`; const on_ = (Array.isArray(on) ? on.includes(i) : i < on); s += d === 1 ? `<circle r="50" data-i="${idx0 + i}" class="sl${on_ ? " on" : ""}"/>` : `<path d="M0 0L${p(a0)}A50 50 0 0 1 ${p(a1)}Z" data-i="${idx0 + i}" class="sl${on_ ? " on" : ""}"/>`; } return s + `</svg>`; };
+const pies = (count, d, k, col) => `<div class="pies">${[...Array(k).keys()].map(j => pie(Math.max(0, Math.min(d, count - j * d)), d, col, j * d)).join("")}</div>`;
+const uniq4 = (right, cands) => { const o = [right]; for (const c of cands) if (o.length < 4 && c && !o.includes(c)) o.push(c); return shuffle(o); };
+const FH = s => String(s).replace(/(\d+)\/(\d+)/g, (m, a, b) => F(a, b));
+const N = 8;
+const PLAN = {1:["L","L","M","L","W","L","M","K"], 2:["L","M","K","L","W","L","K","M"], 3:["L","K","W","L","M","K","L","W"]};
+const PR = [2,3,5,7];
+KIT.mount({
+  key:"f4-5-lift", title:"ลิฟต์ทอนเศษส่วน", subtitle:"คณิตศาสตร์ ป.4 · บทที่ 6 เศษส่วน · 6.5 เศษส่วนอย่างต่ำ",
+  heroHTML:"พาเศษส่วนลงลิฟต์ไปชั้น<em>อย่างต่ำ</em> 🛗", heroDesc:"หารทั้งตัวเศษและตัวส่วนด้วยจำนวนเดียวกัน ลงทีละชั้น จนหารต่อไม่ได้ (ไม่มีจำนวนใดนอกจาก 1 หารทั้งคู่ลงตัว)",
+  progIcon:"🛗",
+  howto:["ข้อลิฟต์: กดปุ่ม ÷2 ÷3 ÷5 ÷7 ที่หารทั้งตัวเศษและตัวส่วนลงตัว ลิฟต์จะลง 1 ชั้น","เมื่อหารต่อไม่ได้แล้ว กด \"ถึงชั้นอย่างต่ำ ✓\"","กดผิดได้ 1 ครั้ง ครั้งที่ 2 จะเฉลยให้ดู"],
+  note:"เศษส่วนอย่างต่ำ คือเศษส่วนที่ไม่มีจำนวนนับใดนอกจาก 1 หารทั้งตัวเศษและตัวส่วนได้ลงตัว เช่น 12/18 → ÷2 → 6/9 → ÷3 → 2/3",
+  levels:{
+    1:{pill:N+" ชั้น", color:"var(--green)", desc:"ตัวเลขไม่เกิน 30 หารด้วย 2 หรือ 3"},
+    2:{pill:N+" ชั้น", color:"var(--blue)", desc:"ตัวเลขใหญ่ขึ้น ต้องลงลิฟต์หลายชั้น"},
+    3:{pill:N+" ชั้น", color:"var(--purple)", desc:"มีหาร 5 และ 7 มีเศษเกิน และเติมตัวเลขเอง"}
+  },
+  play(level, ctx){
+    let idx = 0;
+    const done = () => { idx++; ctx.progress(idx, N); next(); };
+    const lbl = () => `ภารกิจที่ ${idx+1} จาก ${N}`;
+    const MS = {1:[2,3,4], 2:[2,3,4,6,8,9], 3:[4,5,6,7,10,12,14,15]};
+    const T = () => { for (;;){ const b = rand(2, level === 1 ? 7 : 9), a = rand(1, level === 3 && Math.random() < .3 ? b + 4 : b - 1), m = pick(MS[level]); if (gcd(a, b) === 1 && a !== b && a * m <= 99 && b * m <= 99) return {a, b, m, n: a*m, d: b*m}; } };
+    const factors = m => { const o = []; for (const p of PR) while (m % p === 0){ o.push(p); m /= p; } return o; };
+    function next(){
+      if (idx >= N){ ctx.finish({targetSec: 200}); return; }
+      const k = PLAN[level][idx];
+      if (k === "L") return lift(); if (k === "M") return mcq(); if (k === "K") return kp(); return which();
+    }
+    function lift(){
+      const t = T(); let n = t.n, d = t.d, miss = 0, lock = false; const hist = [[n, d]];
+      const floors = factors(t.m).length;
+      ctx.stage.innerHTML = `<div class="qcard"><div class="qlabel">${lbl()} · ลิฟต์</div><div class="qtext">พา <span class="big">${F(t.n,t.d)}</span> ลงไปชั้น<b>อย่างต่ำ</b></div></div>
+        <div class="shaft" id="sh"></div>
+        <div class="row lb">${PR.map(p => `<button class="btn dv" type="button" data-p="${p}">÷${p}</button>`).join("")}<button class="btn okb" type="button" data-p="0">ถึงชั้นอย่างต่ำ ✓</button></div>`;
+      const $ = s => ctx.stage.querySelector(s);
+      const draw = () => { $("#sh").innerHTML = hist.map(([x, y], i) => `<div class="fl${i === hist.length - 1 ? " cur" : ""}">${i ? `<small>÷${hist[i-1][0] / x}</small>` : "<small>เริ่ม</small>"}${F(x, y)}${i === hist.length - 1 ? '<span class="cab">🛗</span>' : ""}</div>`).join(""); };
+      draw();
+      const q = `ทอน ${F(t.n,t.d)} เป็นเศษส่วนอย่างต่ำ`, a = F(t.a, t.b);
+      const fail = msg => {
+        miss++;
+        if (miss < 2){ ctx.wrong(msg + " (เหลืออีก 1 ครั้ง)"); return; }
+        lock = true; ctx.wrong(null); ctx.record({q, a, score:0});
+        let x = n, y = d; for (const p of PR) while (x % p === 0 && y % p === 0){ x /= p; y /= p; hist.push([x, y]); }
+        n = x; d = y; draw();
+        ctx.reveal(`📖 เฉลย: ${t.n}/${t.d} = ${t.a}/${t.b} (หารทั้งบนและล่างด้วย ${t.m})`);
+        const nx = document.createElement("div"); nx.className = "mcq-next"; nx.innerHTML = `<button class="btn" type="button">ไปข้อต่อไป ▶</button>`; ctx.stage.appendChild(nx); nx.firstChild.onclick = () => { nx.remove(); done(); };
+      };
+      $(".lb").onclick = e => {
+        const b = e.target.closest("[data-p]"); if (!b || lock) return; const p = +b.dataset.p;
+        if (!p){
+          if (gcd(n, d) === 1){ lock = true; ctx.record({q, a, score: miss ? .5 : 1}); ctx.correct(miss ? 50 : 100, `${t.n}/${t.d} = ${t.a}/${t.b} อย่างต่ำแล้ว ลงมา ${floors} ชั้น 🛗`); ctx.after(1300, done); }
+          else fail(`ยังลงต่อได้ ${n} กับ ${d} ยังมีจำนวนที่หารลงตัวทั้งคู่`);
+          return;
+        }
+        if (n % p === 0 && d % p === 0){ n /= p; d /= p; hist.push([n, d]); KIT.sfx.tap(); draw(); ctx.say(`ลงมา 1 ชั้น ได้ ${n}/${d}`); }
+        else fail(`${p} หาร ${n % p ? n : d} ไม่ลงตัว`);
+      };
+    }
+    function mcq(){
+      const t = T(), right = fs(t.a, t.b), half = factors(t.m)[0];
+      const cand = [half !== t.m ? fs(t.n / half, t.d / half) : null, fs(t.b, t.a), fs(t.a + 1, t.b), fs(t.a, t.b + 1), fs(Math.max(1, t.a - 1), t.b), fs(t.a * 2, t.b * 2 + 1)];
+      const list = uniq4(right, cand.filter(Boolean));
+      KIT.mcq(ctx, ctx.stage, {label:lbl() + " · เลือกคำตอบ", html:`เศษส่วนอย่างต่ำของ <span class="big">${F(t.n,t.d)}</span> คือข้อใด`, options:list.map(FH), answer:list.indexOf(right),
+        explain:`หารทั้งตัวเศษและตัวส่วนด้วย ${t.m}: ${t.n}÷${t.m} = ${t.a}, ${t.d}÷${t.m} = ${t.b}`, onNext:done});
+    }
+    function kp(){
+      const t = T(), askD = level === 3 && Math.random() < .5;
+      KIT.keypad(ctx, ctx.stage, {label:lbl() + " · เติมตัวเลข", html:`เศษส่วนอย่างต่ำของ<br><span class="big">${F(t.n,t.d)} = ${askD ? F(t.a, "□") : F("□", t.b)}</span>`,
+        answer: askD ? t.b : t.a, hint:`${t.d} หารด้วยอะไรได้ ${t.b}?`, explain:`${t.n}÷${t.m} = ${t.a}, ${t.d}÷${t.m} = ${t.b}`, onNext:done});
+    }
+    function which(){
+      const t = T(), right = fs(t.a, t.b), others = [];
+      while (others.length < 3){ const u = T(), s = fs(u.n, u.d); if (!others.includes(s) && s !== right) others.push(s); }
+      const list = shuffle([right, ...others]);
+      KIT.mcq(ctx, ctx.stage, {label:lbl() + " · หาให้เจอ", html:"เศษส่วนใด<b>เป็นเศษส่วนอย่างต่ำแล้ว</b>", options:list.map(FH), answer:list.indexOf(right),
+        explain:`${t.a} กับ ${t.b} ไม่มีจำนวนใดนอกจาก 1 หารลงตัวทั้งคู่ · ข้ออื่นยังทอนได้`, onNext:done});
+    }
+    ctx.progress(0, N); ctx.say("ลิฟต์พร้อมแล้ว!");
+    next();
+  }
+});
+
+})();
+</script>
+</body>
+</html>
