@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>มินิมาร์ทแคชเชียร์น้อย · คณิต ป.4</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css">
+<style>
+.big{display:inline-block;font-size:2rem;font-weight:700;color:var(--orange-deep);margin:0 .15em;vertical-align:middle}
+.qtext .frac,.choice .frac{font-size:1.05em}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.col{display:flex;flex-direction:column;align-items:flex-end;gap:4px;width:max-content;margin:10px auto;padding:12px 18px;background:#fff;border:3px solid #CBD5E1;border-radius:16px;font-family:"Mali",monospace}
+.crow{display:flex;align-items:center}
+.crow .op{width:34px;text-align:center;font-size:1.6rem;font-weight:700;color:var(--orange-deep)}
+.cd{width:34px;text-align:center;font-size:1.8rem;font-weight:700}
+.cd.dot{width:14px;color:#DC2626}
+.cline{align-self:stretch;border-top:3px solid #1F2937;margin:2px 0}
+.cb{width:34px;height:44px;margin:0;border:2px solid #94A3B8;border-radius:8px;background:#F8FAFC;font:inherit;font-size:1.6rem;font-weight:700;cursor:pointer;padding:0}
+.crow.ans .cb+.cb{margin-left:0}
+.cb.cur{border-color:#F97316;box-shadow:0 0 0 3px rgba(249,115,22,.3);background:#FFF7ED}
+.kp{display:grid;grid-template-columns:repeat(3,72px);gap:8px;justify-content:center;margin:8px auto}
+.kk{height:54px;border:3px solid #CBD5E1;border-radius:14px;background:#fff;font:inherit;font-size:1.5rem;font-weight:700;cursor:pointer}
+.kk[data-k="✔"]{background:var(--good,#3FAE6A);border-color:var(--good,#3FAE6A);color:#fff}
+.rcpt{max-width:340px;margin:10px auto;background:#fff;border:2px dashed #94A3B8;border-radius:6px;padding:12px 16px;font-family:"Mali",monospace;box-shadow:0 4px 10px rgba(0,0,0,.08)}
+.rcpt div{display:flex;justify-content:space-between;gap:10px;padding:3px 0;font-size:1.05rem}
+.rcpt .tot{border-top:2px solid #1F2937;margin-top:6px;padding-top:6px;font-weight:700}
+.scale{text-align:center;font-size:1.4rem;margin:14px auto;background:#F1F5F9;border-radius:16px;padding:14px;max-width:480px}
+.scale b{color:#1D4ED8}
+
+</style>
+</head>
+<body>
+<script src="kit.js"></script>
+<script>
+(function(){
+const {rand, pick, shuffle, gcd, frac: F} = KIT;
+const uniq4 = (right, cands) => { const o = [right]; for (const c of cands) if (o.length < 4 && c != null && c !== "" && !o.includes(c)) o.push(c); return shuffle(o); };
+const DG = ["ศูนย์","หนึ่ง","สอง","สาม","สี่","ห้า","หก","เจ็ด","แปด","เก้า"];
+/* decimal helpers on integers in thousandths to avoid float drift */
+const dstr = (v, dp) => { const neg = v < 0; v = Math.abs(v); const s = (v / 1000).toFixed(dp); return (neg ? "-" : "") + s; };
+const dnum = (v) => v / 1000;
+const readTH = (s) => { const [a, b] = String(s).split("."); return (KIT.thaiWords(+a) || "ศูนย์") + (b ? "จุด" + [...b].map(c => DG[+c]).join("") : ""); };
+const PLACE = ["หลักหน่วย","หลักส่วนสิบ","หลักส่วนร้อย","หลักส่วนพัน"];
+const rndDec = (dp, maxInt = 9) => { for (;;){ const i = rand(0, maxInt), f = rand(1, 10 ** dp - 1); if (f % 10 || dp === 1) return dstr(i * 1000 + f * 10 ** (3 - dp), dp); } };
+const N = 8;
+const PLAN = {1:["V","B","V","M","CH","V","B","M"], 2:["V","B","CH","M","V","CH","B","M"], 3:["V","W","CH","M","V","W","CH","M"]};
+const ITEMS = [["🥛","นมกล่อง"],["🍞","ขนมปัง"],["🍫","ช็อกโกแลต"],["🧃","น้ำผลไม้"],["🍪","คุกกี้"],["✏️","ดินสอ"],["📒","สมุด"],["🍌","กล้วย"],["🍦","ไอศกรีม"],["🧻","ทิชชู"]];
+/* values in thousandths */
+const T = v => Math.round(v * 1000);
+function addPair(lv){
+  const dpA = lv === 1 ? 1 : lv === 2 ? pick([1, 2]) : pick([2, 3]), dpB = lv === 1 ? 1 : lv === 2 ? 2 : pick([1, 2, 3]);
+  const a = +(rand(1, lv === 1 ? 20 : 60) + rand(1, 10 ** dpA - 1) / 10 ** dpA).toFixed(dpA), b = +(rand(0, lv === 1 ? 9 : 30) + rand(1, 10 ** dpB - 1) / 10 ** dpB).toFixed(dpB);
+  return [a.toFixed(dpA), b.toFixed(dpB)];
+}
+function mq(lv){
+  let [a, b] = addPair(lv); const sub = Math.random() < .5; if (sub && +a < +b) [a, b] = [b, a];
+  const r = (T(+a) + (sub ? -1 : 1) * T(+b)) / 1000, dp = Math.max((a.split(".")[1] || "").length, (b.split(".")[1] || "").length), R = r.toFixed(dp);
+  const bd = (b.split(".")[1] || ""), shifted = (+b * 10 ** (dp - bd.length)).toFixed(0);
+  const w = [((T(+a) + (sub ? -1 : 1) * T(+(b.split(".")[0] + "." + bd.padStart(dp, "0")))) / 1000).toFixed(dp), (r + (sub ? -1 : 1) * .1).toFixed(dp), (r + .01 * (sub ? 1 : -1)).toFixed(dp), (r + 1).toFixed(dp), (r - 1).toFixed(dp)].filter(x => +x > 0 && x !== R);
+  void shifted;
+  const opts = uniq4(R, w);
+  return {tag: sub ? "ลบทศนิยม" : "บวกทศนิยม", html:`<span class="big">${a} ${sub ? "−" : "+"} ${b}</span> = ?`, options:opts, answer:opts.indexOf(R), explain:`ตั้งจุดให้ตรงกัน: ${a} ${sub ? "−" : "+"} ${b} = ${R}`};
+}
+KIT.mount({
+  key:"d4-3-mart", title:"มินิมาร์ทแคชเชียร์น้อย", subtitle:"คณิตศาสตร์ ป.4 · บทที่ 7 ทศนิยม · 7.3 การบวกและการลบทศนิยมไม่เกิน 3 ตำแหน่ง",
+  heroHTML:"แคชเชียร์น้อย<em>คิดเงินแม่น</em> 🛒", heroDesc:"ตั้งจุดทศนิยมให้ตรงกัน แล้วบวกลบเหมือนจำนวนนับ · คิดราคาสินค้า ทอนเงิน และชั่งน้ำหนัก",
+  progIcon:"🛒",
+  howto:["ข้อตั้งหลัก: แตะช่องคำตอบ แล้วกดตัวเลข ช่องจะเลื่อนไปทางซ้ายเอง","ตั้งจุดให้ตรงกันเสมอ เติม 0 ท้ายทศนิยมได้ เช่น 3.5 = 3.50","ทอนเงิน = เงินที่จ่าย − ราคาสินค้า"],
+  note:"12.45 + 3.8 → 12.45 + 3.80 = 16.25 · 10 − 2.75 → 10.00 − 2.75 = 7.25 · 1 บาท = 100 สตางค์ ราคา 12.50 บาท = 12 บาท 50 สตางค์",
+  levels:{
+    1:{pill:N+" ลูกค้า", color:"var(--green)", desc:"ทศนิยม 1 ตำแหน่ง"},
+    2:{pill:N+" ลูกค้า", color:"var(--blue)", desc:"ราคาสินค้า 2 ตำแหน่ง และทอนเงิน"},
+    3:{pill:N+" ลูกค้า", color:"var(--purple)", desc:"ทศนิยม 3 ตำแหน่ง ชั่งน้ำหนักกิโลกรัม"}
+  },
+  classroom:{gen: lv => mq(lv)},
+  play(level, ctx){
+    let idx = 0;
+    const done = () => { idx++; ctx.progress(idx, N); next(); };
+    const lbl = () => `ลูกค้าคนที่ ${idx+1} จาก ${N}`;
+    const price = () => level === 1 ? (rand(5, 45) + rand(1, 9) / 10).toFixed(1) + "0" : (rand(5, 80) + pick([25, 50, 75, rand(1, 99)]) / 100).toFixed(2);
+    function next(){
+      if (idx >= N){ ctx.finish({targetSec: 240}); return; }
+      const k = PLAN[level][idx];
+      if (k === "V") return column(); if (k === "B") return basket(); if (k === "CH") return change(); if (k === "W") return weigh();
+      const q = mq(level); KIT.mcq(ctx, ctx.stage, {label:lbl() + " · " + q.tag, html:q.html, options:q.options, answer:q.answer, explain:q.explain, onNext:done});
+    }
+    function column(){
+      let [a, b] = addPair(level); const sub = Math.random() < .45; if (sub && +a < +b) [a, b] = [b, a];
+      const dp = Math.max(a.split(".")[1].length, b.split(".")[1].length), A = (+a).toFixed(dp), B = (+b).toFixed(dp), R = ((T(+a) + (sub ? -1 : 1) * T(+b)) / 1000).toFixed(dp);
+      const W = Math.max(A.length, B.length, R.length), cells = R.padStart(W, " ").split(""), ans = Array(W).fill("");
+      const showA = level === 1 ? A : a, showB = level === 1 ? B : b;
+      let cur = W - 1, miss = 0, lock = false;
+      const rowH = (s, op) => `<div class="crow"><span class="op">${op}</span>${(level === 1 ? s : s.padEnd(s.indexOf(".") + 1 + dp, " ")).padStart(W, " ").split("").map(c => `<span class="cd${c === "." ? " dot" : ""}">${c}</span>`).join("")}</div>`;
+      ctx.stage.innerHTML = `<div class="qcard"><div class="qlabel">${lbl()} · ตั้งหลักคิดเลข</div><div class="qtext">${a} ${sub ? "−" : "+"} ${b} = ?${level > 1 ? "<br><small>ช่องว่างท้ายทศนิยม คิดเป็น 0</small>" : ""}</div></div>
+        <div class="col" id="cl">${rowH(showA, "")}${rowH(showB, sub ? "−" : "+")}<div class="cline"></div><div class="crow ans"><span class="op">=</span>${cells.map((c, i) => c === "." ? `<span class="cd dot">.</span>` : `<button type="button" class="cb" data-i="${i}"></button>`).join("")}</div></div>
+        <div class="kp">${[7,8,9,4,5,6,1,2,3,"⌫",0,"✔"].map(k => `<button type="button" class="kk" data-k="${k}">${k}</button>`).join("")}</div>`;
+      const $ = s => ctx.stage.querySelector(s);
+      const draw = () => ctx.stage.querySelectorAll(".cb").forEach(b => { const i = +b.dataset.i; b.textContent = ans[i]; b.classList.toggle("cur", i === cur && !lock); });
+      const move = d => { let i = cur + d; while (i >= 0 && i < W && cells[i] === ".") i += d; if (i >= 0 && i < W) cur = i; };
+      draw();
+      $("#cl").onclick = e => { const cbx = e.target.closest(".cb"); if (!cbx || lock) return; cur = +cbx.dataset.i; draw(); };
+      $(".kp").onclick = e => {
+        const kb = e.target.closest(".kk"); if (!kb || lock) return; const k = kb.dataset.k; KIT.sfx.tap();
+        if (k === "⌫"){ if (!ans[cur]) move(1); ans[cur] = ""; draw(); return; }
+        if (k !== "✔"){ ans[cur] = k; move(-1); draw(); return; }
+        const want = R, q = `${a} ${sub ? "−" : "+"} ${b}`;
+        if (!ans.some(Boolean)){ ctx.say("แตะช่องแล้วกดตัวเลขก่อนนะ"); return; }
+        const ok = cells.every((c, i) => c === "." || (c === " " ? (ans[i] === "" || ans[i] === "0") : ans[i] === c));
+        if (ok){ lock = true; draw(); ctx.record({q, a:want, score: miss ? .5 : 1}); ctx.correct(miss ? 50 : 100, `${q} = ${want} ✔`); ctx.after(1200, done); return; }
+        miss++;
+        if (miss < 2){ ctx.wrong(`ยังไม่ถูก ลองเริ่มจากหลักขวาสุด ${sub ? "ถ้าลบไม่พอให้ขอยืมหลักซ้าย" : "อย่าลืมทด"} (เหลืออีก 1 ครั้ง)`); return; }
+        lock = true; cells.forEach((c, i) => { if (c !== ".") ans[i] = c.trim(); }); draw(); ctx.wrong(null); ctx.record({q, a:want, score:0}); ctx.reveal(`📖 เฉลย: ${q} = ${want}`);
+        const nx = document.createElement("div"); nx.className = "mcq-next"; nx.innerHTML = `<button class="btn" type="button">ลูกค้าคนต่อไป ▶</button>`; ctx.stage.appendChild(nx); nx.firstChild.onclick = () => { nx.remove(); done(); };
+      };
+    }
+    function basket(){
+      const it = shuffle(ITEMS.slice()).slice(0, level === 1 ? 2 : 3), pr = it.map(price), tot = (pr.reduce((s, p) => s + T(+p), 0) / 1000).toFixed(2);
+      ctx.stage.innerHTML = `<div class="rcpt">${it.map((x, i) => `<div><span>${x[0]} ${x[1]}</span><b>${pr[i]} บาท</b></div>`).join("")}<div class="tot"><span>รวม</span><b>? บาท</b></div></div><div id="q"></div>`;
+      KIT.keypad(ctx, ctx.stage.querySelector("#q"), {label:lbl() + " · คิดเงินรวม", html:"ลูกค้าต้องจ่ายเงินทั้งหมดกี่บาท", answer:+tot, decimal:true, unit:"บาท", hint:"ตั้งจุดให้ตรงกันแล้วบวกทีละหลัก", explain:`${pr.join(" + ")} = ${tot} บาท`, onNext:done});
+    }
+    function change(){
+      const p = price(), pay = [20, 50, 100, 100, 500].find(x => x > +p + 1) || 500, ch = ((pay * 1000 - T(+p)) / 1000).toFixed(2);
+      const it = pick(ITEMS);
+      ctx.stage.innerHTML = `<div class="rcpt"><div><span>${it[0]} ${it[1]}</span><b>${p} บาท</b></div><div><span>💵 ลูกค้าจ่าย</span><b>${pay}.00 บาท</b></div><div class="tot"><span>เงินทอน</span><b>? บาท</b></div></div><div id="q"></div>`;
+      KIT.keypad(ctx, ctx.stage.querySelector("#q"), {label:lbl() + " · ทอนเงิน", html:"ต้องทอนเงินลูกค้ากี่บาท", answer:+ch, decimal:true, unit:"บาท", hint:`${pay}.00 − ${p}`, explain:`${pay}.00 − ${p} = ${ch} บาท`, onNext:done});
+    }
+    function weigh(){
+      const a = (rand(0, 3) + rand(1, 999) / 1000).toFixed(3), b = (rand(0, 2) + rand(1, 99) / 100).toFixed(pick([2, 3])), sub = Math.random() < .4 && +a > +b;
+      const r = ((T(+a) + (sub ? -1 : 1) * T(+b)) / 1000).toFixed(3);
+      ctx.stage.innerHTML = `<div class="scale">⚖️ <b>${a} กก.</b> ${sub ? "หยิบออก" : "เพิ่มอีก"} <b>${b} กก.</b></div><div id="q"></div>`;
+      KIT.keypad(ctx, ctx.stage.querySelector("#q"), {label:lbl() + " · ชั่งน้ำหนัก", html:`ตาชั่งจะแสดงกี่กิโลกรัม`, answer:+r, decimal:true, unit:"กก.", hint:`${a} ${sub ? "−" : "+"} ${(+b).toFixed(3)}`, explain:`${a} ${sub ? "−" : "+"} ${(+b).toFixed(3)} = ${r} กก.`, onNext:done});
+    }
+    ctx.progress(0, N); ctx.say("ร้านเปิดแล้ว ลูกค้ามาแล้ว!");
+    next();
+  }
+});
+
+})();
+</script>
+</body>
+</html>

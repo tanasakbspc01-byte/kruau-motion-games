@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ร้านเย็บขอบผ้า · คณิต ป.6</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css">
+<style>
+.poly{display:block;width:min(92vw,380px);height:auto;margin:6px auto;overflow:visible}
+.poly .pp{stroke:#1E3A8A;stroke-width:3.5;stroke-linejoin:round}
+.poly .gl{stroke:#E2E8F0;stroke-width:1}
+.poly .dg{stroke:#DC2626;stroke-width:2.5;stroke-dasharray:7 5}
+.poly .ls{font:700 14px Mali,sans-serif;fill:#1D4ED8}
+.poly .ls.q{fill:#DC2626;font-size:17px}
+.poly .ls.sewn{fill:#16A34A}
+.poly .la{font:700 13px Mali,sans-serif;fill:#B91C1C}
+.poly .vn{font:700 15px Mali,sans-serif;fill:#111827}
+.poly .vd{fill:#1E3A8A}
+.poly .hit{stroke:rgba(0,0,0,0);stroke-width:22;cursor:pointer;stroke-linecap:round}
+.poly .hit:hover{stroke:rgba(59,130,246,.25)}
+.poly .hit.done{stroke:rgba(34,197,94,.45);stroke-dasharray:8 6}
+.poly .hv{fill:rgba(0,0,0,0);cursor:pointer}
+.poly .hv:hover{fill:rgba(59,130,246,.3)}.poly .hv.sel{fill:rgba(249,115,22,.55)}
+.choice .poly{width:100%;max-width:130px;margin:0 auto}
+.topt .poly,.dopt .poly{max-width:120px}
+.big{display:inline-block;font-size:2rem;font-weight:700;color:var(--orange-deep);margin:0 .15em;vertical-align:middle}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.story{background:#F5F3FF;border:3px solid #7C3AED;border-radius:18px;padding:12px 16px;margin:6px auto 10px;font-size:1.08rem;line-height:1.7;text-align:center;max-width:620px}
+.meter{text-align:center;font-weight:700;margin:6px 0}
+.cap{text-align:center;color:var(--ink-soft);font-size:.9rem}
+
+</style>
+</head>
+<body>
+<script src="kit.js"></script>
+<script>
+(function(){
+const {rand, pick, shuffle} = KIT;
+const uniq4 = (right, cands) => { const o = [right]; for (const c of cands) if (o.length < 4 && c != null && c !== "" && !o.includes(c)) o.push(c); return shuffle(o); };
+const PNAME = {3:"รูปสามเหลี่ยม",4:"รูปสี่เหลี่ยม",5:"รูปห้าเหลี่ยม",6:"รูปหกเหลี่ยม",7:"รูปเจ็ดเหลี่ยม",8:"รูปแปดเหลี่ยม",9:"รูปเก้าเหลี่ยม",10:"รูปสิบเหลี่ยม"};
+const D2R = Math.PI / 180;
+/* random simple polygon with n vertices: sorted angles around a centre with jittered radius */
+const randPoly = (n, reg) => { const a0 = rand(0, 359); return [...Array(n).keys()].map(i => { const a = (a0 + i * 360 / n + (reg ? 0 : rand(-12, 12))) * D2R, r = reg ? 1 : .65 + Math.random() * .35; return [Math.cos(a) * r, Math.sin(a) * r]; }); };
+/* concave variant: pull one vertex inward */
+const dentPoly = n => { const P = randPoly(n); const i = rand(0, n - 1); P[i] = [P[i][0] * .3, P[i][1] * .3]; return P; };
+function polySVG(P, o = {}){
+  const W = o.w || 300, H = o.h || 240, pad = o.pad || 44;
+  const xs = P.map(p => p[0]), ys = P.map(p => p[1]), mnx = Math.min(...xs), mxx = Math.max(...xs), mny = Math.min(...ys), mxy = Math.max(...ys);
+  const s = o.scale || Math.min((W - 2 * pad) / (mxx - mnx || 1), (H - 2 * pad) / (mxy - mny || 1));
+  const ox = (W - (mxx - mnx) * s) / 2, oy = (H - (mxy - mny) * s) / 2;
+  const T = p => [ox + (p[0] - mnx) * s, H - (oy + (p[1] - mny) * s)], Q = P.map(T), f = n => n.toFixed(1);
+  const G = [Q.reduce((a, q) => a + q[0], 0) / Q.length, Q.reduce((a, q) => a + q[1], 0) / Q.length];
+  let g = `<svg class="poly" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  if (o.grid){ const x0 = ox - mnx * s, y0 = H - oy + mny * s; for (let x = x0 % s; x <= W; x += s) g += `<line x1="${f(x)}" y1="0" x2="${f(x)}" y2="${H}" class="gl"/>`; for (let y = y0 % s; y <= H; y += s) g += `<line x1="0" y1="${f(y)}" x2="${W}" y2="${f(y)}" class="gl"/>`; }
+  if (o.open) g += `<polyline points="${Q.map(q => q.map(f).join(",")).join(" ")}" class="pp" style="fill:none"/>`;
+  else g += `<polygon points="${Q.map(q => q.map(f).join(",")).join(" ")}" class="pp" style="fill:${o.fill || "#BFDBFE"}"/>`;
+  (o.diag || []).forEach(([i, j]) => g += `<line x1="${f(Q[i][0])}" y1="${f(Q[i][1])}" x2="${f(Q[j][0])}" y2="${f(Q[j][1])}" class="dg"/>`);
+  (o.cuts || []).forEach(([a, b]) => { const A = T(a), B = T(b); g += `<line x1="${f(A[0])}" y1="${f(A[1])}" x2="${f(B[0])}" y2="${f(B[1])}" class="dg"/>`; });
+  const n = Q.length;
+  for (let i = 0; i < n; i++){
+    const a = Q[i], b = Q[(i + 1) % n], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    let nx = -(b[1] - a[1]), ny = b[0] - a[0]; const nl = Math.hypot(nx, ny) || 1; nx /= nl; ny /= nl;
+    /* outward normal: test a point slightly along the normal for being outside the polygon */
+    const inside = (x, y) => { let c = false; for (let k = 0, l = n - 1; k < n; l = k++){ const [xi, yi] = Q[k], [xj, yj] = Q[l]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; };
+    if (inside(m[0] + nx * 6, m[1] + ny * 6)){ nx = -nx; ny = -ny; }
+    if (o.tapSides) g += `<line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}" class="hit${o.done && o.done.includes(i) ? " done" : ""}" data-s="${i}"/>`;
+    if (o.sides && o.sides[i] != null && o.sides[i] !== "") { const an = nx > .6 ? "start" : nx < -.6 ? "end" : "middle", off = an === "middle" ? 16 : 8; g += `<text x="${f(m[0] + nx * off)}" y="${f(m[1] + ny * 16 + 5)}" class="ls${o.sideCls && o.sideCls[i] ? " " + o.sideCls[i] : ""}" text-anchor="${an}">${o.sides[i]}</text>`; }
+  }
+  for (let i = 0; i < n; i++){
+    const a = Q[i], dx = G[0] - a[0], dy = G[1] - a[1], l = Math.hypot(dx, dy) || 1;
+    if (o.angles && o.angles[i] != null && o.angles[i] !== "") g += `<text x="${f(a[0] + dx / l * 30)}" y="${f(a[1] + dy / l * 30 + 5)}" class="la" text-anchor="middle">${o.angles[i]}</text>`;
+    if (o.dots) g += `<circle cx="${f(a[0])}" cy="${f(a[1])}" r="5" class="vd"/>`;
+    if (o.tapV) g += `<circle cx="${f(a[0])}" cy="${f(a[1])}" r="15" class="hv${o.selV && o.selV.includes(i) ? " sel" : ""}" data-v="${i}"/>`;
+    if (o.names) g += `<text x="${f(a[0] - dx / l * 16)}" y="${f(a[1] - dy / l * 16 + 6)}" class="vn" text-anchor="middle">${o.names[i]}</text>`;
+  }
+  return g + `</svg>`;
+}
+/* rectilinear shapes in integer units */
+function lShape(){ const W = rand(8, 14), H = rand(7, 12), a = rand(3, W - 4), b = rand(3, H - 3); const P = [[0,0],[W,0],[W,H - b],[W - a,H - b],[W - a,H],[0,H]]; const L = [W, H - b, a, b, W - a, H]; return {P, L, W, H, area: W * H - a * b, cut:[[[W - a, 0],[W - a, H - b]]], pieces:[[W - a, H], [a, H - b]]}; }
+function stairShape(){ const a1 = rand(3, 5), a2 = rand(3, 5), a3 = rand(3, 5), h1 = rand(3, 5), h2 = rand(3, 5), h3 = rand(3, 5), W = a1 + a2 + a3, H = h1 + h2 + h3;
+  const P = [[0,0],[W,0],[W,h1],[W - a1,h1],[W - a1,h1 + h2],[W - a1 - a2,h1 + h2],[W - a1 - a2,H],[0,H]]; const L = [W, h1, a1, h2, a2, h3, a3, H];
+  return {P, L, W, H, area: W * h1 + (W - a1) * h2 + a3 * h3, cut:[[[0, h1],[W - a1, h1]],[[0, h1 + h2],[W - a1 - a2, h1 + h2]]]}; }
+function uShape(){ const W = rand(10, 15), H = rand(7, 11), c = rand(3, Math.floor((W - 3) / 2)), d = rand(3, H - 3), e = rand(2, W - 2 * c - 0 > 2 ? W - 2 * c : 2); const g = W - 2 * c; if (g < 2) return lShape();
+  const P = [[0,0],[W,0],[W,H],[W - c,H],[W - c,H - d],[c,H - d],[c,H],[0,H]]; const L = [W, H, c, d, g, d, c, H]; void e;
+  return {P, L, W, H, area: W * H - g * d, cut:[[[c, 0],[c, H - d]],[[W - c, 0],[W - c, H - d]]]}; }
+function gridShape(){ const k = rand(0, 2);
+  if (k === 0){ const S = lShape(); if (S.W > 10 || S.H > 8) return gridShape(); return {P:S.P, area:S.area}; }
+  if (k === 1){ const w = rand(3, 7), h = rand(2, 5), t = rand(2, 4), x = rand(0, w); return {P:[[0,0],[w,0],[w,h],[x,h + t],[0,h]], area: w * h + w * t / 2}; }
+  const b = rand(4, 8), h = rand(2, 5), x = rand(1, b - 1); return {P:[[0,0],[b,0],[x,h]], area: b * h / 2}; }
+function houseShape(){ const w = rand(4, 12) * (Math.random() < .5 ? 1 : 1), h = rand(3, 9), t = rand(2, 6); if (w * t % 2) return houseShape(); return {P:[[0,0],[w,0],[w,h],[w / 2,h + t],[0,h]], w, h, t, area: w * h + w * t / 2}; }
+function trapShape(){ const a = rand(3, 8), x1 = rand(1, 4), x2 = rand(1, 4), h = rand(3, 8); if ((x1 + x2) * h % 2) return trapShape(); const b = a + x1 + x2; return {P:[[0,0],[b,0],[x1 + a,h],[x1,h]], a, b, h, x1, x2, area:(a + b) * h / 2}; }
+const N = 8;
+const PLAN = {1:["REG","IRR","REG","IRR","L","IRR","REG","L"], 2:["IRR","L","REG","L","REV","L","IRR","L"], 3:["L","ST","REV","U","ST","L","U","ST"]};
+const UNITS = ["ซม.","ม."];
+function regShape(){ const n = rand(3, 8), s = rand(3, 15); return {n, s, P:randPoly(n, true)}; }
+function perMcq(lv){
+  if (lv === 1 || Math.random() < .4){ const {n, s, P} = regShape(), r = String(n * s), o = uniq4(r, [String(s * (n - 1)), String(s + n), String(s * (n + 1)), String(s * 4)]);
+    return {tag:"ด้านเท่า", html:polySVG(P, {sides:[s + " ซม.", "", "", "", "", "", "", ""].slice(0, n), fill:"#FCE7F3"}) + `${PNAME[n]}ด้านเท่ามุมเท่า ยาวรอบรูปกี่เซนติเมตร`, options:o.map(x => x + " ซม."), answer:o.indexOf(r), explain:`${s} × ${n} = ${n * s} ซม.`}; }
+  const S = lShape(), r = String(2 * (S.W + S.H)), lab = S.L.map((x, i) => i === 3 || i === 4 ? "" : x), o = uniq4(r, [String(S.L.reduce((a, b) => a + b, 0) - S.L[3] - S.L[4]), String(S.W * S.H), String(2 * (S.W + S.H) - 2 * S.L[3]), String(S.W + S.H)]);
+  return {tag:"รูปตัว L", html:polySVG(S.P, {sides:lab.map(x => x === "" ? "" : x + " ม."), fill:"#FCE7F3", grid:false}) + "ยาวรอบรูปกี่เมตร", options:o.map(x => x + " ม."), answer:o.indexOf(r), explain:`หาด้านที่ไม่ได้บอกก่อน แล้วรวมทุกด้าน = ${r} ม.`};
+}
+KIT.mount({
+  key:"g6-3-sew", title:"ร้านเย็บขอบผ้า", subtitle:"คณิตศาสตร์ ป.6 · บทที่ 7 รูปหลายเหลี่ยม · 7.3 ความยาวรอบรูปของรูปหลายเหลี่ยม",
+  heroHTML:"วัดลูกไม้<em>เย็บรอบผ้า</em>ให้พอดี 🧵", heroDesc:"ความยาวรอบรูป = ความยาวของทุกด้านรวมกัน · ด้านไหนไม่ได้บอก ให้หาจากด้านตรงข้ามก่อน แล้วค่อยรวม",
+  progIcon:"🧵",
+  howto:["หาด้านที่เป็น ? ทีละด้าน (ดูด้านที่ขนานกันอีกฝั่ง) แล้วหาความยาวรอบรูป","รูปด้านเท่ามุมเท่า: ความยาวรอบรูป = ความยาวด้าน × จำนวนด้าน","รูปตัว L หรือขั้นบันได: ความยาวรอบรูปเท่ากับรูปสี่เหลี่ยมผืนผ้าที่ครอบอยู่"],
+  note:"รอบรูป = ผลบวกทุกด้าน · ด้านเท่ามุมเท่า n ด้าน: ด้าน × n · รูปตัว L: ด้านแนวนอนรวมกันทั้งบนและล่างเท่ากัน ด้านแนวตั้งซ้ายขวาก็เท่ากัน",
+  levels:{
+    1:{pill:N+" ผืน", color:"var(--green)", desc:"รูปด้านเท่ามุมเท่า และบวกทุกด้าน"},
+    2:{pill:N+" ผืน", color:"var(--blue)", desc:"รูปตัว L หาด้านที่หายไป และหาด้านจากรอบรูป"},
+    3:{pill:N+" ผืน", color:"var(--purple)", desc:"รูปขั้นบันได และรูปตัว U"}
+  },
+  classroom:{gen: lv => perMcq(lv)},
+  play(level, ctx){
+    let idx = 0;
+    const done = () => { idx++; ctx.progress(idx, N); next(); };
+    const lbl = () => `ผ้าผืนที่ ${idx+1} จาก ${N}`;
+    const col = () => pick(["#FCE7F3","#E0F2FE","#DCFCE7","#FEF9C3","#EDE9FE"]);
+    function next(){
+      if (idx >= N){ ctx.finish({targetSec: 260}); return; }
+      const k = PLAN[level][idx], u = pick(UNITS);
+      if (k === "REG"){ const {n, s, P} = regShape(); ctx.stage.innerHTML = polySVG(P, {sides:[s + " " + u], fill:col()}) + `<div id="q"></div>`;
+        return KIT.keypad(ctx, ctx.stage.querySelector("#q"), {label:lbl() + " · ด้านเท่ามุมเท่า", html:`${PNAME[n]}ด้านเท่ามุมเท่า ต้องใช้ลูกไม้ยาวรอบผ้าเท่าไร`, answer:n * s, unit:u, hint:`${n} ด้าน ด้านละ ${s}`, explain:`${s} × ${n} = ${n * s} ${u}`, onNext:done}); }
+      if (k === "REV"){ const {n, s, P} = regShape(); ctx.stage.innerHTML = polySVG(P, {sides:["?"], sideCls:["q"], fill:col()}) + `<div id="q"></div>`;
+        return KIT.keypad(ctx, ctx.stage.querySelector("#q"), {label:lbl() + " · ย้อนกลับ", html:`${PNAME[n]}ด้านเท่ามุมเท่า ยาวรอบรูป <span class="big">${n * s}</span> ${u}<br>แต่ละด้านยาวเท่าไร`, answer:s, unit:u, hint:`แบ่ง ${n * s} เป็น ${n} ส่วนเท่ากัน`, explain:`${n * s} ÷ ${n} = ${s} ${u}`, onNext:done}); }
+      if (k === "IRR"){ const n = rand(4, level === 1 ? 6 : 8), L = [...Array(n)].map(() => rand(3, 20)), P = randPoly(n); ctx.stage.innerHTML = polySVG(P, {sides:L.map(x => x + " " + u), fill:col()}) + `<div id="q"></div>`;
+        return KIT.keypad(ctx, ctx.stage.querySelector("#q"), {label:lbl() + " · รวมทุกด้าน", html:"ต้องใช้ลูกไม้ยาวรอบผ้าเท่าไร", answer:L.reduce((a, b) => a + b, 0), unit:u, hint:"บวกทุกด้าน ไล่ไปรอบ ๆ อย่าให้ขาด", explain:`${L.join(" + ")} = ${L.reduce((a, b) => a + b, 0)} ${u}`, onNext:done}); }
+      const S = k === "L" ? lShape() : k === "ST" ? stairShape() : uShape(); S.kind = S.L.length === 6 ? "L" : k; return multi(S, u);
+    }
+    function multi(S, u){
+      const n = S.L.length, per = S.L.reduce((a, b) => a + b, 0);
+      /* hide sides that can be derived: L: 3,4 · stair: 1? keep simple — hide 2 sides whose opposite totals are shown */
+      const hide = S.kind === "L" ? [3, 4] : S.kind === "ST" ? [2, 3] : [4, 3];
+      const derive = i => {
+        const P = S.P, a = P[i], b = P[(i + 1) % n], horiz = a[1] === b[1];
+        const same = [...Array(n).keys()].filter(j => j !== i && ((P[j][1] === P[(j + 1) % n][1]) === horiz));
+        const tot = horiz ? S.W : S.H, known = same.filter(j => !hide.includes(j));
+        return {tot, known, horiz};
+      };
+      const steps = hide.slice(); let st = 0;
+      const lab = () => S.L.map((x, i) => hide.slice(st).includes(i) ? (i === hide[st] ? "?" : "□") : x + (i === hide[st - 1] && st ? "" : ""));
+      const show = () => { ctx.stage.innerHTML = polySVG(S.P, {sides:lab().map(x => /^\d+$/.test(String(x)) ? x + " " + u : x), sideCls:S.L.map((_, i) => i === hide[st] ? "q" : hide.slice(0, st).includes(i) ? "sewn" : ""), fill:"#FCE7F3"}) + `<div id="q"></div>`; };
+      const stepSide = () => {
+        if (st >= steps.length) return total();
+        show(); const i = steps[st], d = derive(i), dir = d.horiz ? "แนวนอน" : "แนวตั้ง";
+
+        KIT.keypad(ctx, ctx.stage.querySelector("#q"), {label:lbl() + ` · หาด้าน ? (ขั้นที่ ${st + 1})`, html:`ด้าน ? ยาวเท่าไร`, answer:S.L[i], unit:u, hint: S.kind === "U" && i === 3 ? "ร่องตรงกลางลึกเท่ากันทั้งสองข้าง" : `ด้าน${dir}: ฝั่งที่ยาว ${d.tot} ${u} เท่ากับด้าน${dir}อีกฝั่งรวมกัน`, explain: S.kind === "U" && i === 3 ? `ร่องลึกเท่ากันสองข้าง = ${S.L[i]} ${u}` : (() => { const longI = d.horiz ? 0 : (S.kind === "L" ? 5 : 7); const others = [...Array(n).keys()].filter(j => j !== i && j !== longI && ((S.P[j][1] === S.P[(j + 1) % n][1]) === d.horiz)).map(j => S.L[j]); return `${d.tot} − ${others.join(" − ")} = ${S.L[i]} ${u}`; })(), onNext:() => { st++; stepSide(); }});
+      };
+      const total = () => { show(); KIT.keypad(ctx, ctx.stage.querySelector("#q"), {label:lbl() + " · รวมรอบรูป", html:"ต้องใช้ลูกไม้ยาวรอบผ้าเท่าไร", answer:per, unit:u, hint:`รวมทุกด้าน หรือ 2 × (${S.W} + ${S.H})`, explain:`${S.L.join(" + ")} = ${per} ${u} (= 2 × (${S.W} + ${S.H}))`, onNext:done}); };
+
+      stepSide();
+    }
+    ctx.progress(0, N); ctx.say("หยิบเข็มกับด้ายมาเลย!");
+    next();
+  }
+});
+
+})();
+</script>
+</body>
+</html>

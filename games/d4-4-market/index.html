@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ภารกิจตลาดนัดทศนิยม · คณิต ป.4</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css">
+<style>
+.big{display:inline-block;font-size:2rem;font-weight:700;color:var(--orange-deep);margin:0 .15em;vertical-align:middle}
+.qtext .frac,.choice .frac{font-size:1.05em}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.story{background:#FFFBEB;border:3px solid #D97706;border-radius:18px;padding:14px 16px;margin:6px auto 10px;font-size:1.12rem;line-height:1.75;text-align:center;box-shadow:0 5px 0 #FCD34D;max-width:620px}
+.stall{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;max-width:640px;margin:8px auto;padding:12px;background:repeating-linear-gradient(90deg,#FCA5A5 0 30px,#fff 30px 60px);border-radius:16px}
+.good{display:flex;flex-direction:column;align-items:center;gap:2px;border:3px solid #E5E7EB;border-radius:14px;background:#fff;padding:10px 6px;font:inherit;font-weight:700;cursor:pointer}
+.good .em{font-size:2rem}.good b{color:#B45309;font-size:1.1rem}
+.good.on{border-color:#16A34A;background:#DCFCE7;transform:translateY(-3px)}
+
+</style>
+</head>
+<body>
+<script src="kit.js"></script>
+<script>
+(function(){
+const {rand, pick, shuffle, gcd, frac: F} = KIT;
+const uniq4 = (right, cands) => { const o = [right]; for (const c of cands) if (o.length < 4 && c != null && c !== "" && !o.includes(c)) o.push(c); return shuffle(o); };
+const DG = ["ศูนย์","หนึ่ง","สอง","สาม","สี่","ห้า","หก","เจ็ด","แปด","เก้า"];
+/* decimal helpers on integers in thousandths to avoid float drift */
+const dstr = (v, dp) => { const neg = v < 0; v = Math.abs(v); const s = (v / 1000).toFixed(dp); return (neg ? "-" : "") + s; };
+const dnum = (v) => v / 1000;
+const readTH = (s) => { const [a, b] = String(s).split("."); return (KIT.thaiWords(+a) || "ศูนย์") + (b ? "จุด" + [...b].map(c => DG[+c]).join("") : ""); };
+const PLACE = ["หลักหน่วย","หลักส่วนสิบ","หลักส่วนร้อย","หลักส่วนพัน"];
+const rndDec = (dp, maxInt = 9) => { for (;;){ const i = rand(0, maxInt), f = rand(1, 10 ** dp - 1); if (f % 10 || dp === 1) return dstr(i * 1000 + f * 10 ** (3 - dp), dp); } };
+const N = 8;
+const PLAN = {1:["WP","BUD","CHK","WP","BUD","CHK","WP","WP"], 2:["WP","BUD","CHK","WP2","BUD","CHK","WP","WP2"], 3:["WP2","CHK","BUD","WP2","CHK","WP","BUD","WP2"]};
+const T = v => Math.round(v * 1000), fx = (v, dp) => (v / 1000).toFixed(dp);
+const NM = ["ต้น","ก้อย","ฟ้า","บีม","มิว","ภูมิ","ใบเตย","น้ำหวาน"];
+const GOODS = [["🥭","มะม่วง"],["🍉","แตงโม"],["🌽","ข้าวโพด"],["🧁","คัพเค้ก"],["🥤","น้ำปั่น"],["🍢","ลูกชิ้น"],["🍡","ขนมไทย"],["🧸","ตุ๊กตา"],["🎈","ลูกโป่ง"],["🍍","สับปะรด"]];
+function wp(lv, two){
+  const n = pick(NM), dp = lv === 1 ? 1 : lv === 2 ? 2 : 3, r = () => +(rand(1, lv === 1 ? 9 : 5) + rand(1, 10 ** dp - 1) / 10 ** dp).toFixed(dp);
+  const S = [
+    () => { const a = r(), b = r(); return {s:`${n}วิ่งรอบสนามได้ ${a} กิโลเมตร แล้ววิ่งต่ออีก ${b} กิโลเมตร ${n}วิ่ง<b>รวม</b>กี่กิโลเมตร`, e:`${a} + ${b}`, v:T(a) + T(b), u:"กม."}; },
+    () => { let a = r(), b = r(); if (a < b) [a, b] = [b, a]; if (a === b) a = +(a + 1).toFixed(dp); return {s:`ขวดน้ำมีน้ำ ${a} ลิตร ${n}ดื่มไป ${b} ลิตร <b>เหลือ</b>น้ำกี่ลิตร`, e:`${a} − ${b}`, v:T(a) - T(b), u:"ลิตร"}; },
+    () => { const a = r(), b = r(); return {s:`ถุงแรกหนัก ${a} กิโลกรัม ถุงที่สองหนัก ${b} กิโลกรัม <b>รวม</b>หนักกี่กิโลกรัม`, e:`${a} + ${b}`, v:T(a) + T(b), u:"กก."}; },
+    () => { let a = r(), b = r(); if (a < b) [a, b] = [b, a]; if (a === b) a = +(a + 1).toFixed(dp); return {s:`ริบบิ้นสีแดงยาว ${a} เมตร สีฟ้ายาว ${b} เมตร สีแดงยาว<b>กว่า</b>สีฟ้ากี่เมตร`, e:`${a} − ${b}`, v:T(a) - T(b), u:"ม."}; }
+  ];
+  const S2 = [
+    () => { const a = +r().toFixed(2), b = +r().toFixed(2), m = pick([20, 50, 100]); if (T(a) + T(b) >= m * 1000) return null; return {s:`${n}มีเงิน ${m} บาท ซื้อขนม ${a.toFixed(2)} บาท และน้ำ ${b.toFixed(2)} บาท ${n}<b>เหลือ</b>เงินกี่บาท`, e:`${m} − (${a.toFixed(2)} + ${b.toFixed(2)})`, v:m * 1000 - T(a) - T(b), u:"บาท", dp:2}; },
+    () => { const a = r(), b = r(), c = r(); if (T(a) + T(b) <= T(c)) return null; return {s:`ถังมีน้ำ ${a} ลิตร เติมอีก ${b} ลิตร แล้วใช้ไป ${c} ลิตร <b>เหลือ</b>น้ำกี่ลิตร`, e:`${a} + ${b} − ${c}`, v:T(a) + T(b) - T(c), u:"ลิตร"}; },
+    () => { const a = r(), b = r(); return {s:`วันจันทร์ ${n}เดินได้ ${a} กม. วันอังคารเดินได้มากกว่าวันจันทร์ ${b} กม. สองวันเดิน<b>รวม</b>กี่กิโลเมตร`, e:`${a} + (${a} + ${b})`, v:T(a) * 2 + T(b), u:"กม."}; }
+  ];
+  for (;;){ const P = pick(two ? S2 : S)(); if (P && P.v > 0) { P.dp = P.dp || Math.max(...(P.e.match(/\d+\.\d+/g) || ["0.0"]).map(x => x.split(".")[1].length)); P.ans = fx(P.v, P.dp); return P; } }
+}
+function chk(lv){
+  const dp1 = lv === 1 ? 1 : 2, dp2 = lv === 3 ? 3 : lv === 1 ? 1 : pick([1, 2]);
+  const a = (rand(1, 20) + rand(1, 10 ** dp1 - 1) / 10 ** dp1).toFixed(dp1), b = (rand(1, 9) + rand(1, 10 ** dp2 - 1) / 10 ** dp2).toFixed(dp2), sub = Math.random() < .4 && +a > +b;
+  const dp = Math.max(dp1, dp2), R = fx(T(+a) + (sub ? -1 : 1) * T(+b), dp);
+  const mis = dp1 !== dp2 ? (() => { const sh = (+b.replace(".", "") / 10 ** dp1); return fx(T(+a) + (sub ? -1 : 1) * T(sh), dp); })() : fx(T(+a) + (sub ? -1 : 1) * T(+b) + (sub ? -100 : 100), dp);
+  const shown = Math.random() < .35 ? R : mis;
+  const right = shown === R ? "ถูกต้องแล้ว ✅" : `ผิด ❌ ที่ถูกคือ ${R}`;
+  const opts = uniq4(right, ["ถูกต้องแล้ว ✅", `ผิด ❌ ที่ถูกคือ ${R}`, `ผิด ❌ ที่ถูกคือ ${fx(T(+R) + 1000, dp)}`, `ผิด ❌ ที่ถูกคือ ${fx(Math.abs(T(+R) - (dp === 1 ? 100 : 10)), dp)}`]);
+  return {tag:"ตรวจการบ้าน", html:`📝 เพื่อนเขียนว่า<br><span class="big">${a} ${sub ? "−" : "+"} ${b} = ${shown}</span><br>ถูกหรือผิด`, options:opts, answer:opts.indexOf(right), cols:1,
+    explain:`ตั้งจุดให้ตรงกัน: ${a} ${sub ? "−" : "+"} ${b} = ${R}`};
+}
+function wpq(lv){ const P = wp(lv, lv === 3); const w = [fx(T(+P.ans) + 1000, P.dp), fx(Math.abs(T(+P.ans) - (P.dp === 1 ? 100 : 10)), P.dp), fx(T(+P.ans) + (P.dp === 1 ? 100 : 10), P.dp)].filter(x => x !== P.ans && +x > 0);
+  const o = uniq4(P.ans + " " + P.u, w.map(x => x + " " + P.u)); return {tag:"โจทย์ปัญหา", html:P.s, options:o, answer:o.indexOf(P.ans + " " + P.u), cols:2, explain:`${P.e} = ${P.ans} ${P.u}`}; }
+KIT.mount({
+  key:"d4-4-market", title:"ภารกิจตลาดนัดทศนิยม", subtitle:"คณิตศาสตร์ ป.4 · บทที่ 7 ทศนิยม · 7.4 โจทย์ปัญหาการบวกและการลบทศนิยม",
+  heroHTML:"ช่วยแม่ค้า<em>ตลาดนัด</em>แก้โจทย์ 🛍️", heroDesc:"เลือกของให้พอดีงบ แก้โจทย์ระยะทาง น้ำหนัก ปริมาตร และช่วยครูตรวจการบ้านว่าเพื่อนคิดถูกไหม",
+  progIcon:"🛍️",
+  howto:["อ่านโจทย์ หาคำสำคัญ: รวม เพิ่ม → บวก · เหลือ กว่า → ลบ","ข้อเลือกของ: แตะสินค้า 2 ชิ้นที่ราคารวมได้ตามที่บอก แล้วกด \"จ่ายเงิน\"","ข้อตรวจการบ้าน: ดูว่าเพื่อนตั้งจุดตรงกันไหม"],
+  note:"ตั้งจุดทศนิยมให้ตรงกันทุกครั้ง · 3.5 + 1.25 → 3.50 + 1.25 = 4.75 (ไม่ใช่ 1.60) · โจทย์ 2 ขั้น: ทำในวงเล็บก่อน",
+  levels:{
+    1:{pill:N+" ภารกิจ", color:"var(--green)", desc:"ทศนิยม 1 ตำแหน่ง"},
+    2:{pill:N+" ภารกิจ", color:"var(--blue)", desc:"ทศนิยม 2 ตำแหน่ง และโจทย์ 2 ขั้น"},
+    3:{pill:N+" ภารกิจ", color:"var(--purple)", desc:"ทศนิยม 3 ตำแหน่ง โจทย์ 2 ขั้น"}
+  },
+  classroom:{gen: lv => Math.random() < .5 ? wpq(lv) : chk(lv)},
+  play(level, ctx){
+    let idx = 0;
+    const done = () => { idx++; ctx.progress(idx, N); next(); };
+    const lbl = () => `ภารกิจที่ ${idx+1} จาก ${N}`;
+    function next(){
+      if (idx >= N){ ctx.finish({targetSec: 260}); return; }
+      const k = PLAN[level][idx];
+      if (k === "BUD") return budget();
+      if (k === "CHK"){ const q = chk(level); return KIT.mcq(ctx, ctx.stage, {label:lbl() + " · " + q.tag, html:q.html, options:q.options, answer:q.answer, cols:1, explain:q.explain, onNext:done}); }
+      const P = wp(level, k === "WP2");
+      ctx.stage.innerHTML = `<div class="story">🛍️ ${P.s}</div><div id="q"></div>`;
+      KIT.keypad(ctx, ctx.stage.querySelector("#q"), {label:lbl() + " · โจทย์ปัญหา", html:"ตอบเป็นทศนิยม", answer:+P.ans, decimal:true, unit:P.u, hint:P.e, explain:`${P.e} = ${P.ans} ${P.u}`, onNext:done});
+    }
+    function budget(){
+      const k = 5, g = shuffle(GOODS.slice()).slice(0, k), dp = level === 1 ? 1 : 2;
+      let pr; for (;;){ pr = g.map(() => (rand(5, 60) + rand(1, 10 ** dp - 1) / 10 ** dp).toFixed(dp)); const sums = new Map(); let dup = false; for (let i = 0; i < k; i++) for (let j = i + 1; j < k; j++){ const s = T(+pr[i]) + T(+pr[j]); if (sums.has(s)) dup = true; sums.set(s, [i, j]); } if (!dup) break; }
+      const [ii, jj] = (() => { const i = rand(0, k - 1); let j; do { j = rand(0, k - 1); } while (j === i); return [i, j]; })(), tgt = fx(T(+pr[ii]) + T(+pr[jj]), dp);
+      const sel = new Set(); let miss = 0, lock = false;
+      ctx.stage.innerHTML = `<div class="qcard"><div class="qlabel">${lbl()} · เลือกของพอดีงบ</div><div class="qtext">มีเงิน <span class="big">${tgt}</span> บาท<br>เลือกของ <b>2 ชิ้น</b> ให้ใช้เงิน<b>พอดี</b></div></div>
+        <div class="stall" id="st"></div><div class="meter" id="m"></div><div class="row"><button class="btn" type="button" id="ok">จ่ายเงิน 💵</button></div>`;
+      const $ = s => ctx.stage.querySelector(s);
+      const draw = () => { $("#st").innerHTML = g.map((x, i) => `<button type="button" class="good${sel.has(i) ? " on" : ""}" data-i="${i}"><span class="em">${x[0]}</span><span>${x[1]}</span><b>${pr[i]} ฿</b></button>`).join(""); $("#m").textContent = `เลือกแล้ว ${sel.size}/2 ชิ้น`; };
+      draw();
+      $("#st").onclick = e => { const b = e.target.closest(".good"); if (!b || lock) return; const i = +b.dataset.i; if (sel.has(i)) sel.delete(i); else { if (sel.size >= 2) sel.delete([...sel][0]); sel.add(i); } KIT.sfx.tap(); draw(); };
+      $("#ok").onclick = () => {
+        if (lock) return; if (sel.size < 2){ ctx.say("เลือกให้ครบ 2 ชิ้นนะ"); return; }
+        const [x, y] = [...sel], sum = fx(T(+pr[x]) + T(+pr[y]), dp), q = `เลือกของ 2 ชิ้นรวม ${tgt} บาท`, a = `${g[ii][1]} ${pr[ii]} + ${g[jj][1]} ${pr[jj]}`;
+        if (sum === tgt){ lock = true; ctx.record({q, a, score: miss ? .5 : 1}); ctx.correct(miss ? 50 : 100, `${pr[x]} + ${pr[y]} = ${tgt} พอดีเป๊ะ 💵`); ctx.after(1300, done); return; }
+        miss++;
+        if (miss < 2){ ctx.wrong(`${pr[x]} + ${pr[y]} = ${sum} บาท ${+sum > +tgt ? "เกินงบ" : "ยังไม่พอดี"} (เหลืออีก 1 ครั้ง)`); return; }
+        lock = true; sel.clear(); sel.add(ii); sel.add(jj); draw(); ctx.wrong(null); ctx.record({q, a, score:0}); ctx.reveal(`📖 เฉลย: ${pr[ii]} + ${pr[jj]} = ${tgt} บาท`);
+        const nx = document.createElement("div"); nx.className = "mcq-next"; nx.innerHTML = `<button class="btn" type="button">ภารกิจต่อไป ▶</button>`; ctx.stage.appendChild(nx); nx.firstChild.onclick = () => { nx.remove(); done(); };
+      };
+    }
+    ctx.progress(0, N); ctx.say("ตลาดนัดเปิดแล้ว!");
+    next();
+  }
+});
+
+})();
+</script>
+</body>
+</html>

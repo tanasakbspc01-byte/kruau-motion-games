@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>นายช่างรางรถไฟ · คณิต ป.5</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css">
+<style>
+.par{display:block;width:min(94vw,440px);height:auto;margin:6px auto;background:#fff;border-radius:16px;border:3px solid #E2E8F0}
+.par .ln{stroke:#1F2937;stroke-width:3.5}
+.par .tr{stroke:#DC2626;stroke-width:3.5}
+.par .arw{fill:none;stroke:#1F2937;stroke-width:3}
+.par .nm{font:700 16px Mali,sans-serif;fill:#1F2937}
+.par .sec{fill:transparent}
+.par .sec.tap{cursor:pointer;fill:rgba(148,163,184,.12)}
+.par .sec.tap:hover{fill:rgba(59,130,246,.25)}
+.par .sec.mark{fill:rgba(249,115,22,.45)}
+.par .sec.sel{fill:rgba(59,130,246,.45)}
+.par .sec.good{fill:rgba(34,197,94,.5)}
+.par .al{font:700 15px Mali,sans-serif;fill:#334155;pointer-events:none}
+.par .al.mark{fill:#9A3412}
+.big{display:inline-block;font-size:2rem;font-weight:700;color:var(--orange-deep);margin:0 .15em;vertical-align:middle}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.story{background:#F0F9FF;border:3px solid #0284C7;border-radius:18px;padding:12px 16px;margin:6px auto 10px;font-size:1.08rem;line-height:1.7;text-align:center;max-width:620px}
+.segs{display:block;width:min(94vw,440px);height:auto;margin:6px auto;background:#fff;border-radius:16px;border:3px solid #E2E8F0}
+.segs .dot{fill:#CBD5E1}
+.segs .sg{stroke-width:4;stroke-linecap:round}
+.segs .sg.sel{stroke:#2563EB !important;stroke-width:6}
+.segs .sg.ok{stroke:#16A34A !important;stroke-width:6}
+.segs .sghit{stroke:transparent;stroke-width:24;cursor:pointer;stroke-linecap:round}
+.segs .sn{font:700 15px Mali,sans-serif;fill:#0F172A}
+.segs .pt{fill:#DC2626}.segs .ptl{font:700 15px Mali,sans-serif;fill:#DC2626}
+.segs .hitd{fill:transparent;cursor:pointer}
+.segs .q{fill:#2563EB}
+.segs .guide{stroke:#2563EB;stroke-width:3;stroke-dasharray:6 5}
+.letter{font-family:Arial,Helvetica,sans-serif;font-weight:700;font-size:2.4rem;letter-spacing:.05em}
+.segs .guide.good{stroke:#16A34A}
+.steps{max-width:560px;margin:8px auto;padding-left:28px;font-weight:700;line-height:1.6}
+.steps li{background:#fff;border:2px solid #CBD5E1;border-radius:10px;padding:4px 10px;margin:4px 0}
+.steps li.ph{list-style:none;color:#94A3B8;text-align:center;border-style:dashed}
+.choice.stp{font-size:1rem;text-align:left;padding:10px 14px}
+.choice.stp:disabled{opacity:.3}
+.choices .choice{line-height:1.4}
+
+</style>
+</head>
+<body>
+<script src="kit.js"></script>
+<script>
+(function(){
+const {rand, pick, shuffle, gcd} = KIT;
+const uniq4 = (right, cands) => { const o = [right]; for (const c of cands) if (o.length < 4 && c != null && c !== "" && !o.includes(c)) o.push(c); return shuffle(o); };
+const R2D = 180 / Math.PI, D2R = Math.PI / 180;
+/* Two lines cut by a transversal. a = angle (deg) between the upper line (pointing right) and the transversal (pointing up).
+   delta = tilt (deg) of the lower line (0 = parallel). Angles 1-4 at P (upper), 5-8 at Q (lower):
+   1 above-left, 2 above-right, 3 below-left, 4 below-right. */
+function transAngles(a, delta = 0){ const b = a - delta; return {1:180 - a, 2:a, 3:a, 4:180 - a, 5:180 - b, 6:b, 7:b, 8:180 - b}; }
+function transSVG(o = {}){
+  const a = o.a || 60, delta = o.delta || 0, W = 380, H = 270, dy = 112, ox = dy / Math.tan(a * D2R);
+  const P = [W / 2 + ox / 2, 88], Q = [W / 2 - ox / 2, 88 + dy];
+  const t = [Math.cos(a * D2R), -Math.sin(a * D2R)];
+  const f = n => n.toFixed(1);
+  const u1 = [1, 0], u2 = [Math.cos(delta * D2R), -Math.sin(delta * D2R)];
+  const L = (C, u, l) => `<line x1="${f(C[0] - u[0] * l)}" y1="${f(C[1] - u[1] * l)}" x2="${f(C[0] + u[0] * l)}" y2="${f(C[1] + u[1] * l)}"`;
+  const C1 = [W / 2, P[1]], C2 = [W / 2 + (delta ? 0 : 0), Q[1] + (W / 2 - Q[0]) * (-u2[1] / u2[0])];
+  let g = `<svg class="par" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  g += L(C1, u1, 172) + ` class="ln"/>` + L(C2, u2, 172) + ` class="ln"/>` + L([(P[0] + Q[0]) / 2, (P[1] + Q[1]) / 2], t, 125) + ` class="tr"/>`;
+  if (o.arrows !== false && !delta){ for (const C of [C1, C2]){ const x = 60, y = C[1]; g += `<path d="M${x - 6},${y - 6} l7,6 l-7,6" class="arw"/>`; } }
+  if (o.names){ const n = o.names, e1 = [C1[0] - 172, C1[1]], e2 = [C1[0] + 172, C1[1]], e3 = [C2[0] - u2[0] * 172, C2[1] - u2[1] * 172], e4 = [C2[0] + u2[0] * 172, C2[1] + u2[1] * 172];
+    g += [[e1, n[0], "start"], [e2, n[1], "end"], [e3, n[2], "start"], [e4, n[3], "end"]].map(([e, s, an]) => `<text x="${f(e[0])}" y="${f(e[1] - 8)}" class="nm" text-anchor="${an}">${s}</text>`).join(""); }
+  const sector = (C, d1, d2, r) => { const p1 = [C[0] + d1[0] * r, C[1] + d1[1] * r], p2 = [C[0] + d2[0] * r, C[1] + d2[1] * r]; const cr = d1[0] * d2[1] - d1[1] * d2[0]; return `M${f(C[0])},${f(C[1])} L${f(p1[0])},${f(p1[1])} A${r},${r} 0 0 ${cr > 0 ? 1 : 0} ${f(p2[0])},${f(p2[1])} Z`; };
+  const neg = v => [-v[0], -v[1]];
+  const defs = [[P, neg(u1), t, 1], [P, t, u1, 2], [P, neg(t), neg(u1), 3], [P, u1, neg(t), 4], [Q, neg(u2), t, 5], [Q, t, u2, 6], [Q, neg(t), neg(u2), 7], [Q, u2, neg(t), 8]];
+  for (const [C, d1, d2, k] of defs){
+    const mid = [d1[0] + d2[0], d1[1] + d2[1]], ml = Math.hypot(...mid) || 1, lab = o.labels && o.labels[k] != null ? o.labels[k] : (o.nums === false ? "" : k);
+    const cls = (o.sel && o.sel.includes(k) ? " sel" : "") + (o.good && o.good.includes(k) ? " good" : "") + (o.mark && o.mark.includes(k) ? " mark" : "");
+    g += `<path d="${sector(C, d1, d2, o.tap ? 44 : 26)}" class="sec${o.tap ? " tap" : ""}${cls}" data-k="${k}"/>`;
+    if (lab !== "") g += `<text x="${f(C[0] + mid[0] / ml * 34)}" y="${f(C[1] + mid[1] / ml * 34 + 6)}" class="al${cls}" text-anchor="middle">${lab}</text>`;
+  }
+  return g + `</svg>`;
+}
+const PAIRS = {
+  corr: {name:"มุมภายนอกและมุมภายในที่อยู่ตรงข้ามบนข้างเดียวกันของเส้นตัดขวาง", short:"มุมภายนอก-ภายในตรงข้ามข้างเดียวกัน", list:[[1,5],[2,6],[3,7],[4,8]], rule:"มีขนาดเท่ากัน"},
+  alt: {name:"มุมแย้ง", short:"มุมแย้ง", list:[[3,6],[4,5]], rule:"มีขนาดเท่ากัน"},
+  co: {name:"มุมภายในที่อยู่บนข้างเดียวกันของเส้นตัดขวาง", short:"มุมภายในข้างเดียวกัน", list:[[3,5],[4,6]], rule:"รวมกันได้ 180°"}
+};
+const partner = (type, k) => { for (const [x, y] of PAIRS[type].list){ if (x === k) return y; if (y === k) return x; } return null; };
+const typeOf = (x, y) => { for (const t in PAIRS) for (const [a, b] of PAIRS[t].list) if ((a === x && b === y) || (a === y && b === x)) return t; return null; };
+/* segments on a grid; segs: [{p:[x,y], q:[x,y], n:"AB", cls}] */
+function segSVG(segs, o = {}){
+  const S = 34, W = 11 * S, H = 8 * S, X = p => 17 + p[0] * S, Y = p => H - 17 - p[1] * S, f = n => n.toFixed(1);
+  let g = `<svg class="segs" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  if (o.grid !== false) for (let x = 0; x <= 10; x++) for (let y = 0; y <= 7; y++) g += `<circle cx="${X([x, y])}" cy="${Y([x, y])}" r="2" class="dot"/>`;
+  segs.forEach((s, i) => {
+    const cls = s.cls || "";
+    g += `<line x1="${X(s.p)}" y1="${Y(s.p)}" x2="${X(s.q)}" y2="${Y(s.q)}" class="sg ${cls}" style="stroke:${s.col || "#1F2937"}"/>`;
+    if (o.tap) g += `<line x1="${X(s.p)}" y1="${Y(s.p)}" x2="${X(s.q)}" y2="${Y(s.q)}" class="sghit" data-i="${i}"/>`;
+    const dx = s.q[0] - s.p[0], dy = s.q[1] - s.p[1], l = Math.hypot(dx, dy), ux = dx / l, uy = dy / l;
+    if (s.n){ g += `<text x="${f(X(s.p) - ux * 14)}" y="${f(Y(s.p) + uy * 14 + 5)}" class="sn" text-anchor="middle">${s.n[0]}</text><text x="${f(X(s.q) + ux * 14)}" y="${f(Y(s.q) - uy * 14 + 5)}" class="sn" text-anchor="middle">${s.n[1]}</text>`; }
+  });
+  if (o.extra) g += o.extra(X, Y);
+  return g + `</svg>`;
+}
+const N = 8;
+const PLAN = {1:["PK","SY","LT","PK","RL","SY","PK","LT"], 2:["PK","SY","PK","LT","DI","PK","SY","RL"], 3:["PK","PK","SY","LT","DI","PK","RL","PK"]};
+const LN = ["AB","CD","EF","GH","JK"];
+function mkSegs(kind, k){
+  const dirs = [[1,0],[0,1],[2,1],[1,2],[3,1],[1,3],[1,-1],[2,-1],[1,-2],[3,-1],[1,1]];
+  for (let g = 0; g < 3000; g++){
+    const v = pick(dirs), w = kind === "par" ? v : [-v[1], v[0]], segs = [];
+    const place = (d) => { const len = rand(2, 3), ex = d[0] * len, ey = d[1] * len; const xs = [Math.max(0, -ex), Math.min(10, 10 - ex)], ys = [Math.max(0, -ey), Math.min(7, 7 - ey)]; if (xs[0] > xs[1] || ys[0] > ys[1]) return null; const x = rand(xs[0], xs[1]), y = rand(ys[0], ys[1]); return {p:[x, y], q:[x + ex, y + ey]}; };
+    const s1 = place(v), s2 = place(w); if (!s1 || !s2) continue;
+    const cr = (a, b) => a[0] * b[1] - a[1] * b[0], dir = s => [s.q[0] - s.p[0], s.q[1] - s.p[1]];
+    if (kind === "par" && cr(dir(s1), [s2.p[0] - s1.p[0], s2.p[1] - s1.p[1]]) === 0) continue;
+    segs.push(s1, s2);
+    let ok = true;
+    for (let i = 2; i < k && ok; i++){ let s = null; for (let t = 0; t < 50 && !s; t++){ const d = pick(dirs); const c = place(d); if (!c) continue; const dc = dir(c); if (segs.some(o => { const dd = dir(o); return cr(dd, dc) === 0 || dd[0] * dc[0] + dd[1] * dc[1] === 0; })) continue; s = c; } if (!s) ok = false; else segs.push(s); }
+    if (!ok) continue;
+    const pts = new Set(); let clash = false; for (const s of segs) for (const p of [s.p, s.q]){ const key = p.join(","); if (pts.has(key)) clash = true; pts.add(key); }
+    /* no crossings between segments keep the picture clean */
+    const inter = (a, b) => { const d1 = dir(a), d2 = dir(b), den = cr(d1, d2); if (!den) return false; const t = cr([b.p[0] - a.p[0], b.p[1] - a.p[1]], d2) / den, u = cr([b.p[0] - a.p[0], b.p[1] - a.p[1]], d1) / den; return t > -.15 && t < 1.15 && u > -.15 && u < 1.15; };
+    for (let i = 0; i < segs.length; i++) for (let j = i + 1; j < segs.length; j++) if (inter(segs[i], segs[j])) clash = true;
+    if (clash) continue;
+    const order = shuffle(segs.map((s, i) => i)), out = order.map((i, n) => Object.assign({n:LN[n]}, segs[i]));
+    return {segs:out, ans:[order.indexOf(0), order.indexOf(1)]};
+  }
+  return mkSegs(kind, Math.max(2, k - 1));
+}
+const LET_PAR = ["H","E","F","Z","N","M","U"], LET_NO_PAR = ["A","V","X","Y","T","L","K"], LET_PERP = ["T","L","H","E","F"], LET_NO_PERP = ["A","V","Z","N","O","S","C"];
+function letterQ(){
+  const par = Math.random() < .5, yes = par ? LET_PAR : LET_PERP, no = par ? LET_NO_PAR : LET_NO_PERP, r = pick(yes), opts = shuffle([r, ...shuffle(no.filter(x => !yes.includes(x))).slice(0, 3)]);
+  return {tag:"ตัวอักษร", html:`ตัวอักษรใดมี<b>${par ? "เส้นขนาน" : "เส้นตั้งฉาก"}</b>`, options:opts.map(x => `<span class="letter">${x}</span>`), answer:opts.indexOf(r), explain:`${r} มี${par ? "เส้นตรง 2 เส้นที่ไม่พบกันเลย ระยะห่างเท่ากันตลอด" : "เส้นตรง 2 เส้นตัดกันเป็นมุมฉาก"}`};
+}
+const RLQ = [
+  ["ข้อใดเป็นตัวอย่างของ<b>เส้นขนาน</b>", "รางรถไฟ 2 ข้าง", ["เข็มนาฬิกาตอน 3 นาฬิกา","ใบกรรไกรที่กางออก","ขาของตัวอักษร V"], "รางรถไฟ 2 ข้างห่างเท่ากันตลอด ไม่พบกัน"],
+  ["ข้อใดเป็นตัวอย่างของ<b>เส้นตั้งฉาก</b>", "เข็มนาฬิกาตอน 3 นาฬิกา", ["รางรถไฟ 2 ข้าง","เส้นบรรทัดในสมุด","ขอบบนและขอบล่างของกระดาน"], "เข็มยาวชี้ 12 เข็มสั้นชี้ 3 ทำมุม 90°"],
+  ["ข้อใดเป็นตัวอย่างของ<b>เส้นขนาน</b>", "เส้นบรรทัดในสมุด", ["มุมห้องที่ผนังชนพื้น","ใบพัดลมสองใบ","เส้นตัดกันของเครื่องหมาย +"], "เส้นบรรทัดห่างเท่ากันทุกเส้น"],
+  ["ข้อใดเป็นตัวอย่างของ<b>เส้นตั้งฉาก</b>", "เส้นทั้งสองของเครื่องหมาย +", ["ขอบซ้ายและขอบขวาของประตู","เส้นทางม้าลาย","สายไฟสองเส้นที่ขึงคู่กัน"], "เครื่องหมาย + ตัดกันเป็นมุมฉาก"]
+];
+const DIQ = [
+  ["เส้นขนาน 2 เส้น ถ้าต่อออกไปเรื่อย ๆ จะเป็นอย่างไร", "ไม่ตัดกันเลย", ["ตัดกัน 1 จุด","ตัดกัน 2 จุด","ตัดกันเป็นมุมฉาก"], "เส้นขนานไม่ตัดกัน ไม่ว่าจะต่อไปยาวเท่าไร"],
+  ["ระยะห่างระหว่างเส้นขนาน 2 เส้น เป็นอย่างไร", "เท่ากันทุกตำแหน่ง", ["ห่างขึ้นเรื่อย ๆ","แคบลงเรื่อย ๆ","เท่ากันแค่ตรงกลาง"], "เส้นขนานห่างกันเท่ากันตลอด"],
+  ["เส้นตรง 2 เส้นที่<b>ตั้งฉาก</b>กับเส้นตรงเดียวกัน จะเป็นอย่างไรต่อกัน", "ขนานกัน", ["ตั้งฉากกัน","ตัดกันเป็นมุม 45°","ทับกันเสมอ"], "ทั้งสองตั้งฉากกับเส้นเดียวกัน จึงขนานกัน"],
+  ["เส้นตั้งฉากกัน ทำมุมกันกี่องศา", "90°", ["180°","45°","60°"], "ตั้งฉาก = มุมฉาก = 90°"],
+  ["สัญลักษณ์ ∥ หมายถึงอะไร", "ขนานกับ", ["ตั้งฉากกับ","เท่ากับ","ตัดกับ"], "AB ∥ CD อ่านว่า AB ขนานกับ CD"],
+  ["สัญลักษณ์ ⊥ หมายถึงอะไร", "ตั้งฉากกับ", ["ขนานกับ","น้อยกว่า","ตัดกันเป็นมุมป้าน"], "AB ⊥ CD อ่านว่า AB ตั้งฉากกับ CD"]
+];
+function factQ(bank){ const [q, r, w, ex] = pick(bank), o = uniq4(r, w); return {tag:"ความรู้", html:q, options:o, answer:o.indexOf(r), explain:ex}; }
+function symQ(){
+  const par = Math.random() < .5, f = mkSegs(par ? "par" : "perp", 2), [a, b] = f.ans.map(i => f.segs[i].n);
+  const extra = par ? null : (X, Y) => { const s1 = f.segs[f.ans[0]], s2 = f.segs[f.ans[1]]; return ""; };
+  void extra;
+  const r = `${a} ${par ? "∥" : "⊥"} ${b}`, o = uniq4(r, [`${a} ${par ? "⊥" : "∥"} ${b}`, `${a} = ${b}`, `${a} > ${b}`]);
+  return {tag:"สัญลักษณ์", html:`เส้น ${a} กับ ${b} ${par ? "ไม่พบกันเลย ห่างเท่ากันตลอด" : "ถ้าต่อออกไปจะตัดกันเป็นมุมฉาก"}<br>เขียนด้วยสัญลักษณ์อย่างไร`, fig:segSVG(f.segs), options:o, answer:o.indexOf(r), explain:`${par ? "∥ = ขนาน" : "⊥ = ตั้งฉาก"}`};
+}
+KIT.mount({
+  key:"l5-1-rails", title:"นายช่างรางรถไฟ", subtitle:"คณิตศาสตร์ ป.5 · บทที่ 6 เส้นขนาน · 6.1 เส้นตั้งฉากและเส้นขนาน",
+  heroHTML:"สร้าง<em>รางรถไฟ</em>ต้องขนานกันเป๊ะ 🚆", heroDesc:"เส้นขนานไม่ตัดกัน ห่างเท่ากันตลอด (∥) · เส้นตั้งฉากตัดกันเป็นมุมฉาก (⊥) · หาให้เจอในรูป ในตัวอักษร และรอบตัวเรา",
+  progIcon:"🚆",
+  howto:["ข้อหาเส้น: แตะเส้น 2 เส้นบนกระดาน แล้วกด \"ตรวจราง\"","นับจุดบนกระดาน: เส้นขนานจะเอียงไปทางเดียวกันเท่ากัน เช่น ไปขวา 2 ขึ้น 1 เหมือนกัน","เส้นตั้งฉาก: ถ้าต่อเส้นออกไป จะตัดกันเป็นมุม 90°"],
+  note:"AB ∥ CD อ่านว่า AB ขนานกับ CD · AB ⊥ CD อ่านว่า AB ตั้งฉากกับ CD · เส้นตรง 2 เส้นที่ตั้งฉากกับเส้นเดียวกันจะขนานกัน",
+  levels:{
+    1:{pill:N+" ภารกิจ", color:"var(--green)", desc:"หาเส้นขนานจาก 3 เส้น"},
+    2:{pill:N+" ภารกิจ", color:"var(--blue)", desc:"หาเส้นขนานหรือตั้งฉากจาก 4 เส้น"},
+    3:{pill:N+" ภารกิจ", color:"var(--purple)", desc:"5 เส้น เส้นเอียงหลายแบบ"}
+  },
+  classroom:{gen: lv => { const g = pick(["sy","lt","rl","di"]); if (g === "sy"){ const q = symQ(); q.html = q.fig + q.html; return q; } return g === "lt" ? letterQ() : factQ(g === "rl" ? RLQ : DIQ); }},
+  play(level, ctx){
+    let idx = 0;
+    const done = () => { idx++; ctx.progress(idx, N); next(); };
+    const lbl = () => `ภารกิจที่ ${idx+1} จาก ${N}`;
+    function next(){
+      if (idx >= N){ ctx.finish({targetSec: 200}); return; }
+      const k = PLAN[level][idx];
+      if (k === "PK") return pickPair();
+      const q = k === "SY" ? symQ() : k === "LT" ? letterQ() : factQ(k === "RL" ? RLQ : DIQ);
+      if (q.fig){ ctx.stage.innerHTML = q.fig + `<div id="q"></div>`; return KIT.mcq(ctx, ctx.stage.querySelector("#q"), {label:lbl() + " · " + q.tag, html:q.html, options:q.options, answer:q.answer, explain:q.explain, onNext:done}); }
+      KIT.mcq(ctx, ctx.stage, {label:lbl() + " · " + q.tag, html:q.html, options:q.options, answer:q.answer, explain:q.explain, cols:2, onNext:done});
+    }
+    function pickPair(){
+      const kind = level === 1 ? "par" : pick(["par", "perp"]), k = level + 2, f = mkSegs(kind, k), sel = []; let miss = 0, lock = false;
+      const word = kind === "par" ? "ขนานกัน" : "ตั้งฉากกัน";
+      ctx.stage.innerHTML = `<div class="qcard"><div class="qlabel">${lbl()} · ตรวจราง</div><div class="qtext">แตะเส้น 2 เส้นที่<b>${word}</b> ${kind === "par" ? "🚆" : "📐"}</div></div><div id="fg"></div><div class="row"><button class="btn" type="button" id="ok">ตรวจราง</button></div>`;
+      const $ = s => ctx.stage.querySelector(s);
+      const draw = () => { $("#fg").innerHTML = segSVG(f.segs.map((s, i) => Object.assign({}, s, {cls: sel.includes(i) ? (lock && f.ans.includes(i) ? "ok" : "sel") : (lock && f.ans.includes(i) ? "ok" : "")})), {tap:!lock}); };
+      draw();
+      $("#fg").onclick = e => { const h = e.target.closest(".sghit"); if (!h || lock) return; const i = +h.dataset.i; const j = sel.indexOf(i); if (j >= 0) sel.splice(j, 1); else { if (sel.length >= 2) sel.shift(); sel.push(i); } KIT.sfx.tap(); draw(); };
+      const names = f.ans.map(i => f.segs[i].n), q = `หาเส้นที่${word}`, a = `${names[0]} ${kind === "par" ? "∥" : "⊥"} ${names[1]}`;
+      $("#ok").onclick = () => {
+        if (lock) return; if (sel.length < 2){ ctx.say("แตะให้ครบ 2 เส้นนะ"); return; }
+        if (f.ans.every(i => sel.includes(i))){ lock = true; draw(); ctx.record({q, a, score: miss ? .5 : 1}); ctx.correct(miss ? 50 : 100, `ถูกต้อง! ${a}`); ctx.after(1300, done); return; }
+        miss++;
+        if (miss < 2){ ctx.wrong(kind === "par" ? "ยังไม่ขนาน ลองนับจุด ไปทางขวากี่ช่อง ขึ้นลงกี่ช่อง ต้องเหมือนกัน (เหลืออีก 1 ครั้ง)" : "ยังไม่ตั้งฉาก ลองนึกว่าต่อเส้นออกไปแล้วเป็นมุมฉากไหม (เหลืออีก 1 ครั้ง)"); return; }
+        lock = true; sel.length = 0; draw(); ctx.wrong(null); ctx.record({q, a, score:0}); ctx.reveal(`📖 เฉลย: ${a}`);
+        const nx = document.createElement("div"); nx.className = "mcq-next"; nx.innerHTML = `<button class="btn" type="button">ภารกิจต่อไป ▶</button>`; ctx.stage.appendChild(nx); nx.firstChild.onclick = () => { nx.remove(); done(); };
+      };
+    }
+    ctx.progress(0, N); ctx.say("สวมหมวกนายช่าง ออกตรวจราง!");
+    next();
+  }
+});
+
+})();
+</script>
+</body>
+</html>

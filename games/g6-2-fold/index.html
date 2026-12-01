@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>พับกระดาษหามุม · คณิต ป.6</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css">
+<style>
+.poly{display:block;width:min(92vw,380px);height:auto;margin:6px auto;overflow:visible}
+.poly .pp{stroke:#1E3A8A;stroke-width:3.5;stroke-linejoin:round}
+.poly .gl{stroke:#E2E8F0;stroke-width:1}
+.poly .dg{stroke:#DC2626;stroke-width:2.5;stroke-dasharray:7 5}
+.poly .ls{font:700 14px Mali,sans-serif;fill:#1D4ED8}
+.poly .ls.q{fill:#DC2626;font-size:17px}
+.poly .ls.sewn{fill:#16A34A}
+.poly .la{font:700 13px Mali,sans-serif;fill:#B91C1C}
+.poly .vn{font:700 15px Mali,sans-serif;fill:#111827}
+.poly .vd{fill:#1E3A8A}
+.poly .hit{stroke:rgba(0,0,0,0);stroke-width:22;cursor:pointer;stroke-linecap:round}
+.poly .hit:hover{stroke:rgba(59,130,246,.25)}
+.poly .hit.done{stroke:rgba(34,197,94,.45);stroke-dasharray:8 6}
+.poly .hv{fill:rgba(0,0,0,0);cursor:pointer}
+.poly .hv:hover{fill:rgba(59,130,246,.3)}.poly .hv.sel{fill:rgba(249,115,22,.55)}
+.choice .poly{width:100%;max-width:130px;margin:0 auto}
+.topt .poly,.dopt .poly{max-width:120px}
+.big{display:inline-block;font-size:2rem;font-weight:700;color:var(--orange-deep);margin:0 .15em;vertical-align:middle}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.story{background:#F5F3FF;border:3px solid #7C3AED;border-radius:18px;padding:12px 16px;margin:6px auto 10px;font-size:1.08rem;line-height:1.7;text-align:center;max-width:620px}
+.meter{text-align:center;font-weight:700;margin:6px 0}
+.cap{text-align:center;color:var(--ink-soft);font-size:.9rem}
+
+</style>
+</head>
+<body>
+<script src="kit.js"></script>
+<script>
+(function(){
+const {rand, pick, shuffle} = KIT;
+const uniq4 = (right, cands) => { const o = [right]; for (const c of cands) if (o.length < 4 && c != null && c !== "" && !o.includes(c)) o.push(c); return shuffle(o); };
+const PNAME = {3:"รูปสามเหลี่ยม",4:"รูปสี่เหลี่ยม",5:"รูปห้าเหลี่ยม",6:"รูปหกเหลี่ยม",7:"รูปเจ็ดเหลี่ยม",8:"รูปแปดเหลี่ยม",9:"รูปเก้าเหลี่ยม",10:"รูปสิบเหลี่ยม"};
+const D2R = Math.PI / 180;
+/* random simple polygon with n vertices: sorted angles around a centre with jittered radius */
+const randPoly = (n, reg) => { const a0 = rand(0, 359); return [...Array(n).keys()].map(i => { const a = (a0 + i * 360 / n + (reg ? 0 : rand(-12, 12))) * D2R, r = reg ? 1 : .65 + Math.random() * .35; return [Math.cos(a) * r, Math.sin(a) * r]; }); };
+/* concave variant: pull one vertex inward */
+const dentPoly = n => { const P = randPoly(n); const i = rand(0, n - 1); P[i] = [P[i][0] * .3, P[i][1] * .3]; return P; };
+function polySVG(P, o = {}){
+  const W = o.w || 300, H = o.h || 240, pad = o.pad || 44;
+  const xs = P.map(p => p[0]), ys = P.map(p => p[1]), mnx = Math.min(...xs), mxx = Math.max(...xs), mny = Math.min(...ys), mxy = Math.max(...ys);
+  const s = o.scale || Math.min((W - 2 * pad) / (mxx - mnx || 1), (H - 2 * pad) / (mxy - mny || 1));
+  const ox = (W - (mxx - mnx) * s) / 2, oy = (H - (mxy - mny) * s) / 2;
+  const T = p => [ox + (p[0] - mnx) * s, H - (oy + (p[1] - mny) * s)], Q = P.map(T), f = n => n.toFixed(1);
+  const G = [Q.reduce((a, q) => a + q[0], 0) / Q.length, Q.reduce((a, q) => a + q[1], 0) / Q.length];
+  let g = `<svg class="poly" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  if (o.grid){ const x0 = ox - mnx * s, y0 = H - oy + mny * s; for (let x = x0 % s; x <= W; x += s) g += `<line x1="${f(x)}" y1="0" x2="${f(x)}" y2="${H}" class="gl"/>`; for (let y = y0 % s; y <= H; y += s) g += `<line x1="0" y1="${f(y)}" x2="${W}" y2="${f(y)}" class="gl"/>`; }
+  if (o.open) g += `<polyline points="${Q.map(q => q.map(f).join(",")).join(" ")}" class="pp" style="fill:none"/>`;
+  else g += `<polygon points="${Q.map(q => q.map(f).join(",")).join(" ")}" class="pp" style="fill:${o.fill || "#BFDBFE"}"/>`;
+  (o.diag || []).forEach(([i, j]) => g += `<line x1="${f(Q[i][0])}" y1="${f(Q[i][1])}" x2="${f(Q[j][0])}" y2="${f(Q[j][1])}" class="dg"/>`);
+  (o.cuts || []).forEach(([a, b]) => { const A = T(a), B = T(b); g += `<line x1="${f(A[0])}" y1="${f(A[1])}" x2="${f(B[0])}" y2="${f(B[1])}" class="dg"/>`; });
+  const n = Q.length;
+  for (let i = 0; i < n; i++){
+    const a = Q[i], b = Q[(i + 1) % n], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    let nx = -(b[1] - a[1]), ny = b[0] - a[0]; const nl = Math.hypot(nx, ny) || 1; nx /= nl; ny /= nl;
+    /* outward normal: test a point slightly along the normal for being outside the polygon */
+    const inside = (x, y) => { let c = false; for (let k = 0, l = n - 1; k < n; l = k++){ const [xi, yi] = Q[k], [xj, yj] = Q[l]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; };
+    if (inside(m[0] + nx * 6, m[1] + ny * 6)){ nx = -nx; ny = -ny; }
+    if (o.tapSides) g += `<line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}" class="hit${o.done && o.done.includes(i) ? " done" : ""}" data-s="${i}"/>`;
+    if (o.sides && o.sides[i] != null && o.sides[i] !== "") { const an = nx > .6 ? "start" : nx < -.6 ? "end" : "middle", off = an === "middle" ? 16 : 8; g += `<text x="${f(m[0] + nx * off)}" y="${f(m[1] + ny * 16 + 5)}" class="ls${o.sideCls && o.sideCls[i] ? " " + o.sideCls[i] : ""}" text-anchor="${an}">${o.sides[i]}</text>`; }
+  }
+  for (let i = 0; i < n; i++){
+    const a = Q[i], dx = G[0] - a[0], dy = G[1] - a[1], l = Math.hypot(dx, dy) || 1;
+    if (o.angles && o.angles[i] != null && o.angles[i] !== "") g += `<text x="${f(a[0] + dx / l * 30)}" y="${f(a[1] + dy / l * 30 + 5)}" class="la" text-anchor="middle">${o.angles[i]}</text>`;
+    if (o.dots) g += `<circle cx="${f(a[0])}" cy="${f(a[1])}" r="5" class="vd"/>`;
+    if (o.tapV) g += `<circle cx="${f(a[0])}" cy="${f(a[1])}" r="15" class="hv${o.selV && o.selV.includes(i) ? " sel" : ""}" data-v="${i}"/>`;
+    if (o.names) g += `<text x="${f(a[0] - dx / l * 16)}" y="${f(a[1] - dy / l * 16 + 6)}" class="vn" text-anchor="middle">${o.names[i]}</text>`;
+  }
+  return g + `</svg>`;
+}
+const N = 8;
+const PLAN = {1:["SPLIT","SUM","MISS","SPLIT","SUM","MISS","SPLIT","SUM"], 2:["SPLIT","MISS","REG","SUM","MISS","REG","SPLIT","MISS"], 3:["MISS","REG","REV","SPLIT","MISS","REV","REG","MISS"]};
+const S_ = n => (n - 2) * 180;
+const angSet = n => { for (;;){ const T = S_(n), a = []; let left = T; for (let i = 0; i < n - 1; i++){ const v = rand(Math.max(60, left - 175 * (n - 1 - i)) / 5, Math.min(175, left - 60 * (n - 1 - i)) / 5) * 5; a.push(v); left -= v; } if (left >= 60 && left <= 175 && left % 5 === 0){ a.push(left); return shuffle(a); } } };
+const REGN = [3,4,5,6,8,9,10,12];
+function sumQ(lv){ const n = rand(4, lv === 1 ? 6 : lv === 2 ? 8 : 12), r = S_(n) + "°", o = uniq4(r, [n * 180 + "°", (n - 1) * 180 + "°", (n - 3) * 180 + "°", n * 90 + "°", 360 + "°"]); return {tag:"ผลรวมมุมภายใน", html:`${PNAME[n] || n + " เหลี่ยม"} มีผลรวมมุมภายในกี่องศา`, options:o, answer:o.indexOf(r), explain:`(${n} − 2) × 180 = ${S_(n)}°`}; }
+function regQ(){ const n = pick(REGN), v = S_(n) / n, r = v + "°", o = uniq4(r, [S_(n) + "°", 360 / n + "°", (v + 10) + "°", 180 - 360 / n === v ? (v - 15) + "°" : 180 - 360 / n + "°"]); return {tag:"ด้านเท่ามุมเท่า", html:`${PNAME[n] || n + " เหลี่ยม"}ด้านเท่ามุมเท่า แต่ละมุมกี่องศา`, options:o, answer:o.indexOf(r), explain:`(${n} − 2) × 180 ÷ ${n} = ${S_(n)} ÷ ${n} = ${v}°`}; }
+function revQ(){ const n = rand(5, 12), r = String(n), o = uniq4(r, [n - 1, n + 1, n - 2, n + 2].map(String)); return {tag:"ย้อนกลับ", html:`รูปหลายเหลี่ยมรูปหนึ่งมีผลรวมมุมภายใน <span class="big">${S_(n)}°</span> มีกี่ด้าน`, options:o, answer:o.indexOf(r), explain:`${S_(n)} ÷ 180 = ${n - 2} สามเหลี่ยม → ${n - 2} + 2 = ${n} ด้าน`}; }
+function missQ(lv){ const n = rand(4, lv === 1 ? 5 : lv === 2 ? 6 : 8), a = angSet(n), k = rand(0, n - 1), lab = a.map((x, i) => i === k ? "?" : x + "°"); return {n, a, k, lab}; }
+KIT.mount({
+  key:"g6-2-fold", title:"พับกระดาษหามุม", subtitle:"คณิตศาสตร์ ป.6 · บทที่ 7 รูปหลายเหลี่ยม · 7.2 มุมภายในของรูปหลายเหลี่ยม",
+  heroHTML:"แบ่งรูปหลายเหลี่ยมเป็น<em>สามเหลี่ยม</em> 🔺", heroDesc:"ลากเส้นทแยงมุมจากจุดยอดเดียว จะได้สามเหลี่ยม n − 2 รูป แต่ละรูปมีมุมรวม 180° ผลรวมมุมภายใน = (n − 2) × 180°",
+  progIcon:"🔺",
+  howto:["ข้อพับกระดาษ: แตะจุดยอดอื่นเพื่อลากเส้นทแยงมุมจากจุดสีส้ม ให้ครบทุกเส้น แล้วกด \"พับเสร็จ\"","ผลรวมมุมภายใน = จำนวนสามเหลี่ยม × 180°","หามุมที่หายไป: ผลรวมมุมภายใน − มุมที่รู้ทั้งหมด"],
+  note:"สามเหลี่ยม 180° · สี่เหลี่ยม 360° · ห้าเหลี่ยม 540° · หกเหลี่ยม 720° · n เหลี่ยม (n − 2) × 180° · ด้านเท่ามุมเท่า แต่ละมุม = ผลรวม ÷ n",
+  levels:{
+    1:{pill:N+" แผ่น", color:"var(--green)", desc:"สี่เหลี่ยมถึงหกเหลี่ยม"},
+    2:{pill:N+" แผ่น", color:"var(--blue)", desc:"ถึงแปดเหลี่ยม และรูปด้านเท่ามุมเท่า"},
+    3:{pill:N+" แผ่น", color:"var(--purple)", desc:"ถึงสิบสองเหลี่ยม และหาจำนวนด้านจากผลรวมมุม"}
+  },
+  classroom:{gen: lv => { if (lv > 1 && Math.random() < .3) return lv === 3 && Math.random() < .5 ? revQ() : regQ(); if (Math.random() < .5) return sumQ(lv);
+    const m = missQ(lv), r = m.a[m.k] + "°", o = uniq4(r, [m.a[m.k] + 10 + "°", m.a[m.k] - 10 + "°", 360 - m.a[m.k] + "°", m.a[m.k] + 20 + "°"]);
+    return {tag:"หามุม", html:polySVG(randPoly(m.n), {angles:m.lab, fill:"#FEF3C7"}) + "<small>(ไม่ได้วาดตามสัดส่วน)</small><br>มุม ? มีขนาดเท่าไร", options:o, answer:o.indexOf(r), explain:`${S_(m.n)} − (${m.a.filter((_, i) => i !== m.k).join(" + ")}) = ${m.a[m.k]}°`}; }},
+  play(level, ctx){
+    let idx = 0;
+    const done = () => { idx++; ctx.progress(idx, N); next(); };
+    const lbl = () => `กระดาษแผ่นที่ ${idx+1} จาก ${N}`;
+    function next(){
+      if (idx >= N){ ctx.finish({targetSec: 240}); return; }
+      const k = PLAN[level][idx];
+      if (k === "SPLIT") return split();
+      if (k === "MISS"){ const m = missQ(level); ctx.stage.innerHTML = polySVG(randPoly(m.n), {angles:m.lab, fill:"#FEF3C7"}) + `<div class="cap">(ไม่ได้วาดตามสัดส่วน)</div><div id="q"></div>`;
+        return KIT.keypad(ctx, ctx.stage.querySelector("#q"), {label:lbl() + " · หามุมที่หายไป", html:`${PNAME[m.n]} มุม ? มีขนาดกี่องศา`, answer:m.a[m.k], unit:"องศา", hint:`ผลรวมมุมภายใน (${m.n} − 2) × 180 = ${S_(m.n)}°`, explain:`${S_(m.n)} − (${m.a.filter((_, i) => i !== m.k).join(" + ")}) = ${m.a[m.k]}°`, onNext:done}); }
+      if (k === "SUM"){ const n = rand(4, level === 1 ? 6 : 8); ctx.stage.innerHTML = polySVG(randPoly(n), {dots:true, fill:"#DBEAFE"}) + `<div id="q"></div>`;
+        return KIT.keypad(ctx, ctx.stage.querySelector("#q"), {label:lbl() + " · ผลรวมมุม", html:`${PNAME[n]} มีผลรวมมุมภายในกี่องศา`, answer:S_(n), unit:"องศา", hint:`แบ่งได้ ${n} − 2 สามเหลี่ยม`, explain:`(${n} − 2) × 180 = ${S_(n)}°`, onNext:done}); }
+      if (k === "REG"){ const n = pick(REGN.filter(x => x > 4)); ctx.stage.innerHTML = polySVG(randPoly(n, true), {dots:true, fill:"#EDE9FE"}) + `<div id="q"></div>`;
+        return KIT.keypad(ctx, ctx.stage.querySelector("#q"), {label:lbl() + " · ด้านเท่ามุมเท่า", html:`${PNAME[n] || n + " เหลี่ยม"}ด้านเท่ามุมเท่า แต่ละมุมกี่องศา`, answer:S_(n) / n, unit:"องศา", hint:`ผลรวม ${S_(n)}° แบ่งเท่า ๆ กัน ${n} มุม`, explain:`${S_(n)} ÷ ${n} = ${S_(n) / n}°`, onNext:done}); }
+      const q = revQ(); KIT.mcq(ctx, ctx.stage, {label:lbl() + " · " + q.tag, html:q.html, options:q.options, answer:q.answer, explain:q.explain, onNext:done});
+    }
+    function split(){
+      const n = rand(4, level === 1 ? 6 : 8), P = randPoly(n), v0 = rand(0, n - 1), dg = new Set(); let lock = false, miss = 0;
+      const need = [...Array(n).keys()].filter(j => j !== v0 && j !== (v0 + 1) % n && j !== (v0 + n - 1) % n);
+      ctx.stage.innerHTML = `<div class="qcard"><div class="qlabel">${lbl()} · พับกระดาษ</div><div class="qtext">ลากเส้นทแยงมุมจาก<b style="color:#EA580C">จุดสีส้ม</b>ให้ครบทุกเส้น</div></div><div id="fg"></div><div class="meter" id="m"></div><div class="row"><button class="btn" type="button" id="ok">พับเสร็จ ✂️</button></div><div id="q"></div>`;
+      const $ = s => ctx.stage.querySelector(s);
+      const draw = () => { $("#fg").innerHTML = polySVG(P, {dots:true, tapV:!lock, selV:[v0], diag:[...dg].map(j => [v0, j]), fill:"#FEF3C7"}); $("#m").textContent = `ลากแล้ว ${dg.size} เส้น → ได้สามเหลี่ยม ${dg.size + 1} รูป`; };
+      draw();
+      $("#fg").onclick = e => { const h = e.target.closest(".hv"); if (!h || lock) return; const j = +h.dataset.v; if (j === v0) return; if (!need.includes(j)){ ctx.say("จุดนี้อยู่ติดกัน ลากแล้วเป็นด้าน ไม่ใช่เส้นทแยงมุม"); return; } dg.has(j) ? dg.delete(j) : dg.add(j); KIT.sfx.tap(); draw(); };
+      $("#ok").onclick = () => {
+        if (lock) return;
+        if (dg.size !== need.length){ miss++; ctx.say(`ยังลากได้อีก ลองแตะจุดยอดที่ยังไม่มีเส้น (ต้องได้ ${n} − 3 = ${need.length} เส้น)`); return; }
+        lock = true; draw(); $("#ok").remove();
+        KIT.keypad(ctx, $("#q"), {label:lbl() + " · คำนวณ", html:`ได้สามเหลี่ยม ${n - 2} รูป ผลรวมมุมภายในของ${PNAME[n]} = □ องศา`, answer:S_(n), unit:"องศา", hint:`${n - 2} × 180`, explain:`${n - 2} × 180 = ${S_(n)}°`, onNext:done});
+      };
+    }
+    ctx.progress(0, N); ctx.say("หยิบกระดาษมาพับกัน!");
+    next();
+  }
+});
+
+})();
+</script>
+</body>
+</html>

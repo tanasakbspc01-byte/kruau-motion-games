@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ห้องแล็บทศนิยม · คณิต ป.4</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css">
+<style>
+.big{display:inline-block;font-size:2rem;font-weight:700;color:var(--orange-deep);margin:0 .15em;vertical-align:middle}
+.qtext .frac,.choice .frac{font-size:1.05em}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.lab{display:flex;gap:18px;justify-content:center;align-items:flex-end;flex-wrap:wrap;margin:8px auto}
+.tube{position:relative;width:86px;height:300px;border:4px solid #334155;border-top:0;border-radius:0 0 44px 44px;background:rgba(255,255,255,.85);overflow:hidden}
+.tube .liq{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(#34D399,#059669);transition:height .25s}
+.tube i{position:absolute;left:0;width:44%;border-top:2px solid #334155}
+.tube i b{position:absolute;left:100%;top:-10px;margin-left:4px;font-size:.72rem;font-style:normal;color:#334155;background:rgba(255,255,255,.75);border-radius:4px;padding:0 2px}
+.tube s{position:absolute;left:0;width:18%;border-top:1px solid #64748B}
+.labctl{display:flex;flex-direction:column;align-items:center;gap:10px;min-width:240px}
+.readout{font-size:2.4rem;font-weight:700;color:#047857;background:#ECFDF5;border:3px solid #059669;border-radius:16px;padding:2px 22px}
+.labctl input[type=range]{width:240px;accent-color:#059669;height:34px}
+.labctl .row{gap:6px}.labctl .btn.ghost{padding:8px 10px;min-width:58px}
+
+</style>
+</head>
+<body>
+<script src="kit.js"></script>
+<script>
+(function(){
+const {rand, pick, shuffle, gcd, frac: F} = KIT;
+const uniq4 = (right, cands) => { const o = [right]; for (const c of cands) if (o.length < 4 && c != null && c !== "" && !o.includes(c)) o.push(c); return shuffle(o); };
+const DG = ["ศูนย์","หนึ่ง","สอง","สาม","สี่","ห้า","หก","เจ็ด","แปด","เก้า"];
+/* decimal helpers on integers in thousandths to avoid float drift */
+const dstr = (v, dp) => { const neg = v < 0; v = Math.abs(v); const s = (v / 1000).toFixed(dp); return (neg ? "-" : "") + s; };
+const dnum = (v) => v / 1000;
+const readTH = (s) => { const [a, b] = String(s).split("."); return (KIT.thaiWords(+a) || "ศูนย์") + (b ? "จุด" + [...b].map(c => DG[+c]).join("") : ""); };
+const PLACE = ["หลักหน่วย","หลักส่วนสิบ","หลักส่วนร้อย","หลักส่วนพัน"];
+const rndDec = (dp, maxInt = 9) => { for (;;){ const i = rand(0, maxInt), f = rand(1, 10 ** dp - 1); if (f % 10 || dp === 1) return dstr(i * 1000 + f * 10 ** (3 - dp), dp); } };
+const N = 8;
+const PLAN = {1:["T","RD","PV","T","FR","RD","T","EX"], 2:["T","PV","RD","FR","T","EX","PV","FR"], 3:["PV","T","EX","RD","FR","PV","EX","FR"]};
+KIT.mount({
+  key:"d4-1-lab", title:"ห้องแล็บทศนิยม", subtitle:"คณิตศาสตร์ ป.4 · บทที่ 7 ทศนิยม · 7.1 การอ่าน การเขียนทศนิยมไม่เกิน 3 ตำแหน่ง",
+  heroHTML:"นักวิทยาศาสตร์ตัวน้อย<em>ตวงสาร</em>ให้แม่น 🧪", heroDesc:"หลอดทดลอง 1 หลอดแบ่ง 10 ช่อง 1 ช่อง = 0.1 · แบ่ง 100 ช่อง 1 ช่อง = 0.01 · 0.35 อ่านว่า ศูนย์จุดสามห้า",
+  progIcon:"🧪",
+  howto:["ข้อตวงสาร: เลื่อนแถบ หรือกดปุ่ม + − ให้ของเหลวได้ตามที่สั่ง แล้วกด \"ตวงเสร็จ\"","อ่านทศนิยม: อ่านจำนวนนับหน้าจุดตามปกติ แล้วอ่านตัวเลขหลังจุดทีละตัว","หลังจุด: หลักส่วนสิบ → หลักส่วนร้อย → หลักส่วนพัน"],
+  note:"2.375 อ่านว่า สองจุดสามเจ็ดห้า · 3 อยู่หลักส่วนสิบ มีค่า 0.3 · 7 อยู่หลักส่วนร้อย มีค่า 0.07 · 5 อยู่หลักส่วนพัน มีค่า 0.005 · 7/10 = 0.7 · 35/100 = 0.35 · 125/1000 = 0.125",
+  levels:{
+    1:{pill:N+" การทดลอง", color:"var(--green)", desc:"ทศนิยม 1 ตำแหน่ง (ส่วนสิบ)"},
+    2:{pill:N+" การทดลอง", color:"var(--blue)", desc:"ทศนิยม 2 ตำแหน่ง (ส่วนร้อย)"},
+    3:{pill:N+" การทดลอง", color:"var(--purple)", desc:"ทศนิยม 3 ตำแหน่ง (ส่วนพัน)"}
+  },
+  classroom:{gen: lv => { const g = pick([qRead, qPlace, qFrac, qExp]); return g(lv); }},
+  play(level, ctx){
+    let idx = 0;
+    const done = () => { idx++; ctx.progress(idx, N); next(); };
+    const lbl = () => `การทดลองที่ ${idx+1} จาก ${N}`;
+    function next(){
+      if (idx >= N){ ctx.finish({targetSec: 200}); return; }
+      const k = PLAN[level][idx];
+      if (k === "T") return tube();
+      const q = {RD:qRead, PV:qPlace, FR:qFrac, EX:qExp}[k](level);
+      if (q.keypad) return KIT.keypad(ctx, ctx.stage, Object.assign({label:lbl() + " · " + q.tag, onNext:done}, q.keypad));
+      KIT.mcq(ctx, ctx.stage, {label:lbl() + " · " + q.tag, html:q.html, options:q.options, answer:q.answer, explain:q.explain, cols:q.cols || 2, say:q.say, onNext:done});
+    }
+    function tube(){
+      const dp = level === 1 ? 1 : 2, parts = 10 ** dp, tgt = rand(1, parts - 1), tStr = (tgt / parts).toFixed(dp);
+      let v = 0, miss = 0, lock = false;
+      const words = level > 1 && Math.random() < .5;
+      ctx.stage.innerHTML = `<div class="qcard"><div class="qlabel">${lbl()} · ตวงสาร</div><div class="qtext">เติมสารให้ได้ <span class="big">${words ? readTH(tStr) : tStr}</span> หลอด</div></div>
+        <div class="lab"><div class="tube"><div class="liq" id="lq"></div>${[...Array(10).keys()].map(i => `<i style="bottom:${(i + 1) * 10}%"><b>${((i + 1) / 10).toFixed(1)}</b></i>`).join("")}${dp === 2 ? [...Array(100).keys()].filter(i => (i + 1) % 10).map(i => `<s style="bottom:${i + 1}%"></s>`).join("") : ""}</div>
+        <div class="labctl"><div class="readout" id="ro">0</div><input type="range" id="rg" min="0" max="${parts}" step="1" value="0" aria-label="ปริมาณ">
+        <div class="row"><button class="btn ghost" type="button" data-d="-10">−${(10 / parts).toFixed(dp)}</button><button class="btn ghost" type="button" data-d="-1">−${(1 / parts).toFixed(dp)}</button><button class="btn ghost" type="button" data-d="1">+${(1 / parts).toFixed(dp)}</button><button class="btn ghost" type="button" data-d="10">+${(10 / parts).toFixed(dp)}</button></div>
+        <button class="btn" type="button" id="ok">ตวงเสร็จ ✔</button></div></div>`;
+      const $ = s => ctx.stage.querySelector(s);
+      const draw = () => { $("#lq").style.height = (v / parts * 100) + "%"; $("#ro").textContent = (v / parts).toFixed(dp); $("#rg").value = v; };
+      draw();
+      if (dp === 1) ctx.stage.querySelectorAll("[data-d='10'],[data-d='-10']").forEach(b => b.remove());
+      $("#rg").oninput = e => { if (!lock){ v = +e.target.value; draw(); } };
+      ctx.stage.querySelector(".labctl .row").onclick = e => { const b = e.target.closest("[data-d]"); if (!b || lock) return; v = Math.max(0, Math.min(parts, v + +b.dataset.d)); KIT.sfx.tap(); draw(); };
+      $("#ok").onclick = () => {
+        if (lock) return; const q = `ตวงสาร ${tStr} หลอด`, a = tStr;
+        if (v === tgt){ lock = true; ctx.record({q, a, score: miss ? .5 : 1}); ctx.correct(miss ? 50 : 100, `${tStr} หลอด พอดีเป๊ะ 🧪`); ctx.after(1100, done); return; }
+        miss++;
+        if (miss < 2){ ctx.wrong(`ตอนนี้ ${(v / parts).toFixed(dp)} ${v > tgt ? "มากไป" : "น้อยไป"} (เหลืออีก 1 ครั้ง)`); return; }
+        lock = true; v = tgt; draw(); ctx.wrong(null); ctx.record({q, a, score:0});
+        ctx.reveal(`📖 เฉลย: ${tStr} = ${tgt}/${parts} ของหลอด`); ctx.after(3200, done);
+      };
+    }
+    ctx.progress(0, N); ctx.say("สวมแว่นแล็บ เริ่มทดลอง!");
+    next();
+  }
+});
+function qRead(lv){
+  const dp = lv, s = rndDec(dp), toWord = Math.random() < .5;
+  const wrongNums = [s.replace(".", ""), (+s * 10).toFixed(Math.max(0, dp - 1)), (+s / 10).toFixed(dp + 1 > 3 ? 3 : dp + 1), s.split("").reverse().join("").replace(/^\./, "0.").replace(/\.$/, "")].filter(x => x !== s && !isNaN(+x));
+  if (toWord){
+    const list = uniq4(readTH(s), wrongNums.map(readTH).concat([readTH(s).replace("จุด", "")]));
+    return {tag:"อ่านทศนิยม", html:`<span class="big">${s}</span> อ่านว่าอย่างไร`, options:list, answer:list.indexOf(readTH(s)), cols:1, explain:`${s} อ่านว่า ${readTH(s)}`};
+  }
+  const list = uniq4(s, wrongNums);
+  return {tag:"เขียนทศนิยม", html:`"${readTH(s)}" เขียนเป็นตัวเลขได้อย่างไร`, options:list, answer:list.indexOf(s), say:readTH(s), explain:`${readTH(s)} เขียนว่า ${s}`};
+}
+function qPlace(lv){
+  const dp = lv;
+  for (;;){
+    const s = rndDec(dp), digits = s.replace(".", "").split(""), intLen = s.indexOf(".");
+    const pos = rand(intLen, s.length - 2), d = s.replace(".", "")[pos];
+    if (d === "0" || s.replace(".", "").split("").filter(x => x === d).length > 1) continue;
+    const place = pos - intLen + 1, askVal = lv > 1 && Math.random() < .5;
+    if (!askVal){ const list = PLACE.slice(0, Math.max(3, lv + 1)).slice(); const r = PLACE[place];
+      const opts = uniq4(r, PLACE.filter(x => x !== r)); return {tag:"หาหลัก", html:`ใน <span class="big">${s}</span> เลขโดด <b>${d}</b> อยู่หลักใด`, options:opts, answer:opts.indexOf(r), explain:`${d} อยู่ตำแหน่งที่ ${place} หลังจุด = ${PLACE[place]}`}; }
+    const val = (d * 10 ** -place).toFixed(place), opts = uniq4(val, [d, (d * 10 ** -(place === 3 ? 2 : place + 1)).toFixed(place === 3 ? 2 : place + 1), (d * 10 ** -(place === 1 ? 2 : place - 1)).toFixed(place === 1 ? 2 : place - 1), d + "0"]);
+    return {tag:"ค่าของเลขโดด", html:`ใน <span class="big">${s}</span> เลขโดด <b>${d}</b> มีค่าเท่าไร`, options:opts, answer:opts.indexOf(val), explain:`${d} อยู่${PLACE[place]} มีค่า ${val}`};
+  }
+}
+function qFrac(lv){
+  const dp = lv, den = 10 ** dp; let n; do { n = rand(1, den * (lv === 1 ? 1 : 3) - 1); } while (!(n % 10) && dp > 1);
+  const s = (n / den).toFixed(dp);
+  if (Math.random() < .5){
+    const opts = uniq4(s, [(n / den / 10).toFixed(Math.min(3, dp + 1)), (n / den * 10).toFixed(Math.max(0, dp - 1)), String(n), "0." + n].filter(x => x !== s));
+    return {tag:"เศษส่วน → ทศนิยม", html:`<span class="big">${F(n, den)}</span> เขียนเป็นทศนิยมได้เท่าไร`, options:opts, answer:opts.indexOf(s), explain:`ตัวส่วน ${den} → ทศนิยม ${dp} ตำแหน่ง: ${s}`};
+  }
+  const r = `${n}/${den}`, opts = uniq4(r, [`${n}/${den * 10}`, `${n}/${den / 10 || 1}`, `${n * 10}/${den}`, `${den}/${n}`].filter(x => x !== r && !/\/1$/.test(x)));
+  return {tag:"ทศนิยม → เศษส่วน", html:`<span class="big">${s}</span> เขียนเป็นเศษส่วนได้เท่าไร`, options:opts.map(o => { const [a, b] = o.split("/"); return F(a, b); }), answer:opts.indexOf(r), explain:`${s} มีทศนิยม ${dp} ตำแหน่ง ตัวส่วนคือ ${den} → ${n}/${den}`};
+}
+function qExp(lv){
+  const dp = Math.max(2, lv); let s; do { s = rndDec(dp); } while (s.replace(".", "").includes("0"));
+  const [a, b] = s.split("."), parts = [a].concat([...b].map((c, i) => (c * 10 ** -(i + 1)).toFixed(i + 1)));
+  const r = parts.join(" + ");
+  const w1 = [a].concat([...b].map(c => "0." + c)).join(" + "), w2 = [a].concat([...b].map((c, i) => c + "0".repeat(i))).join(" + "), w3 = [a].concat([...b].reverse().map((c, i) => (c * 10 ** -(i + 1)).toFixed(i + 1))).join(" + ");
+  const opts = uniq4(r, [w1, w2, w3]);
+  return {tag:"เขียนกระจาย", html:`<span class="big">${s}</span> เขียนในรูปกระจายได้อย่างไร`, options:opts, answer:opts.indexOf(r), cols:1, explain:`${s} = ${r}`};
+}
+
+})();
+</script>
+</body>
+</html>

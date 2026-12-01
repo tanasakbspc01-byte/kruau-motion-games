@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>เมืองรูปหลายเหลี่ยม · คณิต ป.6</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css">
+<style>
+.poly{display:block;width:min(92vw,380px);height:auto;margin:6px auto;overflow:visible}
+.poly .pp{stroke:#1E3A8A;stroke-width:3.5;stroke-linejoin:round}
+.poly .gl{stroke:#E2E8F0;stroke-width:1}
+.poly .dg{stroke:#DC2626;stroke-width:2.5;stroke-dasharray:7 5}
+.poly .ls{font:700 14px Mali,sans-serif;fill:#1D4ED8}
+.poly .ls.q{fill:#DC2626;font-size:17px}
+.poly .ls.sewn{fill:#16A34A}
+.poly .la{font:700 13px Mali,sans-serif;fill:#B91C1C}
+.poly .vn{font:700 15px Mali,sans-serif;fill:#111827}
+.poly .vd{fill:#1E3A8A}
+.poly .hit{stroke:rgba(0,0,0,0);stroke-width:22;cursor:pointer;stroke-linecap:round}
+.poly .hit:hover{stroke:rgba(59,130,246,.25)}
+.poly .hit.done{stroke:rgba(34,197,94,.45);stroke-dasharray:8 6}
+.poly .hv{fill:rgba(0,0,0,0);cursor:pointer}
+.poly .hv:hover{fill:rgba(59,130,246,.3)}.poly .hv.sel{fill:rgba(249,115,22,.55)}
+.choice .poly{width:100%;max-width:130px;margin:0 auto}
+.topt .poly,.dopt .poly{max-width:120px}
+.big{display:inline-block;font-size:2rem;font-weight:700;color:var(--orange-deep);margin:0 .15em;vertical-align:middle}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.story{background:#F5F3FF;border:3px solid #7C3AED;border-radius:18px;padding:12px 16px;margin:6px auto 10px;font-size:1.08rem;line-height:1.7;text-align:center;max-width:620px}
+.meter{text-align:center;font-weight:700;margin:6px 0}
+.belt{display:flex;justify-content:center;margin:8px auto;padding:10px 0;background:repeating-linear-gradient(90deg,#475569 0 22px,#334155 22px 44px);border-radius:14px;max-width:520px;animation:beltmv 1s linear infinite}
+@keyframes beltmv{from{background-position:0 0}to{background-position:44px 0}}
+.onbelt{background:#fff;border-radius:14px;padding:6px;animation:slidein .35s ease-out}
+.onbelt .poly{width:220px}
+@keyframes slidein{from{transform:translateX(-60px);opacity:0}to{transform:none;opacity:1}}
+.bins{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:520px;margin:10px auto}
+.bin{border:0;border-radius:18px;padding:18px 10px;font:inherit;font-size:1.4rem;font-weight:700;color:#fff;cursor:pointer;box-shadow:0 6px 0 rgba(0,0,0,.2)}
+.bin.yes{background:#22C55E}.bin.no{background:#EF4444}
+.bin:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.geo{display:block;width:min(94vw,400px);height:auto;margin:8px auto;background:#1E293B;border-radius:16px}
+.geo .pin{fill:#94A3B8}.geo .pin.on{fill:#F59E0B}
+.geo .pnum{font:700 11px Mali,sans-serif;fill:#1E293B;pointer-events:none}
+.geo .hitp{fill:transparent;cursor:pointer}
+.geo .band{fill:rgba(96,165,250,.35);stroke:#93C5FD;stroke-width:4;stroke-linejoin:round}
+
+</style>
+</head>
+<body>
+<script src="kit.js"></script>
+<script>
+(function(){
+const {rand, pick, shuffle} = KIT;
+const uniq4 = (right, cands) => { const o = [right]; for (const c of cands) if (o.length < 4 && c != null && c !== "" && !o.includes(c)) o.push(c); return shuffle(o); };
+const PNAME = {3:"รูปสามเหลี่ยม",4:"รูปสี่เหลี่ยม",5:"รูปห้าเหลี่ยม",6:"รูปหกเหลี่ยม",7:"รูปเจ็ดเหลี่ยม",8:"รูปแปดเหลี่ยม",9:"รูปเก้าเหลี่ยม",10:"รูปสิบเหลี่ยม"};
+const D2R = Math.PI / 180;
+/* random simple polygon with n vertices: sorted angles around a centre with jittered radius */
+const randPoly = (n, reg) => { const a0 = rand(0, 359); return [...Array(n).keys()].map(i => { const a = (a0 + i * 360 / n + (reg ? 0 : rand(-12, 12))) * D2R, r = reg ? 1 : .65 + Math.random() * .35; return [Math.cos(a) * r, Math.sin(a) * r]; }); };
+/* concave variant: pull one vertex inward */
+const dentPoly = n => { const P = randPoly(n); const i = rand(0, n - 1); P[i] = [P[i][0] * .3, P[i][1] * .3]; return P; };
+function polySVG(P, o = {}){
+  const W = o.w || 300, H = o.h || 240, pad = o.pad || 44;
+  const xs = P.map(p => p[0]), ys = P.map(p => p[1]), mnx = Math.min(...xs), mxx = Math.max(...xs), mny = Math.min(...ys), mxy = Math.max(...ys);
+  const s = o.scale || Math.min((W - 2 * pad) / (mxx - mnx || 1), (H - 2 * pad) / (mxy - mny || 1));
+  const ox = (W - (mxx - mnx) * s) / 2, oy = (H - (mxy - mny) * s) / 2;
+  const T = p => [ox + (p[0] - mnx) * s, H - (oy + (p[1] - mny) * s)], Q = P.map(T), f = n => n.toFixed(1);
+  const G = [Q.reduce((a, q) => a + q[0], 0) / Q.length, Q.reduce((a, q) => a + q[1], 0) / Q.length];
+  let g = `<svg class="poly" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  if (o.grid){ const x0 = ox - mnx * s, y0 = H - oy + mny * s; for (let x = x0 % s; x <= W; x += s) g += `<line x1="${f(x)}" y1="0" x2="${f(x)}" y2="${H}" class="gl"/>`; for (let y = y0 % s; y <= H; y += s) g += `<line x1="0" y1="${f(y)}" x2="${W}" y2="${f(y)}" class="gl"/>`; }
+  if (o.open) g += `<polyline points="${Q.map(q => q.map(f).join(",")).join(" ")}" class="pp" style="fill:none"/>`;
+  else g += `<polygon points="${Q.map(q => q.map(f).join(",")).join(" ")}" class="pp" style="fill:${o.fill || "#BFDBFE"}"/>`;
+  (o.diag || []).forEach(([i, j]) => g += `<line x1="${f(Q[i][0])}" y1="${f(Q[i][1])}" x2="${f(Q[j][0])}" y2="${f(Q[j][1])}" class="dg"/>`);
+  (o.cuts || []).forEach(([a, b]) => { const A = T(a), B = T(b); g += `<line x1="${f(A[0])}" y1="${f(A[1])}" x2="${f(B[0])}" y2="${f(B[1])}" class="dg"/>`; });
+  const n = Q.length;
+  for (let i = 0; i < n; i++){
+    const a = Q[i], b = Q[(i + 1) % n], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    let nx = -(b[1] - a[1]), ny = b[0] - a[0]; const nl = Math.hypot(nx, ny) || 1; nx /= nl; ny /= nl;
+    /* outward normal: test a point slightly along the normal for being outside the polygon */
+    const inside = (x, y) => { let c = false; for (let k = 0, l = n - 1; k < n; l = k++){ const [xi, yi] = Q[k], [xj, yj] = Q[l]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; };
+    if (inside(m[0] + nx * 6, m[1] + ny * 6)){ nx = -nx; ny = -ny; }
+    if (o.tapSides) g += `<line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}" class="hit${o.done && o.done.includes(i) ? " done" : ""}" data-s="${i}"/>`;
+    if (o.sides && o.sides[i] != null && o.sides[i] !== "") { const an = nx > .6 ? "start" : nx < -.6 ? "end" : "middle", off = an === "middle" ? 16 : 8; g += `<text x="${f(m[0] + nx * off)}" y="${f(m[1] + ny * 16 + 5)}" class="ls${o.sideCls && o.sideCls[i] ? " " + o.sideCls[i] : ""}" text-anchor="${an}">${o.sides[i]}</text>`; }
+  }
+  for (let i = 0; i < n; i++){
+    const a = Q[i], dx = G[0] - a[0], dy = G[1] - a[1], l = Math.hypot(dx, dy) || 1;
+    if (o.angles && o.angles[i] != null && o.angles[i] !== "") g += `<text x="${f(a[0] + dx / l * 30)}" y="${f(a[1] + dy / l * 30 + 5)}" class="la" text-anchor="middle">${o.angles[i]}</text>`;
+    if (o.dots) g += `<circle cx="${f(a[0])}" cy="${f(a[1])}" r="5" class="vd"/>`;
+    if (o.tapV) g += `<circle cx="${f(a[0])}" cy="${f(a[1])}" r="15" class="hv${o.selV && o.selV.includes(i) ? " sel" : ""}" data-v="${i}"/>`;
+    if (o.names) g += `<text x="${f(a[0] - dx / l * 16)}" y="${f(a[1] - dy / l * 16 + 6)}" class="vn" text-anchor="middle">${o.names[i]}</text>`;
+  }
+  return g + `</svg>`;
+}
+const N = 8;
+const PLAN = {1:["SORT","NAME","BUILD","NAME","COUNT","BUILD","NAME","SORT"], 2:["SORT","NAME","BUILD","REG","COUNT","BUILD","NAME","REG"], 3:["NAME","BUILD","DIAG","REG","SORT","BUILD","DIAG","NAME"]};
+const NONPOLY = {
+  circle: () => `<svg class="poly" viewBox="0 0 300 240"><ellipse cx="150" cy="120" rx="${rand(70, 100)}" ry="${rand(60, 90)}" class="pp" style="fill:#FDE68A"/></svg>`,
+  curve: () => `<svg class="poly" viewBox="0 0 300 240"><path d="M60,190 L240,190 L240,90 Q150,${rand(-20, 20)} 60,90 Z" class="pp" style="fill:#FDE68A"/></svg>`,
+  open: () => { const P = randPoly(rand(4, 6)); return polySVG(P, {open:true}); },
+  cross: () => polySVG([[0,0],[2,1.6],[2,0],[0,1.6]], {fill:"#FDE68A"}),
+  gap: () => `<svg class="poly" viewBox="0 0 300 240"><polyline points="70,60 230,60 230,190 70,190 70,110" class="pp" style="fill:none"/></svg>`
+};
+const WHY = {circle:"มีเส้นโค้ง ไม่ใช่ส่วนของเส้นตรง", curve:"มีด้านหนึ่งเป็นเส้นโค้ง", open:"ไม่ใช่รูปปิด", cross:"ด้านตัดกันเอง", gap:"ไม่ใช่รูปปิด มีช่องว่าง"};
+function nameQ(lv){
+  const n = rand(3, lv === 1 ? 6 : lv === 2 ? 8 : 10), P = Math.random() < .25 && n > 4 ? dentPoly(n) : randPoly(n);
+  const o = uniq4(PNAME[n], [PNAME[n + 1], PNAME[n - 1], PNAME[n + 2], PNAME[n - 2]].filter(Boolean));
+  return {tag:"เรียกชื่อ", html:polySVG(P, {dots:true, fill:pick(["#BFDBFE","#BBF7D0","#FBCFE8","#FDE68A"])}) + "รูปนี้คือรูปอะไร", options:o, answer:o.indexOf(PNAME[n]), explain:`มี ${n} ด้าน ${n} มุม → ${PNAME[n]}`};
+}
+function isPolyQ(){
+  const ok = polySVG(Math.random() < .3 ? dentPoly(rand(5, 7)) : randPoly(rand(3, 7)), {fill:"#BBF7D0"}), bad = shuffle(Object.keys(NONPOLY)).slice(0, 3);
+  const opts = shuffle([ok, ...bad.map(k => NONPOLY[k]())]);
+  return {tag:"ใช่ไหม", html:"รูปใด<b>เป็นรูปหลายเหลี่ยม</b>", options:opts, answer:opts.indexOf(ok), explain:"รูปหลายเหลี่ยม: รูปปิด ทุกด้านเป็นส่วนของเส้นตรง และด้านไม่ตัดกันเอง"};
+}
+function regQ(){
+  const n = rand(3, 8), ok = polySVG(randPoly(n, true), {fill:"#DDD6FE"}), opts = [ok];
+  let rect = false; while (opts.length < 4){ const m = rand(3, 8), useRect = m === 4 && !rect && Math.random() < .5; if (useRect) rect = true; const sv = polySVG(useRect ? [[0,0],[3,0],[3,1.4],[0,1.4]] : randPoly(m), {fill:"#DDD6FE"}); if (!opts.includes(sv)) opts.push(sv); }
+  const o = shuffle(opts);
+  return {tag:"ด้านเท่ามุมเท่า", html:"รูปใดเป็น<b>รูปหลายเหลี่ยมด้านเท่ามุมเท่า</b>", options:o, answer:o.indexOf(ok), explain:"ด้านยาวเท่ากันทุกด้าน และมุมกางเท่ากันทุกมุม"};
+}
+function diagQ(){
+  const n = rand(4, 10), fromOne = Math.random() < .5, r = fromOne ? n - 3 : n * (n - 3) / 2;
+  const o = uniq4(String(r), [n - 2, n - 1, n, r + 1, r - 1, n * (n - 3)].filter(x => x >= 0).map(String));
+  return {tag:"เส้นทแยงมุม", html:`${PNAME[n]} ลากเส้นทแยงมุม${fromOne ? "จากจุดยอด<b>จุดเดียว</b>" : "<b>ทั้งหมด</b>"}ได้กี่เส้น`, options:o, answer:o.indexOf(String(r)), explain: fromOne ? `จากจุดยอดหนึ่ง ลากไปจุดยอดที่ไม่อยู่ติดกันได้ ${n} − 3 = ${r} เส้น` : `${n} × (${n} − 3) ÷ 2 = ${r} เส้น`};
+}
+KIT.mount({
+  key:"g6-1-city", title:"เมืองรูปหลายเหลี่ยม", subtitle:"คณิตศาสตร์ ป.6 · บทที่ 7 รูปหลายเหลี่ยม · 7.1 ลักษณะของรูปหลายเหลี่ยม",
+  heroHTML:"สร้าง<em>เมืองรูปทรง</em> ให้ถูกแบบ 🏙️", heroDesc:"รูปหลายเหลี่ยม คือรูปปิดที่ทุกด้านเป็นส่วนของเส้นตรง เรียกชื่อตามจำนวนด้าน · คัดแยกบนสายพาน และตอกหมุดสร้างอาคาร",
+  progIcon:"🏙️",
+  howto:["สายพานคัดแยก: แตะ ✅ ถ้าเป็นรูปหลายเหลี่ยม แตะ ❌ ถ้าไม่ใช่","ข้อสร้างอาคาร: แตะจุดต่อกันไปทีละจุด (แตะจุดล่าสุดซ้ำเพื่อถอย) ระบบจะปิดรูปให้เอง แล้วกด \"ตรวจแบบ\"","จำนวนด้าน = จำนวนมุม = จำนวนจุดยอด"],
+  note:"รูปหลายเหลี่ยม: รูปปิด ด้านเป็นส่วนของเส้นตรง ด้านไม่ตัดกันเอง · 3 ด้าน สามเหลี่ยม · 4 ด้าน สี่เหลี่ยม · 5 ด้าน ห้าเหลี่ยม … · เส้นทแยงมุมจากจุดยอดหนึ่ง = n − 3 เส้น",
+  levels:{
+    1:{pill:N+" อาคาร", color:"var(--green)", desc:"3–6 เหลี่ยม คัดแยก และสร้างรูป"},
+    2:{pill:N+" อาคาร", color:"var(--blue)", desc:"ถึง 8 เหลี่ยม และรูปด้านเท่ามุมเท่า"},
+    3:{pill:N+" อาคาร", color:"var(--purple)", desc:"ถึง 10 เหลี่ยม และเส้นทแยงมุม"}
+  },
+  classroom:{gen: lv => pick(lv === 1 ? [nameQ, isPolyQ] : lv === 2 ? [nameQ, isPolyQ, regQ] : [nameQ, regQ, diagQ, isPolyQ])(lv)},
+  play(level, ctx){
+    let idx = 0;
+    const done = () => { idx++; ctx.progress(idx, N); next(); };
+    const lbl = () => `อาคารที่ ${idx+1} จาก ${N}`;
+    function next(){
+      if (idx >= N){ ctx.finish({targetSec: 230}); return; }
+      const k = PLAN[level][idx];
+      if (k === "SORT") return sorter(); if (k === "BUILD") return build();
+      if (k === "COUNT") return count();
+      const q = k === "NAME" ? nameQ(level) : k === "REG" ? regQ() : diagQ();
+      KIT.mcq(ctx, ctx.stage, {label:lbl() + " · " + q.tag, html:q.html, options:q.options, answer:q.answer, cols:2, explain:q.explain, onNext:done});
+    }
+    function sorter(){
+      const items = shuffle([...Array(4).keys()].map(() => ({ok:true, svg:polySVG(Math.random() < .3 ? dentPoly(rand(5, 7)) : randPoly(rand(3, 8)), {fill:"#BBF7D0"})})).concat(shuffle(Object.keys(NONPOLY)).slice(0, 4).map(k => ({ok:false, k, svg:NONPOLY[k]()}))));
+      let i = 0, right = 0, lock = false;
+      ctx.stage.innerHTML = `<div class="qcard"><div class="qlabel">${lbl()} · สายพานคัดแยก</div><div class="qtext">รูปนี้<b>เป็นรูปหลายเหลี่ยม</b>หรือไม่ <small id="cnt"></small></div></div><div class="belt" id="bt"></div>
+        <div class="bins"><button class="bin yes" type="button" data-v="1">✅ เป็น</button><button class="bin no" type="button" data-v="0">❌ ไม่เป็น</button></div><div class="meter" id="m"></div>`;
+      const $ = s => ctx.stage.querySelector(s);
+      const show = () => { $("#bt").innerHTML = `<div class="onbelt">${items[i].svg}</div>`; $("#cnt").textContent = `(${i + 1}/${items.length})`; };
+      show();
+      ctx.stage.querySelector(".bins").onclick = e => {
+        const b = e.target.closest(".bin"); if (!b || lock || i >= items.length) return; const v = b.dataset.v === "1", it = items[i];
+        if (v === it.ok){ right++; KIT.sfx.good(); $("#m").textContent = "✅ ถูก!"; } else { KIT.sfx.bad(); $("#m").textContent = it.ok ? "❌ รูปนั้นเป็นรูปหลายเหลี่ยม" : `❌ ไม่ใช่ เพราะ${WHY[it.k]}`; }
+        i++; lock = true;
+        setTimeout(() => { lock = false; if (!ctx.alive()) return; if (i < items.length) return show();
+          const sc = right === items.length ? 1 : right >= items.length - 2 ? .5 : 0, q = "คัดแยกรูปหลายเหลี่ยม 8 รูป";
+          ctx.record({q, a:`ถูก ${right}/${items.length}`, score:sc});
+          if (sc === 1) ctx.correct(100, `คัดแยกถูกครบ ${right}/${items.length} 🏆`); else if (sc) ctx.correct(50, `ถูก ${right}/${items.length} เกือบครบแล้ว`); else { ctx.wrong(null); ctx.reveal(`ถูก ${right}/${items.length} · จำไว้: รูปปิด ด้านตรง ไม่ตัดกันเอง`); }
+          ctx.after(1600, done); }, v === it.ok ? 450 : 1300);
+      };
+    }
+    function count(){
+      const n = rand(4, level === 1 ? 7 : 9), what = pick(["ด้าน","มุม","จุดยอด"]);
+      ctx.stage.innerHTML = polySVG(Math.random() < .3 ? dentPoly(n) : randPoly(n), {dots:true, fill:"#FBCFE8"}) + `<div id="q"></div>`;
+      KIT.keypad(ctx, ctx.stage.querySelector("#q"), {label:lbl() + " · นับ", html:`รูปนี้มี<b>${what}</b>กี่${what === "จุดยอด" ? "จุด" : what}`, answer:n, hint:"นับไปรอบ ๆ ทีละด้านจนกลับมาที่เดิม", explain:`มี ${n} ${what} → ${PNAME[n]}`, onNext:done});
+    }
+    function build(){
+      const n = level === 1 ? pick([3, 4, 5]) : level === 2 ? pick([4, 5, 6]) : pick([5, 6, 7, 8]), CW = 8, CH = 6, pts = []; let miss = 0, lock = false;
+      ctx.stage.innerHTML = `<div class="qcard"><div class="qlabel">${lbl()} · ตอกหมุดสร้างอาคาร</div><div class="qtext">สร้าง<b>${PNAME[n]}</b> 🏗️</div></div><div id="bd"></div><div class="meter" id="m"></div>
+        <div class="row"><button class="btn ghost" type="button" id="clr">เริ่มใหม่</button><button class="btn" type="button" id="ok">ตรวจแบบ</button></div>`;
+      const $ = s => ctx.stage.querySelector(s), S = 42, ox = 22, oy = 22, X = p => ox + p[0] * S, Y = p => oy + (CH - 1 - p[1]) * S;
+      const draw = () => {
+        let g = `<svg class="geo" viewBox="0 0 ${ox * 2 + (CW - 1) * S} ${oy * 2 + (CH - 1) * S}">`;
+        if (pts.length >= 3) g += `<polygon points="${pts.map(p => X(p) + "," + Y(p)).join(" ")}" class="band"/>`; else if (pts.length === 2) g += `<line x1="${X(pts[0])}" y1="${Y(pts[0])}" x2="${X(pts[1])}" y2="${Y(pts[1])}" class="band"/>`;
+        for (let y = 0; y < CH; y++) for (let x = 0; x < CW; x++){ const k = pts.findIndex(p => p[0] === x && p[1] === y); g += `<circle cx="${X([x, y])}" cy="${Y([x, y])}" r="${k >= 0 ? 9 : 5}" class="pin${k >= 0 ? " on" : ""}"/>${k >= 0 ? `<text x="${X([x, y])}" y="${Y([x, y]) + 4}" class="pnum" text-anchor="middle">${k + 1}</text>` : ""}<circle cx="${X([x, y])}" cy="${Y([x, y])}" r="19" class="hitp" data-x="${x}" data-y="${y}"/>`; }
+        $("#bd").innerHTML = g + "</svg>"; $("#m").textContent = `ตอกแล้ว ${pts.length} หมุด`;
+      };
+      draw();
+      $("#bd").onclick = e => { if (lock) return; const c = e.target.closest(".hitp"); if (!c) return; const p = [+c.dataset.x, +c.dataset.y], last = pts[pts.length - 1]; if (last && last[0] === p[0] && last[1] === p[1]) pts.pop(); else if (!pts.some(q => q[0] === p[0] && q[1] === p[1])) pts.push(p); KIT.sfx.tap(); draw(); };
+      $("#clr").onclick = () => { if (!lock){ pts.length = 0; draw(); } };
+      const check = () => {
+        const m = pts.length; if (m < 3) return "ตอกหมุดอย่างน้อย 3 จุด";
+        for (let i = 0; i < m; i++){ const a = pts[(i + m - 1) % m], b = pts[i], c = pts[(i + 1) % m]; if ((b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]) === 0) return `หมุดที่ ${i + 1} อยู่บนเส้นตรงเดียวกับหมุดข้าง ๆ จึงไม่ใช่มุม`; }
+        const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+        for (let i = 0; i < m; i++) for (let j = i + 1; j < m; j++){ if (j === i + 1 || (i === 0 && j === m - 1)) continue; const a = pts[i], b = pts[(i + 1) % m], c = pts[j], d = pts[(j + 1) % m]; if (cr(a, b, c) * cr(a, b, d) < 0 && cr(c, d, a) * cr(c, d, b) < 0) return "ด้านตัดกันเอง ไม่เป็นรูปหลายเหลี่ยม"; }
+        if (m !== n) return `ตอนนี้ได้${PNAME[m] || m + " เหลี่ยม"} (${m} ด้าน) ต้องการ ${n} ด้าน`;
+        return "";
+      };
+      $("#ok").onclick = () => {
+        if (lock) return; const err = check(), q = `สร้าง${PNAME[n]}`;
+        if (!err){ lock = true; ctx.record({q, a:`${n} ด้าน ${n} มุม`, score: miss ? .5 : 1}); ctx.correct(miss ? 50 : 100, `สร้าง${PNAME[n]}สำเร็จ! 🏗️`); ctx.after(1300, done); return; }
+        if (pts.length < 3){ ctx.say(err); return; }
+        miss++;
+        if (miss < 2){ ctx.wrong(err + " (เหลืออีก 1 ครั้ง)"); return; }
+        lock = true; ctx.wrong(null); ctx.record({q, a:`${n} ด้าน ${n} มุม`, score:0}); ctx.reveal(`📖 ${PNAME[n]} ต้องมี ${n} ด้าน ${n} มุม เป็นรูปปิด ด้านไม่ตัดกัน`);
+        const nx = document.createElement("div"); nx.className = "mcq-next"; nx.innerHTML = `<button class="btn" type="button">อาคารต่อไป ▶</button>`; ctx.stage.appendChild(nx); nx.firstChild.onclick = () => { nx.remove(); done(); };
+      };
+    }
+    ctx.progress(0, N); ctx.say("ยินดีต้อนรับสู่เมืองรูปทรง!");
+    next();
+  }
+});
+
+})();
+</script>
+</body>
+</html>

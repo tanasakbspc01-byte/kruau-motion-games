@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ตามหาคู่มุมแฝด · คณิต ป.5</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css">
+<style>
+.par{display:block;width:min(94vw,440px);height:auto;margin:6px auto;background:#fff;border-radius:16px;border:3px solid #E2E8F0}
+.par .ln{stroke:#1F2937;stroke-width:3.5}
+.par .tr{stroke:#DC2626;stroke-width:3.5}
+.par .arw{fill:none;stroke:#1F2937;stroke-width:3}
+.par .nm{font:700 16px Mali,sans-serif;fill:#1F2937}
+.par .sec{fill:transparent}
+.par .sec.tap{cursor:pointer;fill:rgba(148,163,184,.12)}
+.par .sec.tap:hover{fill:rgba(59,130,246,.25)}
+.par .sec.mark{fill:rgba(249,115,22,.45)}
+.par .sec.sel{fill:rgba(59,130,246,.45)}
+.par .sec.good{fill:rgba(34,197,94,.5)}
+.par .al{font:700 15px Mali,sans-serif;fill:#334155;pointer-events:none}
+.par .al.mark{fill:#9A3412}
+.big{display:inline-block;font-size:2rem;font-weight:700;color:var(--orange-deep);margin:0 .15em;vertical-align:middle}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.story{background:#F0F9FF;border:3px solid #0284C7;border-radius:18px;padding:12px 16px;margin:6px auto 10px;font-size:1.08rem;line-height:1.7;text-align:center;max-width:620px}
+.segs{display:block;width:min(94vw,440px);height:auto;margin:6px auto;background:#fff;border-radius:16px;border:3px solid #E2E8F0}
+.segs .dot{fill:#CBD5E1}
+.segs .sg{stroke-width:4;stroke-linecap:round}
+.segs .sg.sel{stroke:#2563EB !important;stroke-width:6}
+.segs .sg.ok{stroke:#16A34A !important;stroke-width:6}
+.segs .sghit{stroke:transparent;stroke-width:24;cursor:pointer;stroke-linecap:round}
+.segs .sn{font:700 15px Mali,sans-serif;fill:#0F172A}
+.segs .pt{fill:#DC2626}.segs .ptl{font:700 15px Mali,sans-serif;fill:#DC2626}
+.segs .hitd{fill:transparent;cursor:pointer}
+.segs .q{fill:#2563EB}
+.segs .guide{stroke:#2563EB;stroke-width:3;stroke-dasharray:6 5}
+.letter{font-family:Arial,Helvetica,sans-serif;font-weight:700;font-size:2.4rem;letter-spacing:.05em}
+.segs .guide.good{stroke:#16A34A}
+.steps{max-width:560px;margin:8px auto;padding-left:28px;font-weight:700;line-height:1.6}
+.steps li{background:#fff;border:2px solid #CBD5E1;border-radius:10px;padding:4px 10px;margin:4px 0}
+.steps li.ph{list-style:none;color:#94A3B8;text-align:center;border-style:dashed}
+.choice.stp{font-size:1rem;text-align:left;padding:10px 14px}
+.choice.stp:disabled{opacity:.3}
+.choices .choice{line-height:1.4}
+
+</style>
+</head>
+<body>
+<script src="kit.js"></script>
+<script>
+(function(){
+const {rand, pick, shuffle, gcd} = KIT;
+const uniq4 = (right, cands) => { const o = [right]; for (const c of cands) if (o.length < 4 && c != null && c !== "" && !o.includes(c)) o.push(c); return shuffle(o); };
+const R2D = 180 / Math.PI, D2R = Math.PI / 180;
+/* Two lines cut by a transversal. a = angle (deg) between the upper line (pointing right) and the transversal (pointing up).
+   delta = tilt (deg) of the lower line (0 = parallel). Angles 1-4 at P (upper), 5-8 at Q (lower):
+   1 above-left, 2 above-right, 3 below-left, 4 below-right. */
+function transAngles(a, delta = 0){ const b = a - delta; return {1:180 - a, 2:a, 3:a, 4:180 - a, 5:180 - b, 6:b, 7:b, 8:180 - b}; }
+function transSVG(o = {}){
+  const a = o.a || 60, delta = o.delta || 0, W = 380, H = 270, dy = 112, ox = dy / Math.tan(a * D2R);
+  const P = [W / 2 + ox / 2, 88], Q = [W / 2 - ox / 2, 88 + dy];
+  const t = [Math.cos(a * D2R), -Math.sin(a * D2R)];
+  const f = n => n.toFixed(1);
+  const u1 = [1, 0], u2 = [Math.cos(delta * D2R), -Math.sin(delta * D2R)];
+  const L = (C, u, l) => `<line x1="${f(C[0] - u[0] * l)}" y1="${f(C[1] - u[1] * l)}" x2="${f(C[0] + u[0] * l)}" y2="${f(C[1] + u[1] * l)}"`;
+  const C1 = [W / 2, P[1]], C2 = [W / 2 + (delta ? 0 : 0), Q[1] + (W / 2 - Q[0]) * (-u2[1] / u2[0])];
+  let g = `<svg class="par" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  g += L(C1, u1, 172) + ` class="ln"/>` + L(C2, u2, 172) + ` class="ln"/>` + L([(P[0] + Q[0]) / 2, (P[1] + Q[1]) / 2], t, 125) + ` class="tr"/>`;
+  if (o.arrows !== false && !delta){ for (const C of [C1, C2]){ const x = 60, y = C[1]; g += `<path d="M${x - 6},${y - 6} l7,6 l-7,6" class="arw"/>`; } }
+  if (o.names){ const n = o.names, e1 = [C1[0] - 172, C1[1]], e2 = [C1[0] + 172, C1[1]], e3 = [C2[0] - u2[0] * 172, C2[1] - u2[1] * 172], e4 = [C2[0] + u2[0] * 172, C2[1] + u2[1] * 172];
+    g += [[e1, n[0], "start"], [e2, n[1], "end"], [e3, n[2], "start"], [e4, n[3], "end"]].map(([e, s, an]) => `<text x="${f(e[0])}" y="${f(e[1] - 8)}" class="nm" text-anchor="${an}">${s}</text>`).join(""); }
+  const sector = (C, d1, d2, r) => { const p1 = [C[0] + d1[0] * r, C[1] + d1[1] * r], p2 = [C[0] + d2[0] * r, C[1] + d2[1] * r]; const cr = d1[0] * d2[1] - d1[1] * d2[0]; return `M${f(C[0])},${f(C[1])} L${f(p1[0])},${f(p1[1])} A${r},${r} 0 0 ${cr > 0 ? 1 : 0} ${f(p2[0])},${f(p2[1])} Z`; };
+  const neg = v => [-v[0], -v[1]];
+  const defs = [[P, neg(u1), t, 1], [P, t, u1, 2], [P, neg(t), neg(u1), 3], [P, u1, neg(t), 4], [Q, neg(u2), t, 5], [Q, t, u2, 6], [Q, neg(t), neg(u2), 7], [Q, u2, neg(t), 8]];
+  for (const [C, d1, d2, k] of defs){
+    const mid = [d1[0] + d2[0], d1[1] + d2[1]], ml = Math.hypot(...mid) || 1, lab = o.labels && o.labels[k] != null ? o.labels[k] : (o.nums === false ? "" : k);
+    const cls = (o.sel && o.sel.includes(k) ? " sel" : "") + (o.good && o.good.includes(k) ? " good" : "") + (o.mark && o.mark.includes(k) ? " mark" : "");
+    g += `<path d="${sector(C, d1, d2, o.tap ? 44 : 26)}" class="sec${o.tap ? " tap" : ""}${cls}" data-k="${k}"/>`;
+    if (lab !== "") g += `<text x="${f(C[0] + mid[0] / ml * 34)}" y="${f(C[1] + mid[1] / ml * 34 + 6)}" class="al${cls}" text-anchor="middle">${lab}</text>`;
+  }
+  return g + `</svg>`;
+}
+const PAIRS = {
+  corr: {name:"มุมภายนอกและมุมภายในที่อยู่ตรงข้ามบนข้างเดียวกันของเส้นตัดขวาง", short:"มุมภายนอก-ภายในตรงข้ามข้างเดียวกัน", list:[[1,5],[2,6],[3,7],[4,8]], rule:"มีขนาดเท่ากัน"},
+  alt: {name:"มุมแย้ง", short:"มุมแย้ง", list:[[3,6],[4,5]], rule:"มีขนาดเท่ากัน"},
+  co: {name:"มุมภายในที่อยู่บนข้างเดียวกันของเส้นตัดขวาง", short:"มุมภายในข้างเดียวกัน", list:[[3,5],[4,6]], rule:"รวมกันได้ 180°"}
+};
+const partner = (type, k) => { for (const [x, y] of PAIRS[type].list){ if (x === k) return y; if (y === k) return x; } return null; };
+const typeOf = (x, y) => { for (const t in PAIRS) for (const [a, b] of PAIRS[t].list) if ((a === x && b === y) || (a === y && b === x)) return t; return null; };
+/* segments on a grid; segs: [{p:[x,y], q:[x,y], n:"AB", cls}] */
+function segSVG(segs, o = {}){
+  const S = 34, W = 11 * S, H = 8 * S, X = p => 17 + p[0] * S, Y = p => H - 17 - p[1] * S, f = n => n.toFixed(1);
+  let g = `<svg class="segs" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  if (o.grid !== false) for (let x = 0; x <= 10; x++) for (let y = 0; y <= 7; y++) g += `<circle cx="${X([x, y])}" cy="${Y([x, y])}" r="2" class="dot"/>`;
+  segs.forEach((s, i) => {
+    const cls = s.cls || "";
+    g += `<line x1="${X(s.p)}" y1="${Y(s.p)}" x2="${X(s.q)}" y2="${Y(s.q)}" class="sg ${cls}" style="stroke:${s.col || "#1F2937"}"/>`;
+    if (o.tap) g += `<line x1="${X(s.p)}" y1="${Y(s.p)}" x2="${X(s.q)}" y2="${Y(s.q)}" class="sghit" data-i="${i}"/>`;
+    const dx = s.q[0] - s.p[0], dy = s.q[1] - s.p[1], l = Math.hypot(dx, dy), ux = dx / l, uy = dy / l;
+    if (s.n){ g += `<text x="${f(X(s.p) - ux * 14)}" y="${f(Y(s.p) + uy * 14 + 5)}" class="sn" text-anchor="middle">${s.n[0]}</text><text x="${f(X(s.q) + ux * 14)}" y="${f(Y(s.q) - uy * 14 + 5)}" class="sn" text-anchor="middle">${s.n[1]}</text>`; }
+  });
+  if (o.extra) g += o.extra(X, Y);
+  return g + `</svg>`;
+}
+const N = 8;
+const PLAN = {1:["TP","NM","TP","NM","IN","TP","NM","TP"], 2:["TP","NM","IN","TP","NM","TP","IN","NM"], 3:["NM","TP","IN","NM","TP","IN","NM","TP"]};
+const TYPES = ["alt","co","corr"];
+const NAMEOPT = {alt:"มุมแย้ง", co:"มุมภายในที่อยู่บนข้างเดียวกันของเส้นตัดขวาง", corr:"มุมภายนอกและมุมภายในที่อยู่ตรงข้ามบนข้างเดียวกันของเส้นตัดขวาง", vert:"มุมตรงข้าม (เกิดจากเส้นตรงสองเส้นตัดกัน)"};
+const VERT = [[1,4],[2,3],[5,8],[6,7]];
+const angA = () => pick([50,55,60,65,70,110,115,120,125,130]);
+function nameQ(lv){
+  const pool = lv === 1 ? ["alt","corr"] : lv === 2 ? TYPES : TYPES.concat(["vert"]);
+  const t = pick(pool), pr = pick(t === "vert" ? VERT : PAIRS[t].list), sw = Math.random() < .5 ? pr : [pr[1], pr[0]];
+  const opts = shuffle((lv === 1 ? ["alt","corr","co"] : ["alt","co","corr","vert"]));
+  return {tag:"เรียกชื่อคู่มุม", html:`มุม <b>${sw[0]}</b> กับมุม <b>${sw[1]}</b> เป็นมุมคู่ใด`, fig:transSVG({a:angA(), mark:[sw[0]], sel:[sw[1]]}), options:opts.map(x => NAMEOPT[x]), answer:opts.indexOf(t), cols:1,
+    explain: t === "vert" ? "เส้นตรง 2 เส้นตัดกัน มุมตรงข้ามมีขนาดเท่ากัน" : `${PAIRS[t].name} ${PAIRS[t].rule} (เมื่อเส้นตรงทั้งสองขนานกัน)`};
+}
+KIT.mount({
+  key:"l5-2-twins", title:"ตามหาคู่มุมแฝด", subtitle:"คณิตศาสตร์ ป.5 · บทที่ 6 เส้นขนาน · 6.2 มุมที่เกิดจากเส้นตัดขวางตัดเส้นตรงคู่หนึ่ง",
+  heroHTML:"เส้นตัดขวางทำให้เกิด<em>มุม 8 มุม</em> หาคู่ให้เจอ! ✂️", heroDesc:"เส้นสีแดงคือเส้นตัดขวาง · มุมภายใน (อยู่ระหว่างเส้นคู่) คือมุม 3 4 5 6 · มุมภายนอกคือมุม 1 2 7 8",
+  progIcon:"✂️",
+  howto:["มุมสีส้มคือมุมโจทย์ แตะมุมคู่ของมันบนรูป แล้วกด \"จับคู่\"","มุมแย้ง: อยู่ระหว่างเส้นคู่ คนละข้างของเส้นตัดขวาง (รูปตัว Z)","มุมภายในข้างเดียวกัน: อยู่ระหว่างเส้นคู่ ข้างเดียวกัน (รูปตัว C) · มุมภายนอก-ภายในตรงข้าม: ตำแหน่งเดียวกันที่จุดตัดสองจุด (รูปตัว F)"],
+  note:"มุมแย้ง 3–6, 4–5 · มุมภายในข้างเดียวกัน 3–5, 4–6 · มุมภายนอกและมุมภายในที่อยู่ตรงข้ามบนข้างเดียวกัน 1–5, 2–6, 3–7, 4–8",
+  levels:{
+    1:{pill:N+" คู่", color:"var(--green)", desc:"มุมแย้ง และมุมภายนอก-ภายในตรงข้าม"},
+    2:{pill:N+" คู่", color:"var(--blue)", desc:"เพิ่มมุมภายในข้างเดียวกัน"},
+    3:{pill:N+" คู่", color:"var(--purple)", desc:"ปนมุมตรงข้าม และหามุมภายใน/ภายนอกทั้งหมด"}
+  },
+  classroom:{gen: lv => { const q = nameQ(lv); q.html = q.fig + q.html; return q; }},
+  play(level, ctx){
+    let idx = 0;
+    const done = () => { idx++; ctx.progress(idx, N); next(); };
+    const lbl = () => `คู่ที่ ${idx+1} จาก ${N}`;
+    function next(){
+      if (idx >= N){ ctx.finish({targetSec: 200}); return; }
+      const k = PLAN[level][idx];
+      if (k === "TP") return tapPair(); if (k === "IN") return tapAll();
+      const q = nameQ(level); ctx.stage.innerHTML = q.fig + `<div id="q"></div>`;
+      KIT.mcq(ctx, ctx.stage.querySelector("#q"), {label:lbl() + " · " + q.tag, html:q.html, options:q.options, answer:q.answer, cols:1, explain:q.explain, onNext:done});
+    }
+    function tapPair(){
+      const t = pick(level === 1 ? ["alt","corr"] : TYPES), [x, y] = pick(PAIRS[t].list), src = Math.random() < .5 ? x : y, tgt = src === x ? y : x, a = angA();
+      let sel = null, miss = 0, lock = false;
+      ctx.stage.innerHTML = `<div class="qcard"><div class="qlabel">${lbl()} · จับคู่</div><div class="qtext">แตะมุมที่เป็น<b>${PAIRS[t].name}</b><br>กับมุม <span class="big">${src}</span> (สีส้ม)</div></div><div id="fg"></div><div class="row"><button class="btn" type="button" id="ok">จับคู่</button></div>`;
+      const $ = s => ctx.stage.querySelector(s);
+      const draw = (good) => { $("#fg").innerHTML = transSVG({a, tap:!lock, mark:[src], sel: sel ? [sel] : [], good: good ? [tgt] : []}); };
+      draw();
+      $("#fg").onclick = e => { const p = e.target.closest(".sec.tap"); if (!p || lock) return; const k = +p.dataset.k; if (k === src) return; sel = k; KIT.sfx.tap(); draw(); };
+      const q = `${PAIRS[t].short} กับมุม ${src}`, ans = `มุม ${tgt}`;
+      $("#ok").onclick = () => {
+        if (lock) return; if (!sel){ ctx.say("แตะมุมบนรูปก่อนนะ"); return; }
+        if (sel === tgt){ lock = true; draw(true); ctx.record({q, a:ans, score: miss ? .5 : 1}); ctx.correct(miss ? 50 : 100, `มุม ${src} กับมุม ${tgt} เป็น${PAIRS[t].short} ✨`); ctx.after(1300, done); return; }
+        miss++; const what = typeOf(src, sel);
+        if (miss < 2){ ctx.wrong(`มุม ${src} กับมุม ${sel} ${what ? "เป็น" + PAIRS[what].short : "ไม่ใช่คู่นี้"} (เหลืออีก 1 ครั้ง)`); return; }
+        lock = true; sel = null; draw(true); ctx.wrong(null); ctx.record({q, a:ans, score:0}); ctx.reveal(`📖 เฉลย: ${PAIRS[t].short}ของมุม ${src} คือมุม ${tgt}`);
+        const nx = document.createElement("div"); nx.className = "mcq-next"; nx.innerHTML = `<button class="btn" type="button">คู่ต่อไป ▶</button>`; ctx.stage.appendChild(nx); nx.firstChild.onclick = () => { nx.remove(); done(); };
+      };
+    }
+    function tapAll(){
+      const inner = Math.random() < .5, want = inner ? [3,4,5,6] : [1,2,7,8], a = angA(), sel = new Set(); let miss = 0, lock = false;
+      ctx.stage.innerHTML = `<div class="qcard"><div class="qlabel">${lbl()} · หาให้ครบ</div><div class="qtext">แตะ<b>มุม${inner ? "ภายใน" : "ภายนอก"}</b>ให้ครบทุกมุม</div></div><div id="fg"></div><div class="row"><button class="btn" type="button" id="ok">ตรวจ</button></div>`;
+      const $ = s => ctx.stage.querySelector(s);
+      const draw = (good) => { $("#fg").innerHTML = transSVG({a, tap:!lock, sel:[...sel], good: good ? want : []}); };
+      draw();
+      $("#fg").onclick = e => { const p = e.target.closest(".sec.tap"); if (!p || lock) return; const k = +p.dataset.k; sel.has(k) ? sel.delete(k) : sel.add(k); KIT.sfx.tap(); draw(); };
+      const q = `มุม${inner ? "ภายใน" : "ภายนอก"}ทั้งหมด`, ans = want.join(", ");
+      $("#ok").onclick = () => {
+        if (lock) return;
+        if (sel.size === 4 && want.every(k => sel.has(k))){ lock = true; sel.clear(); draw(true); ctx.record({q, a:ans, score: miss ? .5 : 1}); ctx.correct(miss ? 50 : 100, `ครบเลย! มุม ${ans}`); ctx.after(1300, done); return; }
+        miss++;
+        if (miss < 2){ ctx.wrong(`${inner ? "มุมภายในอยู่ระหว่างเส้นคู่ขนาน" : "มุมภายนอกอยู่นอกเส้นคู่ขนาน"} มีทั้งหมด 4 มุม (เหลืออีก 1 ครั้ง)`); return; }
+        lock = true; sel.clear(); draw(true); ctx.wrong(null); ctx.record({q, a:ans, score:0}); ctx.reveal(`📖 เฉลย: มุม${inner ? "ภายใน" : "ภายนอก"} คือมุม ${ans}`);
+        const nx = document.createElement("div"); nx.className = "mcq-next"; nx.innerHTML = `<button class="btn" type="button">คู่ต่อไป ▶</button>`; ctx.stage.appendChild(nx); nx.firstChild.onclick = () => { nx.remove(); done(); };
+      };
+    }
+    ctx.progress(0, N); ctx.say("เริ่มตามหาคู่มุมแฝด!");
+    next();
+  }
+});
+
+})();
+</script>
+</body>
+</html>

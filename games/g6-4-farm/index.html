@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>แบ่งที่นาคิดพื้นที่ · คณิต ป.6</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css">
+<style>
+.poly{display:block;width:min(92vw,380px);height:auto;margin:6px auto;overflow:visible}
+.poly .pp{stroke:#1E3A8A;stroke-width:3.5;stroke-linejoin:round}
+.poly .gl{stroke:#E2E8F0;stroke-width:1}
+.poly .dg{stroke:#DC2626;stroke-width:2.5;stroke-dasharray:7 5}
+.poly .ls{font:700 14px Mali,sans-serif;fill:#1D4ED8}
+.poly .ls.q{fill:#DC2626;font-size:17px}
+.poly .ls.sewn{fill:#16A34A}
+.poly .la{font:700 13px Mali,sans-serif;fill:#B91C1C}
+.poly .vn{font:700 15px Mali,sans-serif;fill:#111827}
+.poly .vd{fill:#1E3A8A}
+.poly .hit{stroke:rgba(0,0,0,0);stroke-width:22;cursor:pointer;stroke-linecap:round}
+.poly .hit:hover{stroke:rgba(59,130,246,.25)}
+.poly .hit.done{stroke:rgba(34,197,94,.45);stroke-dasharray:8 6}
+.poly .hv{fill:rgba(0,0,0,0);cursor:pointer}
+.poly .hv:hover{fill:rgba(59,130,246,.3)}.poly .hv.sel{fill:rgba(249,115,22,.55)}
+.choice .poly{width:100%;max-width:130px;margin:0 auto}
+.topt .poly,.dopt .poly{max-width:120px}
+.big{display:inline-block;font-size:2rem;font-weight:700;color:var(--orange-deep);margin:0 .15em;vertical-align:middle}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.story{background:#F5F3FF;border:3px solid #7C3AED;border-radius:18px;padding:12px 16px;margin:6px auto 10px;font-size:1.08rem;line-height:1.7;text-align:center;max-width:620px}
+.meter{text-align:center;font-weight:700;margin:6px 0}
+.cap{text-align:center;color:var(--ink-soft);font-size:.9rem}
+
+</style>
+</head>
+<body>
+<script src="kit.js"></script>
+<script>
+(function(){
+const {rand, pick, shuffle} = KIT;
+const uniq4 = (right, cands) => { const o = [right]; for (const c of cands) if (o.length < 4 && c != null && c !== "" && !o.includes(c)) o.push(c); return shuffle(o); };
+const PNAME = {3:"รูปสามเหลี่ยม",4:"รูปสี่เหลี่ยม",5:"รูปห้าเหลี่ยม",6:"รูปหกเหลี่ยม",7:"รูปเจ็ดเหลี่ยม",8:"รูปแปดเหลี่ยม",9:"รูปเก้าเหลี่ยม",10:"รูปสิบเหลี่ยม"};
+const D2R = Math.PI / 180;
+/* random simple polygon with n vertices: sorted angles around a centre with jittered radius */
+const randPoly = (n, reg) => { const a0 = rand(0, 359); return [...Array(n).keys()].map(i => { const a = (a0 + i * 360 / n + (reg ? 0 : rand(-12, 12))) * D2R, r = reg ? 1 : .65 + Math.random() * .35; return [Math.cos(a) * r, Math.sin(a) * r]; }); };
+/* concave variant: pull one vertex inward */
+const dentPoly = n => { const P = randPoly(n); const i = rand(0, n - 1); P[i] = [P[i][0] * .3, P[i][1] * .3]; return P; };
+function polySVG(P, o = {}){
+  const W = o.w || 300, H = o.h || 240, pad = o.pad || 44;
+  const xs = P.map(p => p[0]), ys = P.map(p => p[1]), mnx = Math.min(...xs), mxx = Math.max(...xs), mny = Math.min(...ys), mxy = Math.max(...ys);
+  const s = o.scale || Math.min((W - 2 * pad) / (mxx - mnx || 1), (H - 2 * pad) / (mxy - mny || 1));
+  const ox = (W - (mxx - mnx) * s) / 2, oy = (H - (mxy - mny) * s) / 2;
+  const T = p => [ox + (p[0] - mnx) * s, H - (oy + (p[1] - mny) * s)], Q = P.map(T), f = n => n.toFixed(1);
+  const G = [Q.reduce((a, q) => a + q[0], 0) / Q.length, Q.reduce((a, q) => a + q[1], 0) / Q.length];
+  let g = `<svg class="poly" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  if (o.grid){ const x0 = ox - mnx * s, y0 = H - oy + mny * s; for (let x = x0 % s; x <= W; x += s) g += `<line x1="${f(x)}" y1="0" x2="${f(x)}" y2="${H}" class="gl"/>`; for (let y = y0 % s; y <= H; y += s) g += `<line x1="0" y1="${f(y)}" x2="${W}" y2="${f(y)}" class="gl"/>`; }
+  if (o.open) g += `<polyline points="${Q.map(q => q.map(f).join(",")).join(" ")}" class="pp" style="fill:none"/>`;
+  else g += `<polygon points="${Q.map(q => q.map(f).join(",")).join(" ")}" class="pp" style="fill:${o.fill || "#BFDBFE"}"/>`;
+  (o.diag || []).forEach(([i, j]) => g += `<line x1="${f(Q[i][0])}" y1="${f(Q[i][1])}" x2="${f(Q[j][0])}" y2="${f(Q[j][1])}" class="dg"/>`);
+  (o.cuts || []).forEach(([a, b]) => { const A = T(a), B = T(b); g += `<line x1="${f(A[0])}" y1="${f(A[1])}" x2="${f(B[0])}" y2="${f(B[1])}" class="dg"/>`; });
+  const n = Q.length;
+  for (let i = 0; i < n; i++){
+    const a = Q[i], b = Q[(i + 1) % n], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    let nx = -(b[1] - a[1]), ny = b[0] - a[0]; const nl = Math.hypot(nx, ny) || 1; nx /= nl; ny /= nl;
+    /* outward normal: test a point slightly along the normal for being outside the polygon */
+    const inside = (x, y) => { let c = false; for (let k = 0, l = n - 1; k < n; l = k++){ const [xi, yi] = Q[k], [xj, yj] = Q[l]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; };
+    if (inside(m[0] + nx * 6, m[1] + ny * 6)){ nx = -nx; ny = -ny; }
+    if (o.tapSides) g += `<line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}" class="hit${o.done && o.done.includes(i) ? " done" : ""}" data-s="${i}"/>`;
+    if (o.sides && o.sides[i] != null && o.sides[i] !== "") { const an = nx > .6 ? "start" : nx < -.6 ? "end" : "middle", off = an === "middle" ? 16 : 8; g += `<text x="${f(m[0] + nx * off)}" y="${f(m[1] + ny * 16 + 5)}" class="ls${o.sideCls && o.sideCls[i] ? " " + o.sideCls[i] : ""}" text-anchor="${an}">${o.sides[i]}</text>`; }
+  }
+  for (let i = 0; i < n; i++){
+    const a = Q[i], dx = G[0] - a[0], dy = G[1] - a[1], l = Math.hypot(dx, dy) || 1;
+    if (o.angles && o.angles[i] != null && o.angles[i] !== "") g += `<text x="${f(a[0] + dx / l * 30)}" y="${f(a[1] + dy / l * 30 + 5)}" class="la" text-anchor="middle">${o.angles[i]}</text>`;
+    if (o.dots) g += `<circle cx="${f(a[0])}" cy="${f(a[1])}" r="5" class="vd"/>`;
+    if (o.tapV) g += `<circle cx="${f(a[0])}" cy="${f(a[1])}" r="15" class="hv${o.selV && o.selV.includes(i) ? " sel" : ""}" data-v="${i}"/>`;
+    if (o.names) g += `<text x="${f(a[0] - dx / l * 16)}" y="${f(a[1] - dy / l * 16 + 6)}" class="vn" text-anchor="middle">${o.names[i]}</text>`;
+  }
+  return g + `</svg>`;
+}
+/* rectilinear shapes in integer units */
+function lShape(){ const W = rand(8, 14), H = rand(7, 12), a = rand(3, W - 4), b = rand(3, H - 3); const P = [[0,0],[W,0],[W,H - b],[W - a,H - b],[W - a,H],[0,H]]; const L = [W, H - b, a, b, W - a, H]; return {P, L, W, H, area: W * H - a * b, cut:[[[W - a, 0],[W - a, H - b]]], pieces:[[W - a, H], [a, H - b]]}; }
+function stairShape(){ const a1 = rand(3, 5), a2 = rand(3, 5), a3 = rand(3, 5), h1 = rand(3, 5), h2 = rand(3, 5), h3 = rand(3, 5), W = a1 + a2 + a3, H = h1 + h2 + h3;
+  const P = [[0,0],[W,0],[W,h1],[W - a1,h1],[W - a1,h1 + h2],[W - a1 - a2,h1 + h2],[W - a1 - a2,H],[0,H]]; const L = [W, h1, a1, h2, a2, h3, a3, H];
+  return {P, L, W, H, area: W * h1 + (W - a1) * h2 + a3 * h3, cut:[[[0, h1],[W - a1, h1]],[[0, h1 + h2],[W - a1 - a2, h1 + h2]]]}; }
+function uShape(){ const W = rand(10, 15), H = rand(7, 11), c = rand(3, Math.floor((W - 3) / 2)), d = rand(3, H - 3), e = rand(2, W - 2 * c - 0 > 2 ? W - 2 * c : 2); const g = W - 2 * c; if (g < 2) return lShape();
+  const P = [[0,0],[W,0],[W,H],[W - c,H],[W - c,H - d],[c,H - d],[c,H],[0,H]]; const L = [W, H, c, d, g, d, c, H]; void e;
+  return {P, L, W, H, area: W * H - g * d, cut:[[[c, 0],[c, H - d]],[[W - c, 0],[W - c, H - d]]]}; }
+function gridShape(){ const k = rand(0, 2);
+  if (k === 0){ const S = lShape(); if (S.W > 10 || S.H > 8) return gridShape(); return {P:S.P, area:S.area}; }
+  if (k === 1){ const w = rand(3, 7), h = rand(2, 5), t = rand(2, 4), x = rand(0, w); return {P:[[0,0],[w,0],[w,h],[x,h + t],[0,h]], area: w * h + w * t / 2}; }
+  const b = rand(4, 8), h = rand(2, 5), x = rand(1, b - 1); return {P:[[0,0],[b,0],[x,h]], area: b * h / 2}; }
+function houseShape(){ const w = rand(4, 12) * (Math.random() < .5 ? 1 : 1), h = rand(3, 9), t = rand(2, 6); if (w * t % 2) return houseShape(); return {P:[[0,0],[w,0],[w,h],[w / 2,h + t],[0,h]], w, h, t, area: w * h + w * t / 2}; }
+function trapShape(){ const a = rand(3, 8), x1 = rand(1, 4), x2 = rand(1, 4), h = rand(3, 8); if ((x1 + x2) * h % 2) return trapShape(); const b = a + x1 + x2; return {P:[[0,0],[b,0],[x1 + a,h],[x1,h]], a, b, h, x1, x2, area:(a + b) * h / 2}; }
+const N = 8;
+const PLAN = {1:["GRID","GRID","LC","GRID","LC","GRID","LC","GRID"], 2:["LC","LS","HOUSE","LC","LS","HOUSE","LC","EXP"], 3:["ST","HOUSE","EXP","U","TRAP","ST","EXP","U"]};
+function expQ(){
+  const S = lShape(), [W, H] = [S.W, S.H], a = S.L[2], b = S.L[3], r = `(${W} × ${H}) − (${a} × ${b})`;
+  const o = uniq4(r, [`(${W} × ${H}) + (${a} × ${b})`, `${W} × ${H}`, `(${W} + ${H}) − (${a} + ${b})`, `(${W} × ${H}) − (${a} + ${b})`]);
+  return {tag:"เลือกวิธีคิด", html:polySVG(S.P, {sides:S.L.map(x => x + " ม."), fill:"#BBF7D0"}) + "วิธีใดหาพื้นที่ที่นานี้ได้ถูกต้อง", options:o, answer:o.indexOf(r), cols:1, explain:`สี่เหลี่ยมใหญ่ ${W} × ${H} = ${W * H} ลบมุมที่ขาด ${a} × ${b} = ${a * b} → ${S.area} ตร.ม.`};
+}
+function areaMcq(lv){
+  if (lv === 3 && Math.random() < .5) return expQ();
+  const S = lv === 1 ? lShape() : houseShape(), r = String(S.area);
+  const fig = lv === 1 ? polySVG(S.P, {sides:S.L.map(x => x + " ม."), fill:"#BBF7D0"}) : polySVG(S.P, {sides:[S.w + " ม.", S.h + " ม.", "", "", ""], fill:"#BBF7D0"}) + `<div class="cap">หลังคาสูง ${S.t} ม.</div>`;
+  const o = uniq4(r, [String(lv === 1 ? S.W * S.H : S.w * S.h), String(lv === 1 ? S.area + S.L[2] * S.L[3] : S.w * (S.h + S.t)), String(S.area + 4), String(Math.max(1, S.area - 6))]);
+  return {tag:"พื้นที่", html:fig + "ที่นานี้มีพื้นที่กี่ตารางเมตร", options:o.map(x => x + " ตร.ม."), answer:o.indexOf(r), explain:`แบ่งเป็นรูปย่อย แล้วรวมพื้นที่ = ${S.area} ตร.ม.`};
+}
+KIT.mount({
+  key:"g6-4-farm", title:"แบ่งที่นาคิดพื้นที่", subtitle:"คณิตศาสตร์ ป.6 · บทที่ 7 รูปหลายเหลี่ยม · 7.4 พื้นที่ของรูปหลายเหลี่ยม",
+  heroHTML:"แบ่งแปลงนา แล้ว<em>รวมพื้นที่</em> 🌾", heroDesc:"รูปหลายเหลี่ยมหาพื้นที่ได้โดยแบ่งเป็นรูปสี่เหลี่ยมผืนผ้าและรูปสามเหลี่ยม แล้วนำพื้นที่มารวมกัน (หรือใช้รูปใหญ่ลบส่วนที่ขาด)",
+  progIcon:"🌾",
+  howto:["ข้อตาราง: 1 ช่อง = 1 ตารางหน่วย ครึ่งช่องสองชิ้นรวมเป็น 1 ช่อง","ข้อที่มีเส้นประ: หาพื้นที่แต่ละส่วนตามเส้นแบ่ง แล้วรวมกัน","สี่เหลี่ยมผืนผ้า = กว้าง × ยาว · สามเหลี่ยม = ½ × ฐาน × สูง"],
+  note:"รูปตัว L: แบ่งเป็นสี่เหลี่ยมผืนผ้า 2 รูป หรือ สี่เหลี่ยมใหญ่ − มุมที่ขาด · รูปบ้าน: สี่เหลี่ยมผืนผ้า + สามเหลี่ยม · สี่เหลี่ยมคางหมู: สี่เหลี่ยมผืนผ้า + สามเหลี่ยม 2 รูป",
+  levels:{
+    1:{pill:N+" แปลง", color:"var(--green)", desc:"นับช่องตาราง และรูปตัว L ที่แบ่งให้แล้ว"},
+    2:{pill:N+" แปลง", color:"var(--blue)", desc:"แบ่งเอง รูปบ้าน (สี่เหลี่ยม + สามเหลี่ยม)"},
+    3:{pill:N+" แปลง", color:"var(--purple)", desc:"ขั้นบันได รูปตัว U สี่เหลี่ยมคางหมู"}
+  },
+  classroom:{gen: lv => areaMcq(lv)},
+  play(level, ctx){
+    let idx = 0;
+    const done = () => { idx++; ctx.progress(idx, N); next(); };
+    const lbl = () => `แปลงที่ ${idx+1} จาก ${N}`;
+    const kp = (html, ans, hint, ex, tag) => KIT.keypad(ctx, ctx.stage.querySelector("#q"), {label:lbl() + " · " + tag, html, answer:ans, unit:"ตร.ม.", decimal: !Number.isInteger(ans), hint, explain:ex, onNext:done});
+    function next(){
+      if (idx >= N){ ctx.finish({targetSec: 260}); return; }
+      const k = PLAN[level][idx];
+      if (k === "GRID"){ const S = gridShape(); ctx.stage.innerHTML = polySVG(S.P, {grid:true, fill:"#BBF7D0"}) + `<div class="cap">1 ช่อง = 1 ตร.ม.</div><div id="q"></div>`;
+        return kp("แปลงนานี้มีพื้นที่กี่ตารางเมตร", S.area, "นับช่องเต็ม แล้วนำครึ่งช่องมาจับคู่กัน", `พื้นที่ = ${S.area} ตร.ม.`, "นับช่อง"); }
+      if (k === "LC" || k === "LS"){ const S = lShape(), [p1, p2] = S.pieces; ctx.stage.innerHTML = polySVG(S.P, {sides:S.L.map(x => x + " ม."), cuts: k === "LC" ? S.cut : [], fill:"#BBF7D0"}) + `<div id="q"></div>`;
+        return kp("ที่นารูปตัว L มีพื้นที่กี่ตารางเมตร" + (k === "LS" ? "<br><small>ลองแบ่งเป็นสี่เหลี่ยมผืนผ้า 2 รูป</small>" : ""), S.area, k === "LC" ? `ส่วนซ้าย ${p1[0]} × ${p1[1]} + ส่วนขวา ${p2[0]} × ${p2[1]}` : `${S.W} × ${S.H} − ${S.L[2]} × ${S.L[3]}`, `(${p1[0]} × ${p1[1]}) + (${p2[0]} × ${p2[1]}) = ${p1[0] * p1[1]} + ${p2[0] * p2[1]} = ${S.area} ตร.ม.`, "รูปตัว L"); }
+      if (k === "HOUSE"){ const S = houseShape(); ctx.stage.innerHTML = polySVG(S.P, {sides:[S.w + " ม.", S.h + " ม.", "", "", ""], cuts:[[[0, S.h],[S.w, S.h]],[[S.w / 2, S.h],[S.w / 2, S.h + S.t]]], fill:"#FDE68A"}) + `<div class="cap">ยอดหลังคาสูงจากเส้นประ ${S.t} ม.</div><div id="q"></div>`;
+        return kp("ที่ดินรูปบ้านนี้มีพื้นที่กี่ตารางเมตร", S.area, `สี่เหลี่ยม ${S.w} × ${S.h} + สามเหลี่ยม ½ × ${S.w} × ${S.t}`, `${S.w * S.h} + ${S.w * S.t / 2} = ${S.area} ตร.ม.`, "สี่เหลี่ยม + สามเหลี่ยม"); }
+      if (k === "TRAP"){ const S = trapShape(); ctx.stage.innerHTML = polySVG(S.P, {sides:[S.b + " ม.", "", S.a + " ม.", ""], cuts:[[[S.x1, 0],[S.x1, S.h]],[[S.x1 + S.a, 0],[S.x1 + S.a, S.h]]], fill:"#FDE68A"}) + `<div class="cap">สูง ${S.h} ม. · ส่วนยื่นซ้าย ${S.x1} ม. ขวา ${S.x2} ม.</div><div id="q"></div>`;
+        return kp("แปลงรูปสี่เหลี่ยมคางหมูนี้มีพื้นที่กี่ตารางเมตร", S.area, `สามเหลี่ยมซ้าย + สี่เหลี่ยมกลาง ${S.a} × ${S.h} + สามเหลี่ยมขวา`, `${S.x1 * S.h / 2} + ${S.a * S.h} + ${S.x2 * S.h / 2} = ${S.area} ตร.ม.`, "คางหมู"); }
+      if (k === "ST" || k === "U"){ const S = k === "ST" ? stairShape() : uShape(); ctx.stage.innerHTML = polySVG(S.P, {sides:S.L.map(x => x + " ม."), cuts:S.cut, fill:"#BBF7D0"}) + `<div id="q"></div>`;
+        return kp(`ที่นานี้มีพื้นที่กี่ตารางเมตร`, S.area, k === "ST" ? "หาพื้นที่ทีละชั้นตามเส้นประ แล้วรวมกัน" : `สี่เหลี่ยมใหญ่ ${S.W} × ${S.H} ลบร่องตรงกลาง`, `พื้นที่รวม = ${S.area} ตร.ม.`, k === "ST" ? "ขั้นบันได" : "รูปตัว U"); }
+      const q = expQ(); KIT.mcq(ctx, ctx.stage, {label:lbl() + " · " + q.tag, html:q.html, options:q.options, answer:q.answer, cols:1, explain:q.explain, onNext:done});
+    }
+    ctx.progress(0, N); ctx.say("ออกไปวัดที่นากัน!");
+    next();
+  }
+});
+
+})();
+</script>
+</body>
+</html>
