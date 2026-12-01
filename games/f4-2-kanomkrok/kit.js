@@ -236,7 +236,7 @@ K.mount = function(cfg){
       sec: () => S.sec,
       after: (ms, fn) => { const t = setTimeout(() => { if (S.alive) fn(); }, ms); S.timers.push(t); return t; },
       cleanup: fn => S.cleanups.push(fn),
-      say: (msg, cls) => { $("kSay").textContent = msg; $("kSay").className = "say" + (cls ? " "+cls : ""); },
+      say: (msg, cls) => { $("kSay").textContent = K.plain(msg); $("kSay").className = "say" + (cls ? " "+cls : ""); },
       progress: (done, total) => { $("kHProg").textContent = `${cfg.progIcon||"✅"} ${done}/${total}`; },
       correct: (base=100, msg) => {
         if (S.done) return 0;
@@ -310,7 +310,7 @@ K.mount = function(cfg){
   function practice(){
     const items = K.shuffle(lastWeak.slice()); let k = 0, ok = 0;
     $("kResult").classList.remove("open"); $("kPractice").classList.add("open");
-    const say = (m, c) => { $("kPrSay").textContent = m; $("kPrSay").className = "say" + (c ? " " + c : ""); };
+    const say = (m, c) => { $("kPrSay").textContent = K.plain(m); $("kPrSay").className = "say" + (c ? " " + c : ""); };
     const pctx = { alive: () => $("kPractice").classList.contains("open"), after: (ms, fn) => setTimeout(() => { if (pctx.alive()) fn(); }, ms),
       correct: () => { K.sfx.good(); say("ถูกต้อง! 👍", "good"); return 1; }, wrong: (m) => { K.sfx.bad(); say(m || "ยังไม่ถูก ลองอีกครั้ง", "bad"); },
       reveal: (m) => say(m || "เฉลยให้แล้ว", "bad"), record: (it) => { if (it.score > 0) ok++; }, say };
@@ -348,6 +348,15 @@ K.mount = function(cfg){
    q: {label, html, big, options:[html], answer:index, onNext(ok), cols, explain, hint}
    Two tries (one when there are only two choices). After the last miss the answer is shown with
    the explanation and a "next" button, so a child is never stuck on one question. */
+/* HTML (fractions, pictures) -> plain text for the message bar */
+K.plain = function(m){
+  if (m == null) return "";
+  m = String(m); if (!/<[a-z!\/]/i.test(m)) return m;
+  return m.replace(/<svg[\s\S]*?<\/svg>/gi, "(รูปที่มีกรอบสีเขียว)")
+    .replace(/<span class="frac"><span class="n">([^<]*)<\/span><span class="d">([^<]*)<\/span><\/span>/g, "$1/$2")
+    .replace(/<b class="whole">([^<]*)<\/b>/g, "$1 ").replace(/<br\s*\/?>/gi, " ").replace(/<[^>]+>/g, "")
+    .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
+};
 K.mcq = function(ctx, host, q){
   host.innerHTML = `
     <div class="qcard">${q.say ? K.sayBtn(q.say) : ""}<div class="qlabel">${q.label||""}</div><div class="qtext ${q.big?'big':''}">${q.html}</div></div>
