@@ -545,7 +545,7 @@ document.addEventListener("keydown", e => { if (!K._kp || !document.querySelecto
   if (/^[0-9]$/.test(e.key)) K._kp(e.key); else if (e.key === ".") K._kp("."); else if (e.key === "Backspace") K._kp("B"); else if (e.key === "Enter") K._kp("OK"); });
 })();
 
-/* ---------- KruAu bridge: when a kit game ends, tell the KruAu page (parent) the result; KruAu awards points ---------- */
+/* ---------- KruAu bridge v2: when a kit game ends, tell the KruAu page (parent) the result; KruAu awards points. v2: fills the name box with the logged-in nickname ---------- */
 (function(){
   if (window.KRUAU_BRIDGE) return;
   const inFrame = window.parent && window.parent !== window;
@@ -559,6 +559,7 @@ document.addEventListener("keydown", e => { if (!K._kp || !document.querySelecto
   window.KRUAU_BRIDGE = {report: r => send(Object.assign({type:"kruau:result"}, r))};
   window.addEventListener("message", e => {
     const d = e.data || {}; if (e.source !== window.parent || !d || typeof d.type !== "string") return;
+    if (d.type === "kruau:student"){ const n = document.getElementById("kName"); if (n && !n.value.trim() && d.nick){ n.value = String(d.nick).slice(0, 20); n.dispatchEvent(new Event("input", {bubbles:true})); } return; }
     if (!/^kruau:(awarded|no-points|need-login)$/.test(d.type)) return;
     clearTimeout(waitT);
     const b = box(); if (!b) return;
@@ -584,5 +585,6 @@ document.addEventListener("keydown", e => { if (!K._kp || !document.querySelecto
       send({type:"kruau:result", level, stars, acc, sig:folder + ":" + h.toString(36) + ":" + sig.length});
     }).observe(r, {attributes:true, attributeFilter:["class"]});
   }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", hook); else hook();
+  const hello = () => { send({type:"kruau:hello"}); hook(); };
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", hello); else hello();
 })();
