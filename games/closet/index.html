@@ -40,6 +40,7 @@ body.view{background:transparent;margin:0}body.view .scene{width:100vw;height:10
 .ov a{display:inline-block;margin:8px 4px 0;padding:8px 14px;border-radius:12px;background:#7C3AED;color:#fff;text-decoration:none;font-weight:700}
 #toast{pointer-events:none;position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;background:#0F172A;color:#fff;padding:10px 16px;border-radius:14px;font-weight:700;transition:.25s;z-index:30}
 #toast.on{opacity:1;transform:translate(-50%,0)}
+.spin{display:inline-block;width:1em;height:1em;border:3px solid currentColor;border-right-color:transparent;border-radius:50%;vertical-align:-3px;animation:spn .8s linear infinite}@keyframes spn{to{transform:rotate(360deg)}}
 </style></head><body>
 <h1>👗 ห้องแต่งตัวหุ่นยนต์</h1>
 <div class="wrap">
@@ -75,6 +76,12 @@ function robotG(col, out, uid){
   if (k === "hero") front += `<path d="M84,104 l16,-10 l16,10 l-16,16 Z" fill="#FDE047" stroke="#DC2626" stroke-width="3"/>`;
   if (k === "astro") front += `<circle cx="100" cy="54" r="48" fill="rgba(186,230,253,.35)" stroke="#E2E8F0" stroke-width="5"/><rect x="84" y="110" width="32" height="18" rx="4" fill="#E2E8F0"/>`;
   if (k === "king") front += `<path d="M64,36 L64,10 L80,24 L100,4 L120,24 L136,10 L136,36 Z" fill="#FBBF24" stroke="#B45309" stroke-width="2"/><circle cx="100" cy="22" r="4" fill="#EF4444"/><path d="M40,92 L60,82 L60,150 L40,150 Z" fill="#B91C1C"/><path d="M160,92 L140,82 L140,150 L160,150 Z" fill="#B91C1C"/>`;
+  if (k === "student") front += `<rect x="62" y="90" width="76" height="46" rx="12" fill="#fff" stroke="#0F172A" stroke-width="4"/><rect x="62" y="132" width="76" height="20" rx="6" fill="#1E3A8A" stroke="#0F172A" stroke-width="4"/><path d="M84,90 L100,104 L116,90" fill="#F1F5F9" stroke="#0F172A" stroke-width="3"/><line x1="100" y1="104" x2="100" y2="132" stroke="#CBD5E1" stroke-width="2"/><rect x="112" y="110" width="16" height="12" rx="2" fill="none" stroke="#1D4ED8" stroke-width="2"/><text x="120" y="120" text-anchor="middle" font-size="8" fill="#1D4ED8" font-family="sans-serif">ร</text>`;
+  if (k === "scout") front += `<rect x="62" y="90" width="76" height="62" rx="14" fill="#A16207" stroke="#0F172A" stroke-width="4"/><rect x="70" y="112" width="18" height="14" rx="2" fill="#854D0E"/><rect x="112" y="112" width="18" height="14" rx="2" fill="#854D0E"/><path d="M76,90 L124,90 L100,122 Z" fill="#FACC15" stroke="#B45309" stroke-width="2"/><circle cx="100" cy="102" r="5" fill="#92400E"/><ellipse cx="100" cy="18" rx="62" ry="10" fill="#A16207" stroke="#713F12" stroke-width="3"/><path d="M70,18 Q72,-12 100,-12 Q128,-12 130,18 Z" fill="#A16207" stroke="#713F12" stroke-width="3"/><path d="M100,-12 V14" stroke="#713F12" stroke-width="3"/>`;
+  if (k === "sport") front += `<rect x="62" y="90" width="76" height="46" rx="12" fill="#16A34A" stroke="#0F172A" stroke-width="4"/><path d="M62,104 H138" stroke="#fff" stroke-width="5"/><text x="100" y="130" text-anchor="middle" font-size="22" font-weight="700" fill="#fff" font-family="sans-serif">7</text><rect x="62" y="134" width="76" height="18" rx="6" fill="#fff" stroke="#0F172A" stroke-width="4"/><rect x="56" y="22" width="88" height="10" rx="5" fill="#16A34A"/><rect x="140" y="22" width="10" height="20" rx="4" fill="#16A34A"/>`;
+  if (k === "songkran") front += `<rect x="62" y="90" width="76" height="62" rx="14" fill="#38BDF8" stroke="#0F172A" stroke-width="4"/>${[[76,104,"#F472B6"],[118,102,"#FDE047"],[96,128,"#FB923C"],[126,136,"#F472B6"],[74,140,"#FDE047"]].map(([x,y,f]) => `<g fill="${f}"><circle cx="${x-5}" cy="${y}" r="5"/><circle cx="${x+5}" cy="${y}" r="5"/><circle cx="${x}" cy="${y-5}" r="5"/><circle cx="${x}" cy="${y+5}" r="5"/></g><circle cx="${x}" cy="${y}" r="3" fill="#fff"/>`).join("")}<path d="M84,90 L100,102 L116,90" fill="none" stroke="#0F172A" stroke-width="3"/><circle cx="150" cy="40" r="9" fill="#F472B6"/><circle cx="150" cy="40" r="4" fill="#FDE047"/>`;
+  if (k === "santa") front += `<rect x="62" y="90" width="76" height="62" rx="14" fill="#DC2626" stroke="#0F172A" stroke-width="4"/><rect x="62" y="124" width="76" height="10" fill="#111827"/><rect x="92" y="122" width="16" height="14" rx="2" fill="#FACC15"/><rect x="96" y="90" width="8" height="34" fill="#fff"/><path d="M66,82 Q100,108 134,82 Q132,100 100,104 Q68,100 66,82 Z" fill="#fff" stroke="#E2E8F0" stroke-width="2"/><path d="M60,30 Q90,-24 150,2 L140,30 Z" fill="#DC2626"/><rect x="56" y="24" width="88" height="14" rx="7" fill="#fff"/><circle cx="152" cy="4" r="9" fill="#fff"/>`;
+  if (k === "graduate") front += `<path d="M62,92 L138,92 L144,152 L56,152 Z" fill="#111827" stroke="#0F172A" stroke-width="3"/><path d="M84,92 L100,112 L116,92" fill="#fff"/><path d="M92,92 L100,104 L108,92" fill="#DC2626"/><path d="M100,0 L152,16 L100,32 L48,16 Z" fill="#111827"/><rect x="74" y="20" width="52" height="12" fill="#111827"/><path d="M100,16 L146,22 V40" fill="none" stroke="#FACC15" stroke-width="3"/><circle cx="146" cy="42" r="4" fill="#FACC15"/>`;
   const gid = "gsh" + (uid || ""), fill = c.shine ? `url(#${gid})` : c.c;
   return `<defs><linearGradient id="${gid}" x1="0" x2="1"><stop offset="0" stop-color="#FDE68A"/><stop offset=".5" stop-color="#F59E0B"/><stop offset="1" stop-color="#FDE68A"/></linearGradient></defs>
     ${back}<line x1="100" y1="12" x2="100" y2="-6" stroke="${dk}" stroke-width="4"/><circle cx="100" cy="-8" r="7" fill="#F87171"/>
@@ -168,7 +175,7 @@ window.addEventListener("message", e => {
     clearTimeout(waitT); busy = false;
     S.mode = d.mode === "teacher" ? "teacher" : "live"; S.name = d.name || ""; S.nick = d.nick || d.name || (S.mode === "teacher" ? "คุณครู" : ""); S.room = d.classroom || ""; S.balance = +d.balance || 0;
     S.owned = new Set(d.owned || []); S.look = Object.assign({}, FREE, d.look || {}); if (Array.isArray(d.catalog) && d.catalog.length) S.catalog = d.catalog;
-    if (d.bought){ toast("🎉 ได้ของใหม่แล้ว!"); preview = null; }
+    if (d.bought){ toast("🎉 ได้ของใหม่แล้ว!"); preview = null; } else if (preview && Object.keys(preview).every(k => preview[k] === S.look[k])) { preview = null; toast("✅ ใส่แล้ว!"); }
     render();
   } else if (d.type === "kruau:teacher-look"){ clearTimeout(waitT); S.mode = "view"; S.nick = d.nick || "คุณครู"; S.look = Object.assign({}, FREE, d.look || {}); if (Array.isArray(d.catalog)) S.catalog = d.catalog; render(); }
   else if (d.type === "kruau:need-login"){ clearTimeout(waitT); busy = false; S.mode = "login"; render(); }
@@ -191,7 +198,7 @@ function render(){
   else if (S.mode === "teacher") bar.innerHTML = `<b>👩‍🏫 หุ่นของคุณครู</b><span class="room">ปลดล็อกทุกชิ้น · ใช้ดูของก่อนเปิดขาย</span>`;
   else if (S.mode === "login") bar.innerHTML = `<span class="warn">🔐 เข้าสู่ระบบที่ปุ่ม 🪙 มุมขวาบนของเว็บครูอู๋ก่อน แล้วเปิดห้องแต่งตัวใหม่</span>`;
   else if (S.mode === "demo") bar.innerHTML = `<span class="warn">👀 โหมดลองแต่ง: เปิดจากปุ่ม 🪙 ในเว็บครูอู๋ เพื่อใช้แต้มซื้อของจริง</span>`;
-  else bar.innerHTML = `<span class="warn">กำลังเชื่อมต่อกับเว็บครูอู๋…</span>`;
+  else bar.innerHTML = `<span class="warn"><span class="spin"></span> กำลังโหลดตู้เสื้อผ้าของเรา…</span>`;
   $("#tabs").innerHTML = CATS.map(c => `<button type="button" data-cat="${c.k}" aria-selected="${c.k === cat}">${c.n}</button>`).join("");
   const list = visibleItems(cat);
   if (cat === "t" && !list.length){ $("#items").innerHTML = `<p class="empty">ยังไม่มีฉายา 🏷️<br>ฉายาเป็นของพิเศษที่คุณครูมอบให้เท่านั้น ตั้งใจเรียนและทำความดีไว้นะ!</p>`; }
@@ -204,9 +211,9 @@ function render(){
   if (pe){
     if (pe.kind === "gift") act.innerHTML = `<p class="warn">🎁 ชิ้นนี้คุณครูเป็นคนมอบให้เท่านั้น ซื้อด้วยแต้มไม่ได้</p><button type="button" class="ghost" id="cancel">ถอดออก</button>`;
     else { const can = S.mode === "live" && S.balance >= pe.price;
-      act.innerHTML = `<button type="button" class="buy" id="buy" ${can && !busy ? "" : "disabled"}>ซื้อ ${esc(pe.name)} 🪙 ${pe.price.toLocaleString()}</button>${S.mode === "live" && !can ? `<small class="warn">แต้มยังไม่พอ ขาดอีก ${(pe.price - S.balance).toLocaleString()} แต้ม ไปเล่นเกมบทเรียนเก็บแต้มกันนะ</small>` : ""}<button type="button" class="ghost" id="cancel">ถอดออก</button>`; }
+      act.innerHTML = `<button type="button" class="buy" id="buy" ${can && !busy ? "" : "disabled"}>${busy ? "<span class=\"spin\"></span> กำลังซื้อ…" : "ซื้อ " + esc(pe.name) + " 🪙 " + pe.price.toLocaleString()}</button>${S.mode === "live" && !can ? `<small class="warn">แต้มยังไม่พอ ขาดอีก ${(pe.price - S.balance).toLocaleString()} แต้ม ไปเล่นเกมบทเรียนเก็บแต้มกันนะ</small>` : ""}<button type="button" class="ghost" id="cancel">ถอดออก</button>`; }
   } else if (preview && Object.keys(preview).some(k => preview[k] !== S.look[k]) && Object.keys(preview).every(k => k === "t" || owns(k, preview[k])))
-    act.innerHTML = `<button type="button" class="buy" id="wear" ${(S.mode === "live" || S.mode === "teacher") && !busy ? "" : "disabled"}>✅ ใส่ชุดนี้</button><button type="button" class="ghost" id="cancel">ยกเลิก</button>`;
+    act.innerHTML = `<button type="button" class="buy" id="wear" ${(S.mode === "live" || S.mode === "teacher") && !busy ? "" : "disabled"}>${busy ? "<span class=\"spin\"></span> กำลังบันทึก…" : "✅ ใส่ชุดนี้"}</button><button type="button" class="ghost" id="cancel">ยกเลิก</button>`;
   else act.innerHTML = `<button type="button" class="snap" id="snap">📸 ถ่ายรูปโชว์เพื่อน</button>`;
 }
 document.addEventListener("click", e => {
@@ -214,8 +221,8 @@ document.addEventListener("click", e => {
   const t = e.target.closest("[data-cat]"); if (t){ cat = t.dataset.cat; render(); return; }
   const it = e.target.closest(".it"); if (it){ preview = Object.assign({}, preview || {}, {[cat]: it.dataset.id}); if (preview[cat] === S.look[cat]) delete preview[cat]; if (!Object.keys(preview).length) preview = null; render(); return; }
   if (e.target.id === "cancel"){ preview = null; render(); return; }
-  if (e.target.id === "buy"){ busy = true; render(); send({type:"kruau:closet-buy", item:iid(lockK(), preview[lockK()])}); setTimeout(() => { if (busy){ busy = false; toast("เชื่อมต่อช้า ลองกดใหม่อีกครั้งนะ"); render(); } }, 15000); return; }
-  if (e.target.id === "wear"){ const look = Object.assign({}, S.look, preview); busy = true; render(); send({type:"kruau:closet-wear", look}); preview = null; setTimeout(() => { if (busy){ busy = false; render(); } }, 15000); return; }
+  if (e.target.closest("#buy")){ if (busy) return; busy = true; render(); send({type:"kruau:closet-buy", item:iid(lockK(), preview[lockK()])}); setTimeout(() => { if (busy){ busy = false; toast("เชื่อมต่อช้า ลองกดใหม่อีกครั้งนะ"); render(); } }, 15000); return; }
+  if (e.target.closest("#wear")){ if (busy) return; const look = Object.assign({}, S.look, preview); busy = true; render(); send({type:"kruau:closet-wear", look}); setTimeout(() => { if (busy){ busy = false; render(); } }, 15000); return; }
   if (e.target.id === "snap") return snap();
   if (e.target.id === "snapx") $("#snapov").classList.remove("on");
 });
