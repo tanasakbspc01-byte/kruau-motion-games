@@ -14,6 +14,8 @@ repo นี้เก็บเกมของเว็บ KruAu (GitHub Pages: ht
 4. วางไว้ที่ `games/<ชื่อโฟลเดอร์ภาษาอังกฤษสั้น ๆ>/` ทุกไฟล์ในโฟลเดอร์เดียวกัน (แต่ละเกมมี kit ของตัวเอง ห้ามใช้ร่วมกัน)
 4.5 หลังวางไฟล์ (ทั้งเกมใหม่และเกมที่ซิงก์) รัน `python3 tools/relink.py` — เปลี่ยนลิงก์ claude.ai/artifact/<รหัส> ในเกม (เช่น ปุ่มไปเกมพี่น้อง) เป็น `../<โฟลเดอร์>/` ให้เปิดในกรอบเว็บ KruAu ได้ และบันทึก sha ต้นฉบับไว้ใน games.json ช่อง `upstream`
 4.6 ต่อจาก relink รัน `python3 tools/bridge.py` — ต่อท้าย `tools/kruau-bridge.js` (ธนาคารแต้ม KruAu: ส่งด่าน/ดาวให้เว็บ KruAu ตอนหน้าสรุปผลเปิด และแสดงกล่อง 🪙) เข้า `kit.js` ที่มี `K.mount` (ถ้ามี bridge รุ่นเก่าอยู่ จะแทนด้วยรุ่นปัจจุบัน — แก้ `tools/kruau-bridge.js` ที่เดียวแล้วรันซ้ำ)
+   เกมนอกชุด kit (ตาราง `NONKIT` ใน bridge.py: hu-*, pose-*, m5-pose, sudoku-race, quick-calc-race, math-genius, amath-trainer, amath-board, pizza-twins) bridge.py คัดลอก `kruau-bridge.js` ไปในโฟลเดอร์เกม + แทรก `<script src="kruau-bridge.js">` + แทรก `KRUAU_BRIDGE.report({level, stars, acc, sig})` ตรงจุดจบรอบ
+   ถ้าสคริปต์เตือน ⚠️ หาจุดจบรอบไม่เจอ (เกมถูกแก้บน claude.ai) ให้หาจุดจบรอบใหม่แล้วแก้ anchor ในตาราง NONKIT • เกมใหม่นอกชุด kit ที่มีจุดจบรอบชัด ให้เพิ่มแถวในตาราง (amath-clock ไม่มีจุดจบรอบ จึงไม่ส่งแต้ม)
    (เกมที่ซิงก์ใหม่จาก claude.ai จะได้ bridge คืนอัตโนมัติ และบันทึก sha ต้นฉบับใน `upstream` ให้) ห้ามแก้ `tools/kruau-bridge.js` เพื่อเกมใดเกมหนึ่ง
 5. เพิ่มใน `games.json`: `"<รหัส>": {"folder": "<โฟลเดอร์>", "title": "<ชื่อเกม>"}`
 6. เพิ่มการ์ดใน `index.html` (หัวข้อ "เกมทั้งหมด") และแถวในตาราง `README.md`

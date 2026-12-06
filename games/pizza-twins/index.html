@@ -321,7 +321,7 @@ h1,h2,h3{text-wrap:balance;margin:0}
   </defs>
 </svg>
 
-<script>
+<script src="kruau-bridge.js"></script><script>
 (function(){
 "use strict";
 
@@ -649,6 +649,7 @@ function finish(){
   const base = G.score;
   const total = base + timeBonus;
   const stars = G.mistakes <= Math.floor(G.pairs/2) ? 3 : G.mistakes <= G.pairs ? 2 : 1;
+  { const p = Math.round(100 * G.pairs / (G.pairs + G.mistakes)); try { KRUAU_BRIDGE.report({level: G.level, stars: KRUAU_BRIDGE.stars(p), acc: p, sig: "pizza:" + Date.now()}); } catch (e) {} }
   const res = submitScore(G.level, {name:lastPlayer, score:total, time:G.sec, stars, at:Date.now()});
   setTimeout(() => {
     sfx.win(); confetti();

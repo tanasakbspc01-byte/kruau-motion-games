@@ -155,6 +155,7 @@ function submit(auto) {
   E.done = true; E.result = { res, p, total, used, auto };
   saveE();
   const hist = LS.get("hist", []); hist.unshift({ at: Date.now(), lv: E.lv, p, total, used }); LS.set("hist", hist.slice(0, 30));
+  try { KRUAU_BRIDGE.report({level: E.lv === 2 ? 2 : 1, stars: KRUAU_BRIDGE.stars(total), acc: total, sig: "mg:" + E.start}); } catch (e) {}
   result();
 }
 function result() {

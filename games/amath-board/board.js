@@ -340,6 +340,7 @@ function finish(outBy) {
   const pen = [0, 1].map(i => S.cfg.clock ? overMin(S.left[i]) * 10 : 0);
   S.final = { base: S.score.slice(), adj, pen, rem, outBy };
   S.score = [0, 1].map(i => S.score[i] + adj[i] - pen[i]);
+  if (S.cfg.ai) try { KRUAU_BRIDGE.report({level: S.cfg.level || 1, stars: S.score[0] === S.score[1] ? 2 : S.score[0] > S.score[1] ? 3 : 1, acc: null, sig: "amb:" + Date.now()}); } catch (e) {}
   save(); stopLoop(); renderAll(); result();
 }
 function result() {

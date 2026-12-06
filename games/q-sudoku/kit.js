@@ -418,8 +418,8 @@ document.addEventListener("keydown", e => { if (!K._kp || !document.querySelecto
   /* no reply from KruAu within 12 s (points off / not KruAu / offline) -> hide the box */
   let waitT = 0;
   const wait = () => { clearTimeout(waitT); waitT = setTimeout(() => { const b = document.getElementById("kWallet"); if (b) b.remove(); }, 12000); };
-  /* generic API for games that are not built on the kit: KRUAU_BRIDGE.report({level:1-3, stars:1-3, acc:0-100}) */
-  window.KRUAU_BRIDGE = {report: r => send(Object.assign({type:"kruau:result"}, r))};
+  /* generic API for games that are not built on the kit: KRUAU_BRIDGE.report({level:1-3, stars:1-3, acc:0-100, sig}) • stars(percent) = 3 (>=90) / 2 (>=70) / 1 */
+  window.KRUAU_BRIDGE = {report: r => send(Object.assign({type:"kruau:result"}, r)), stars: p => p >= 90 ? 3 : p >= 70 ? 2 : 1};
   window.addEventListener("message", e => {
     const d = e.data || {}; if (e.source !== window.parent || !d || typeof d.type !== "string") return;
     if (d.type === "kruau:student"){ const n = document.getElementById("kName"); if (n && !n.value.trim() && d.nick){ n.value = String(d.nick).slice(0, 20); n.dispatchEvent(new Event("input", {bubbles:true})); } return; }
@@ -430,9 +430,10 @@ document.addEventListener("keydown", e => { if (!K._kp || !document.querySelecto
     else if (d.type === "kruau:no-points") b.innerHTML = `🪙 <span style="color:#fff">${d.note || "รอบนี้ไม่ได้แต้ม"}</span>`;
     else if (d.type === "kruau:need-login") b.innerHTML = `🔐 <span style="color:#fff">เข้าสู่ระบบที่ปุ่ม 🪙 มุมขวาบนของเว็บครูอู๋ แล้วเล่นรอบหน้าจะได้แต้มสะสม</span>`;
   });
+  let tries = 0;
   function hook(){
     const r = document.getElementById("kResult");
-    if (!r){ setTimeout(hook, 600); return; }
+    if (!r){ if (++tries < 40) setTimeout(hook, 600); return; }
     let sent = "";
     new MutationObserver(() => {
       if (!r.classList.contains("open")) return;

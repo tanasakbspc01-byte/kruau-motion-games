@@ -226,6 +226,7 @@ function win() {
   s[st.p.level] = (s[st.p.level] || 0) + 1;
   const bk = "best_" + st.p.level, nb = !st.hints && (!s[bk] || st.elapsed < s[bk]); if (nb) s[bk] = st.elapsed;
   LS.set("stats", stats);
+  { const p = Math.max(0, 100 - 10 * (st.hints || 0)); try { KRUAU_BRIDGE.report({level: {easy: 1, exam: 2, hard: 3}[st.p.level] || 1, stars: KRUAU_BRIDGE.stars(p), acc: p, sig: "sudoku:" + Date.now()}); } catch (e) {} }
   [523, 659, 784, 1047].forEach((f, k) => setTimeout(() => tone(f, .18), k * 110));
   const m = modal(`<div class="cele">🎉</div><h2>เก่งมาก! แก้ ${T.name} สำเร็จ</h2>
     <p class="big">⏱️ ${fmt(st.elapsed)}</p><p>${st.hints ? `ใช้คำใบ้ ${st.hints} ครั้ง` : "ไม่ใช้คำใบ้เลย 👏"} · ${LV[st.p.level]}</p>
@@ -290,6 +291,7 @@ function submitExam(auto) {
   const correct = res.filter(Boolean).length, score = pts.reduce((a, b) => a + b, 0);
   const bonus = errs.every(e => e <= 2) ? Math.floor(left / 60) * 3 : 0;
   ex.done = true; ex.result = { res, errs, pts, correct, score, bonus, total: score + bonus, used, left, auto };
+  try { KRUAU_BRIDGE.report({level: {easy: 1, exam: 2, hard: 3}[ex.level] || 1, stars: KRUAU_BRIDGE.stars(correct * 10), acc: correct * 10, sig: "sudoku-exam:" + ex.start}); } catch (e) {}
   LS.set("exam", ex);
   const hist = LS.get("hist", []); hist.unshift({ at: Date.now(), correct, score, total: score + bonus, used }); LS.set("hist", hist.slice(0, 30));
   examResult();

@@ -284,6 +284,7 @@ function end() {
   stop();
   const missed = G.log.filter(x => x.miss), ok = G.log.length - missed.length;
   const pct = G.log.length ? Math.round(100 * ok / G.log.length) : 0;
+  try { KRUAU_BRIDGE.report({level: G.level || 1, stars: KRUAU_BRIDGE.stars(pct), acc: pct, sig: "m5-pose:" + Date.now()}); } catch (e) {}
   app().className = "home";
   app().innerHTML = `<section class="card res">
     <div class="trophy">${fig("jump")}</div><h1>เก่งมากทั้งห้อง!</h1>

@@ -168,6 +168,7 @@ function examResult() {
   const L = G.log, ex = L.filter(x => x.exact).length, be = L.filter(x => x.asBest).length;
   const hist = LS.get("hist", []); hist.unshift({ at: Date.now(), name: G.name, n: L.length, exact: ex, best: be }); LS.set("hist", hist.slice(0, 30));
   app.className = "home";
+  if (L.length) { const p = Math.round(100 * be / L.length); try { KRUAU_BRIDGE.report({level: prefs.lv === 2 ? 2 : 1, stars: KRUAU_BRIDGE.stars(p), acc: p, sig: "qcr:" + Date.now()}); } catch (e) {} }
   app.innerHTML = `<section class="card resx"><div class="cele">${be >= L.length * .8 ? "🏆" : be >= L.length * .5 ? "🎉" : "💪"}</div><h2>ผลจำลองสอบ · ${G.name}</h2>
     <div class="sum"><div><b>${ex}</b><small>ตรงเป๊ะ</small></div><div><b>${be}</b><small>เท่าคำตอบที่ดีที่สุด<br>(ได้คะแนนแน่นอน)</small></div><div><b>${L.length}</b><small>ข้อทั้งหมด</small></div></div>
     <p class="muted">ในสนามจริง ถ้าไม่มีใครได้ตรง คำตอบที่ใกล้ที่สุดได้คะแนน ข้อที่ "เท่าคำตอบที่ดีที่สุด" จึงได้คะแนนแน่นอน</p>

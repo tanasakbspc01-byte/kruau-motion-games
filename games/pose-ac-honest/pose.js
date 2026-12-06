@@ -127,6 +127,7 @@ function reveal() {
 function end() {
   stop();
   const missed = G.log.filter(x => x.miss), ok = G.log.length - missed.length, pct = G.log.length ? Math.round(100 * ok / G.log.length) : 0;
+  try { KRUAU_BRIDGE.report({level: 1, stars: KRUAU_BRIDGE.stars(pct), acc: pct, sig: "pose:" + Date.now()}); } catch (e) {}
   app().className = "home";
   app().innerHTML = `<section class="card res"><div class="trophy">${fig("jump")}</div><h1>เก่งมากทั้งห้อง!</h1>
     <p class="sum">ส่วนใหญ่ทำถูก <b>${ok}</b> จาก ${G.log.length} ข้อ · คิดเป็น <b>${pct}%</b> 🎉</p>

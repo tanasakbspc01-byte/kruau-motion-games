@@ -191,6 +191,7 @@ function summary() {
   stopTimer();
   const pct = G.max ? Math.round(100 * G.sum / G.max) : 0;
   if (pct > stats.bestTimed) { stats.bestTimed = pct; saveStats(); }
+  try { KRUAU_BRIDGE.report({level: 1, stars: KRUAU_BRIDGE.stars(pct), acc: pct, sig: "amt:" + Date.now()}); } catch (e) {}
   app.className = "home";
   app.innerHTML = `<section class="card res"><div class="cele">${pct >= 80 ? "🏆" : pct >= 50 ? "🎉" : "💪"}</div><h2>สรุปโหมดจับเวลา</h2>
     <p class="big">${G.sum} / ${G.max} คะแนน</p><p>ทำได้ <b>${pct}%</b> ของคะแนนสูงสุดที่เป็นไปได้ · สถิติดีที่สุด ${stats.bestTimed}%</p>

@@ -123,6 +123,7 @@ function end(){
   try { wake && wake.release(); } catch(e){}
   try { document.fullscreenElement && document.exitFullscreen(); } catch(e){}
   $("#app").className = "result";
+  try { KRUAU_BRIDGE.report({level: 1, stars: G.got.length >= 8 ? 3 : G.got.length >= 5 ? 2 : 1, acc: null, sig: C.key + ":" + Date.now()}); } catch (e) {}
   $("#app").innerHTML = `<div class="res"><div class="big-score">${G.got.length}</div><p>คำที่ทายถูก ในเวลา ${prefs.time} วินาที</p>
     <div class="lists"><div><h3>✅ ทายถูก (${G.got.length})</h3><ul>${G.got.map(w => `<li>${esc(w)}</li>`).join("") || "<li class=e>-</li>"}</ul></div>
     <div><h3>⏭️ ข้าม (${G.pass.length})</h3><ul>${G.pass.map(w => `<li>${esc(w)}</li>`).join("") || "<li class=e>-</li>"}</ul></div></div>
