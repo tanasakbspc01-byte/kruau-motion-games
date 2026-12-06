@@ -205,6 +205,7 @@ window.addEventListener("message", e => {
     clearTimeout(waitT); busy = false;
     S.mode = d.mode === "teacher" ? "teacher" : "live"; S.name = d.name || ""; S.nick = d.nick || d.name || (S.mode === "teacher" ? "คุณครู" : ""); S.room = d.classroom || ""; S.balance = +d.balance || 0;
     S.owned = new Set(d.owned || []); S.look = Object.assign({}, FREE, d.look || {}); if (Array.isArray(d.catalog) && d.catalog.length) S.catalog = d.catalog;
+    if (S.mode === "teacher" && !start.seeded){ start.seeded = true; send({type:"kruau:closet-seed", items: window.CLOSET_SEED}); }
     if (d.bought){ toast("🎉 ได้ของใหม่แล้ว! กด ✅ ใส่ชุดนี้ ได้เลย"); } else if (preview && Object.keys(preview).every(k => sameVal(k, preview[k], S.look[k]))) { preview = null; toast("✅ ใส่แล้ว!"); }
     render();
   } else if (d.type === "kruau:teacher-look"){ clearTimeout(waitT); S.mode = "view"; S.nick = d.nick || "คุณครู"; S.look = Object.assign({}, FREE, d.look || {}); if (Array.isArray(d.catalog)) S.catalog = d.catalog; render(); }
@@ -266,7 +267,7 @@ function snap(){
   img.src = url;
 }
 /* the default catalog (seed for the KruAu sheet): window.CLOSET_SEED */
-window.CLOSET_SEED = CATS.filter(c => c.k !== "t").flatMap(c => c.list.map(x => ({id:iid(c.k, x.id), name:x.n, price:x.p, kind:x.gift ? "gift" : "shop"})));
+window.CLOSET_SEED = CATS.filter(c => c.k !== "t").flatMap(c => c.list.map(x => Object.assign({id:iid(c.k, x.id), name:x.n, price:x.p, kind:x.gift ? "gift" : "shop"}, c.k === "a" && SLOT[x.id] ? {slot:SLOT[x.id]} : {})));
 start();
 })();
 
