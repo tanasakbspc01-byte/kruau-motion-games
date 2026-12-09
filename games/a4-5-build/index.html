@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ช่างสร้างมุม · สร้างมุมด้วยโพรแทรกเตอร์ ป.4</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css">
+<style>
+.ang,.fig{display:block;width:100%;max-width:440px;box-sizing:border-box;height:auto;margin:8px auto;background:#fff;border-radius:18px;border:3px solid var(--line,#E5E7EB)}
+.fig{max-height:150px}
+.ang .ry,.fig .ry{stroke:#1F2937;stroke-width:4;stroke-linecap:round}
+.ang .ry.hi{stroke:#2563EB;stroke-width:5}
+.ang .ry.ghost{stroke:#94A3B8;stroke-dasharray:6 6}
+.ah{fill:none;stroke:#1F2937;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.dt{fill:#E11D48;stroke:#fff;stroke-width:2}
+.pn{font:700 20px Mali,sans-serif;fill:#0F172A}
+.arc{fill:none;stroke:#F97316;stroke-width:4}
+.arc.b{stroke:#2563EB}.arc.g{stroke:#16A34A}.arc.p{stroke:#9333EA}
+.wedge{fill:rgba(249,115,22,.22)}.wedge.b{fill:rgba(37,99,235,.18)}.wedge.g{fill:rgba(22,163,74,.2)}.wedge.p{fill:rgba(147,51,234,.18)}
+.al{font:700 17px Mali,sans-serif;fill:#C2410C}
+.al.b{fill:#1D4ED8}.al.g{fill:#15803D}.al.p{fill:#7E22CE}
+.nt{display:inline-flex;flex-direction:column;align-items:stretch;line-height:1;vertical-align:-.1em;margin:0 .1em}
+.nt svg{width:100%;height:.5em;overflow:visible;margin-bottom:2px}
+.nt svg line,.nt svg path{stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.prot .pbody{fill:rgba(186,230,253,.55);stroke:#0284C7;stroke-width:2}
+.prot .tk{stroke:#0369A1;stroke-width:1}.prot .tk.big{stroke-width:2}
+.prot .sc{font:700 11px sans-serif}.prot .sc.out{fill:#0C4A6E}.prot .sc.in{fill:#DC2626;font-size:10px}
+.prot .pbase{stroke:#0284C7;stroke-width:2}.prot .pc{fill:#0284C7}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.tapdot{fill:transparent;cursor:pointer}
+.choice small{display:block;font-size:.8em;font-weight:600;color:#64748B}
+.ang.meas{width:100%;max-width:520px;box-sizing:border-box;touch-action:none}
+#bd{touch-action:none}
+.knob{fill:rgba(37,99,235,.25);stroke:#2563EB;stroke-width:3;cursor:grab}
+.steps{max-width:520px;margin:8px auto;padding-left:28px;font-weight:700;line-height:1.6}
+.steps li{background:#fff;border:2px solid #CBD5E1;border-radius:10px;padding:4px 10px;margin:4px 0}
+.steps li.ph{list-style:none;color:#94A3B8;text-align:center;border-style:dashed}
+.choice.stp{font-size:1rem;text-align:left;padding:10px 14px}
+.choice.stp:disabled{opacity:.3}
+
+</style>
+</head>
+<body>
+<script src="kit.js"></script>
+<script>
+(function(){
+const {rand, pick, shuffle, gcd} = KIT;
+const uniq4 = (right, cands) => { const o = [right]; for (const c of cands) if (o.length < 4 && c != null && c !== "" && !o.includes(c)) o.push(c); return shuffle(o); };
+/* ---------- angle library (ป.4 บทที่ 8 มุม) ---------- */
+const D2R = Math.PI / 180;
+const f1 = n => (+n).toFixed(1);
+const PT = (V, deg, r) => [V[0] + r * Math.cos(deg * D2R), V[1] - r * Math.sin(deg * D2R)];
+const norm = d => ((d % 360) + 360) % 360;
+/* arc from a1 counter-clockwise to a2 (math degrees) */
+function arcD(V, a1, a2, r){
+  const sw = norm(a2 - a1), p1 = PT(V, a1, r), p2 = PT(V, a1 + sw, r);
+  return `M${f1(p1[0])},${f1(p1[1])} A${r},${r} 0 ${sw > 180 ? 1 : 0} 0 ${f1(p2[0])},${f1(p2[1])}`;
+}
+function arrowHead(at, deg, s = 11){
+  const a = PT(at, deg + 150, s), b = PT(at, deg - 150, s);
+  return `<path d="M${f1(a[0])},${f1(a[1])} L${f1(at[0])},${f1(at[1])} L${f1(b[0])},${f1(b[1])}" class="ah"/>`;
+}
+function dotLabel(p, name, away){
+  const q = PT(p, away, 17);
+  return `<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="5" class="dt"/>` + (name ? `<text x="${f1(q[0])}" y="${f1(q[1] + 6)}" class="pn" text-anchor="middle">${name}</text>` : "");
+}
+/* one angle (or several rays) at a vertex.
+   o: {V, rays:[{deg, len, name, arrow}], arcs:[{a1, a2, r, cls, lab}], vname, W, H, cls} */
+function angSVG(o){
+  const W = o.W || 360, H = o.H || 240, V = o.V || [W / 2, H - 50];
+  let g = `<svg class="ang ${o.cls || ""}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  if (o.under) g += o.under(V);
+  for (const A of o.arcs || []){
+    const sw = norm(A.a2 - A.a1);
+    if (A.fill) { const p1 = PT(V, A.a1, A.r); g += `<path d="M${f1(V[0])},${f1(V[1])} L${f1(p1[0])},${f1(p1[1])} ${arcD(V, A.a1, A.a2, A.r).replace(/^M[^A]*/, "")} Z" class="wedge ${A.cls || ""}"/>`; }
+    if (Math.abs(sw - 90) < .01 && A.sq !== false){ const r = 18, a = PT(V, A.a1, r), b = PT(V, A.a1 + 45, r * Math.SQRT2), c = PT(V, A.a2, r); g += `<path d="M${f1(a[0])},${f1(a[1])} L${f1(b[0])},${f1(b[1])} L${f1(c[0])},${f1(c[1])}" class="arc ${A.cls || ""}"/>`; }
+    else g += `<path d="${arcD(V, A.a1, A.a2, A.r)}" class="arc ${A.cls || ""}"/>`;
+    if (A.lab){ const m = PT(V, A.a1 + sw / 2, A.r + (A.lr || 18)); g += `<text x="${f1(m[0])}" y="${f1(m[1] + 6)}" class="al ${A.cls || ""}" text-anchor="middle">${A.lab}</text>`; }
+  }
+  for (const R of o.rays || []){
+    const len = R.len || 120, e = PT(V, R.deg, len);
+    g += `<line x1="${f1(V[0])}" y1="${f1(V[1])}" x2="${f1(e[0])}" y2="${f1(e[1])}" class="ry ${R.cls || ""}"/>`;
+    if (R.arrow !== false) g += arrowHead(e, R.deg);
+    if (R.name) g += dotLabel(PT(V, R.deg, len * (R.at || .72)), R.name, R.deg + 90 * (R.side || 1) * (norm(R.deg) > 90 && norm(R.deg) < 270 ? -1 : 1));
+  }
+  if (o.vname !== undefined){ let mid = 270; if ((o.rays || []).length){ const ds = o.rays.map(r => norm(r.deg)); const sx = ds.reduce((s, d) => s + Math.cos(d * D2R), 0), sy = ds.reduce((s, d) => s + Math.sin(d * D2R), 0); mid = Math.atan2(sy, sx) / D2R + 180; } g += dotLabel(V, o.vname, mid); }
+  if (o.extra) g += o.extra(V);
+  return g + `</svg>`;
+}
+/* line / ray / segment figure. kind: "line" | "ray" | "seg". p first named point (ray starts here), q second */
+function figSVG(kind, n, deg = 0, o = {}){
+  const W = 360, H = 130, C = [W / 2, H / 2], half = 82, p = PT(C, deg + 180, half), q = PT(C, deg, half);
+  let g = `<svg class="fig" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  const ext = 70, a = kind === "line" ? PT(p, deg + 180, ext) : p, b = kind === "seg" ? q : PT(q, deg, ext);
+  g += `<line x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}" class="ry"/>`;
+  if (kind !== "seg") g += arrowHead(b, deg);
+  if (kind === "line") g += arrowHead(a, deg + 180);
+  g += dotLabel(p, n[0], deg + 90) + dotLabel(q, n[1], deg + 90);
+  return g + `</svg>`;
+}
+/* notation: segment AB (bar), ray AB (arrow →), line AB (↔) */
+function nt(kind, s){
+  const bar = kind === "seg" ? `<line x1="2" y1="6" x2="38" y2="6"/>` : kind === "ray" ? `<line x1="2" y1="6" x2="36" y2="6"/><path d="M30,2 L37,6 L30,10"/>` : `<line x1="4" y1="6" x2="36" y2="6"/><path d="M30,2 L37,6 L30,10 M10,2 L3,6 L10,10"/>`;
+  return `<span class="nt"><svg viewBox="0 0 40 12" preserveAspectRatio="none">${bar}</svg>${s}</span>`;
+}
+const KNAME = {seg:"ส่วนของเส้นตรง", ray:"รังสี", line:"เส้นตรง"};
+const angType = d => d < 90 ? "มุมแหลม" : d === 90 ? "มุมฉาก" : d < 180 ? "มุมป้าน" : d === 180 ? "มุมตรง" : "มุมกลับ";
+const TYPES = ["มุมแหลม", "มุมฉาก", "มุมป้าน", "มุมตรง", "มุมกลับ"];
+/* protractor: center V, radius R, flat edge horizontal. outer scale 0 at the left, inner scale 0 at the right */
+function protSVG(V, R, o = {}){
+  let g = `<g class="prot"><path d="M${f1(V[0] - R - 8)},${f1(V[1] + 8)} L${f1(V[0] + R + 8)},${f1(V[1] + 8)} A${R + 8},${R + 8} 0 0 0 ${f1(V[0] - R - 8)},${f1(V[1] + 8)} Z" class="pbody"/>`;
+  for (let d = 0; d <= 180; d++){
+    const L = d % 10 === 0 ? 12 : d % 5 === 0 ? 8 : 4, a = PT(V, d, R), b = PT(V, d, R - L);
+    g += `<line x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}" class="tk${d % 10 ? "" : " big"}"/>`;
+    if (d % 10 === 0){ const t1 = PT(V, d, R - 22), t2 = PT(V, d, R - 40);
+      g += `<text x="${f1(t1[0])}" y="${f1(t1[1] + 4)}" class="sc out" text-anchor="middle">${180 - d}</text><text x="${f1(t2[0])}" y="${f1(t2[1] + 4)}" class="sc in" text-anchor="middle">${d}</text>`; }
+  }
+  g += `<line x1="${f1(V[0] - R)}" y1="${f1(V[1])}" x2="${f1(V[0] + R)}" y2="${f1(V[1])}" class="pbase"/><circle cx="${f1(V[0])}" cy="${f1(V[1])}" r="3.5" class="pc"/>`;
+  return g + `</g>`;
+}
+/* ---------- shared helpers ---------- */
+function nextBtn(ctx, fn, t = "ไปข้อต่อไป ▶"){ const nx = document.createElement("div"); nx.className = "mcq-next"; nx.innerHTML = `<button class="btn" type="button">${t}</button>`; ctx.stage.appendChild(nx); nx.firstChild.onclick = () => { nx.remove(); fn(); }; }
+/* two tries then reveal. o: {q, a, done, okMsg, reveal, onFail, next} -> check(ok, hint) returns "ok" | "retry" | "fail" | "locked" */
+function twoTry(ctx, o){
+  let miss = 0, lock = false;
+  const check = (ok, hint) => {
+    if (lock) return "locked";
+    if (ok){ lock = true; ctx.record({q:o.q, a:o.a, score: miss ? .5 : 1}); ctx.correct(miss ? 50 : 100, o.okMsg); ctx.after(o.wait || 1300, o.done); return "ok"; }
+    miss++;
+    if (miss < 2){ ctx.wrong((hint || "ยังไม่ถูก ลองใหม่อีกครั้ง") + " (เหลืออีก 1 ครั้ง)"); return "retry"; }
+    lock = true; ctx.wrong(null); ctx.record({q:o.q, a:o.a, score:0}); ctx.reveal("📖 เฉลย: " + (o.reveal || o.a));
+    if (o.onFail) o.onFail(); nextBtn(ctx, o.done, o.next); return "fail";
+  };
+  check.locked = () => lock;
+  return check;
+}
+const LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ".split("");
+const pickNames = k => shuffle(LETTERS.slice()).slice(0, k);
+const N = 8;
+const PLAN = {1:["BR","BR","BL","ORD","BR","BL","BR","BL"], 2:["BR","BL","ORD","SCALE","BL","BR","SCALE","BL"], 3:["BL","REFL","ORD","BR","REFL","SCALE","BL","REFL"]};
+const VW = 400, VH = 260, VV = [200, 222], RR = 165;
+function scaleQ(){
+  const t = pick([20, 35, 40, 55, 65, 70, 115, 125, 140, 155]), left = Math.random() < .5, r = left ? `วงนอก (สีดำ) ที่เลข ${t}` : `วงใน (สีแดง) ที่เลข ${t}`;
+  const o = uniq4(r, [left ? `วงใน (สีแดง) ที่เลข ${t}` : `วงนอก (สีดำ) ที่เลข ${t}`, `วงนอก (สีดำ) ที่เลข ${180 - t}`, `วงใน (สีแดง) ที่เลข ${180 - t}`]);
+  const svg = angSVG({W:VW, H:VH, V:VV, cls:"meas", under:() => protSVG(VV, RR), rays:[{deg:left ? 180 : 0, len:190}]});
+  return {tag:"ทำจุดตรงไหน", html:svg + `จะสร้างมุมขนาด <b>${t}°</b> จากแขนที่วางไว้<br>ต้องทำจุดที่สเกลใด`, options:o, answer:o.indexOf(r), cols:1,
+    explain:`แขนของมุมวางทับเลข 0 ${left ? "ทางซ้าย ซึ่งเป็นสเกลวงนอก" : "ทางขวา ซึ่งเป็นสเกลวงใน"} จึงนับต่อจาก 0 ในวงเดียวกันจนถึง ${t}`};
+}
+KIT.mount({
+  key:"a4-5-build", title:"ช่างสร้างมุม", subtitle:"คณิตศาสตร์ ป.4 · บทที่ 8 มุม · 8.5 การสร้างมุมโดยใช้โพรแทรกเตอร์",
+  heroHTML:"ลากแขนของมุมบน<em>โพรแทรกเตอร์</em>ให้ได้ขนาดพอดี 🛠️", heroDesc:"ดูว่าแขนแรกวางทับเลข 0 ด้านไหน เลือกสเกลให้ถูกวง แล้วลากแขนที่สองไปยังเลขที่ต้องการ (ไม่มีตัวเลขบอก ต้องอ่านสเกลเอง!)",
+  progIcon:"🛠️",
+  howto:["ลากจุดสีน้ำเงินที่ปลายแขน (หรือกด ◀ ▶ ทีละ 5°) แล้วกด สร้างเลย","แขนแรกทับ 0 ทางขวา → อ่านวงใน (แดง) · ทับ 0 ทางซ้าย → อ่านวงนอก (ดำ)","มุมกลับ: สร้างมุมที่เหลือ = 360° − มุมกลับ"],
+  note:"ขั้นตอนสร้างมุม: ลากแขนแรก → วางจุดศูนย์กลางโพรแทรกเตอร์ที่จุดยอดมุม ให้เส้นฐานทับแขนแรก → นับจาก 0 ไปถึงขนาดที่ต้องการแล้วทำจุด → ลากแขนที่สองผ่านจุดนั้น",
+  levels:{
+    1:{pill:N+" ชิ้นงาน", color:"var(--green)", desc:"สร้างมุมทีละ 10° แขนแรกทางขวาและทางซ้าย"},
+    2:{pill:N+" ชิ้นงาน", color:"var(--blue)", desc:"สร้างมุมทีละ 5° และเลือกสเกลให้ถูก"},
+    3:{pill:N+" ชิ้นงาน", color:"var(--purple)", desc:"สร้างมุมกลับ และเรียงขั้นตอนการสร้าง"}
+  },
+  classroom:{gen: () => scaleQ()},
+  play(level, ctx){
+    let idx = 0;
+    const done = () => { idx++; ctx.progress(idx, N); next(); };
+    const lbl = () => `ชิ้นงานที่ ${idx + 1} จาก ${N}`;
+    function next(){
+      if (idx >= N){ ctx.finish({targetSec: 240}); return; }
+      const k = PLAN[level][idx];
+      if (k === "ORD") return order();
+      if (k === "SCALE"){ const q = scaleQ(); return KIT.mcq(ctx, ctx.stage, {label:lbl() + " · " + q.tag, html:q.html, options:q.options, answer:q.answer, cols:1, explain:q.explain, onNext:done}); }
+      build(k === "BL", k === "REFL");
+    }
+    function build(left, refl){
+      const s = level === 1 ? 10 : 5;
+      let t, want, task;
+      if (refl){ t = rand(39, 68) * 5; want = 360 - t; left = Math.random() < .5; task = `สร้าง<b>มุมกลับ</b> ∠ABC ขนาด <b>${t}°</b><br><small>(ลากแขน BC ให้มุมกลับด้านล่างมีขนาด ${t}°)</small>`; }
+      else { t = rand(level === 1 ? 2 : 3, level === 1 ? 17 : 34) * (level === 1 ? 10 : 5); if (t >= 180) t = 175; want = t; task = `สร้าง ∠ABC ขนาด <b>${t}°</b>`; }
+      const goal = left ? 180 - want : want, base = left ? 180 : 0;
+      let a = goal > 90 ? pick([20, 40]) : pick([140, 160]);
+      ctx.stage.innerHTML = `<div class="qcard"><div class="qlabel">${lbl()} · สร้างมุม</div><div class="qtext">🛠️ ${task}</div></div><div id="bd"></div>
+        <div class="row"><button class="btn ghost" type="button" id="l">◀ 5°</button><button class="btn" type="button" id="ok">สร้างเลย</button><button class="btn ghost" type="button" id="r">5° ▶</button></div>`;
+      const $ = q => ctx.stage.querySelector(q);
+      const paint = (show) => {
+        const arcs = show ? (refl ? [{a1:a, a2:base + 360 * (left ? 0 : 1), r:30, fill:true, cls:"p"}] : [{a1:Math.min(a, base), a2:Math.max(a, base), r:40, fill:true, sq:false}]) : [];
+        if (show && refl && left) arcs[0] = {a1:180, a2:a, r:30, fill:true, cls:"p"};
+        $("#bd").innerHTML = angSVG({W:VW, H:VH + (refl ? 30 : 0), V:VV, cls:"meas", vname:"B", under:() => protSVG(VV, RR), rays:[{deg:base, len:190, name:"A", at:.9, side:-1}, {deg:a, len:190, cls:"hi", name:"C", at:.8}], arcs,
+          extra:() => { const e = PT(VV, a, 190); return `<circle cx="${f1(e[0])}" cy="${f1(e[1])}" r="15" class="knob"/>`; }});
+      };
+      paint();
+      const check = twoTry(ctx, {q:`สร้าง ∠ABC ขนาด ${t}°${refl ? " (มุมกลับ)" : ""}`, a: refl ? `สร้างมุม ${want}° ก่อน (360 − ${t}) แล้วมุมกลับคือ ${t}°` : `แขนแรกทับ 0 ${left ? "ทางซ้าย อ่านวงนอก" : "ทางขวา อ่านวงใน"} นับถึง ${t}`, done, okMsg:`สร้างได้พอดี ${t}°! 🛠️`, onFail:() => { a = goal; paint(true); }});
+      const set = d => { if (check.locked()) return; a = Math.max(0, Math.min(180, Math.round(d / 5) * 5)); paint(); };
+      $("#l").onclick = () => { set(a + 5); KIT.sfx.tap(); }; $("#r").onclick = () => { set(a - 5); KIT.sfx.tap(); };
+      let drag = false; const bd = $("#bd");
+      const at = e => { const sv = bd.querySelector("svg"), m = sv && sv.getScreenCTM(); if (!m) return; const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse()); let d = Math.atan2(VV[1] - p.y, p.x - VV[0]) / D2R; if (d < -90) d = 180; if (d < 0) d = 0; set(d); };
+      bd.onpointerdown = e => { drag = true; at(e); }; bd.onpointermove = e => { if (drag) at(e); }; bd.onpointerup = bd.onpointercancel = bd.onpointerleave = () => { drag = false; };
+      $("#ok").onclick = () => {
+        if (check.locked()) return;
+        const got = left ? 180 - a : a, diff = got === 180 - want;
+        const hint = refl ? `มุมกลับ ${t}° → มุมด้านบนต้องเป็น 360 − ${t} = ${want}°` : diff ? `อ่านผิดวง! แขนแรกทับ 0 ${left ? "ทางซ้าย ต้องอ่านวงนอก (สีดำ)" : "ทางขวา ต้องอ่านวงใน (สีแดง)"}` : `ตอนนี้ได้ ${got}° ${got < want ? "ยังน้อยไป" : "มากไป"}`;
+        const r = check(a === goal, hint); if (r === "ok") paint(true);
+      };
+    }
+    function order(){
+      const t = rand(3, 30) * 5, steps = ["ลากรังสี BA เป็นแขนข้างแรก", "วางจุดศูนย์กลางของโพรแทรกเตอร์ที่จุด B ให้เส้นฐานทับรังสี BA", `นับจากเลข 0 ที่ทับรังสี BA ไปจนถึง ${t} แล้วทำจุด C`, `ลากรังสี BC จะได้ ∠ABC ขนาด ${t}°`];
+      const mix = shuffle([0, 1, 2, 3]), picked = [];
+      ctx.stage.innerHTML = `<div class="qcard"><div class="qlabel">${lbl()} · เรียงขั้นตอน</div><div class="qtext">สร้าง ∠ABC ขนาด ${t}°<br><small>แตะขั้นตอนตามลำดับ 1 → 4</small></div></div><ol class="steps" id="st"></ol><div class="choices" id="pl" style="grid-template-columns:1fr"></div>
+        <div class="row"><button class="btn ghost" type="button" id="clr">ล้าง</button><button class="btn" type="button" id="ok">ตรวจ</button></div>`;
+      const $ = q => ctx.stage.querySelector(q);
+      const draw = () => { $("#st").innerHTML = picked.map(i => `<li>${steps[i]}</li>`).join("") || `<li class="ph">ยังไม่ได้เลือก</li>`; $("#pl").innerHTML = mix.map(i => `<button class="choice stp" type="button" data-i="${i}" ${picked.includes(i) ? "disabled" : ""}>${steps[i]}</button>`).join(""); };
+      draw();
+      const check = twoTry(ctx, {q:"เรียงขั้นตอนสร้างมุมขนาด " + t + "°", a:steps.map((x, i) => `${i + 1}) ${x}`).join(" "), done, okMsg:"เรียงขั้นตอนถูกต้อง! 📐", reveal:"ลำดับที่ถูกแสดงด้านบนแล้ว", onFail:() => { picked.length = 0; picked.push(0, 1, 2, 3); draw(); }});
+      $("#pl").onclick = e => { const b = e.target.closest(".choice"); if (!b || check.locked() || b.disabled) return; picked.push(+b.dataset.i); KIT.sfx.tap(); draw(); };
+      $("#clr").onclick = () => { if (!check.locked()){ picked.length = 0; draw(); } };
+      $("#ok").onclick = () => { if (check.locked()) return; if (picked.length < 4){ ctx.say("เลือกให้ครบ 4 ขั้นตอนก่อนนะ"); return; }
+        if (check(picked.every((p, i) => p === i), "ต้องมีแขนแรกก่อน แล้วจึงวางโพรแทรกเตอร์") === "retry"){ picked.length = 0; draw(); } };
+    }
+    ctx.progress(0, N); ctx.say("เปิดกล่องเครื่องมือ เริ่มสร้างมุม!");
+    next();
+  }
+});
+
+})();
+</script>
+</body>
+</html>

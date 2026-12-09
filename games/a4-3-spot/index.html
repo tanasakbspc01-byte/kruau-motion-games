@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>นักสืบมุมรอบตัว · มุมแหลม ฉาก ป้าน ตรง ป.4</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css">
+<style>
+.ang,.fig{display:block;width:100%;max-width:440px;box-sizing:border-box;height:auto;margin:8px auto;background:#fff;border-radius:18px;border:3px solid var(--line,#E5E7EB)}
+.fig{max-height:150px}
+.ang .ry,.fig .ry{stroke:#1F2937;stroke-width:4;stroke-linecap:round}
+.ang .ry.hi{stroke:#2563EB;stroke-width:5}
+.ang .ry.ghost{stroke:#94A3B8;stroke-dasharray:6 6}
+.ah{fill:none;stroke:#1F2937;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.dt{fill:#E11D48;stroke:#fff;stroke-width:2}
+.pn{font:700 20px Mali,sans-serif;fill:#0F172A}
+.arc{fill:none;stroke:#F97316;stroke-width:4}
+.arc.b{stroke:#2563EB}.arc.g{stroke:#16A34A}.arc.p{stroke:#9333EA}
+.wedge{fill:rgba(249,115,22,.22)}.wedge.b{fill:rgba(37,99,235,.18)}.wedge.g{fill:rgba(22,163,74,.2)}.wedge.p{fill:rgba(147,51,234,.18)}
+.al{font:700 17px Mali,sans-serif;fill:#C2410C}
+.al.b{fill:#1D4ED8}.al.g{fill:#15803D}.al.p{fill:#7E22CE}
+.nt{display:inline-flex;flex-direction:column;align-items:stretch;line-height:1;vertical-align:-.1em;margin:0 .1em}
+.nt svg{width:100%;height:.5em;overflow:visible;margin-bottom:2px}
+.nt svg line,.nt svg path{stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.prot .pbody{fill:rgba(186,230,253,.55);stroke:#0284C7;stroke-width:2}
+.prot .tk{stroke:#0369A1;stroke-width:1}.prot .tk.big{stroke-width:2}
+.prot .sc{font:700 11px sans-serif}.prot .sc.out{fill:#0C4A6E}.prot .sc.in{fill:#DC2626;font-size:10px}
+.prot .pbase{stroke:#0284C7;stroke-width:2}.prot .pc{fill:#0284C7}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.tapdot{fill:transparent;cursor:pointer}
+.choice small{display:block;font-size:.8em;font-weight:600;color:#64748B}
+.cmp .pp{display:none}.cmp.on .pp{display:inline}
+.paper{fill:rgba(250,204,21,.35);stroke:#CA8A04;stroke-width:2;stroke-dasharray:5 4}
+.paperbtn{margin:2px 0 8px}
+.clock{display:block;width:100%;max-width:320px;box-sizing:border-box;height:auto;margin:6px auto}
+.clock .face{fill:#fff;stroke:#334155;stroke-width:6}
+.clock .num{font:700 20px Mali,sans-serif;fill:#0F172A}
+.clock .mk{stroke:#94A3B8;stroke-width:2}
+.clock .hh{stroke:#0F172A;stroke-width:8;stroke-linecap:round}
+.clock .mh{stroke:#2563EB;stroke-width:5;stroke-linecap:round}
+.clock .pin{fill:#E11D48}
+.gd{fill:#CBD5E1}
+.shp{fill:rgba(134,182,240,.35);stroke:#1E3A8A;stroke-width:3;stroke-linejoin:round}
+.knob{fill:rgba(37,99,235,.25);stroke:#2563EB;stroke-width:3;cursor:grab}
+#bd{touch-action:none}
+
+</style>
+</head>
+<body>
+<script src="kit.js"></script>
+<script>
+(function(){
+const {rand, pick, shuffle, gcd} = KIT;
+const uniq4 = (right, cands) => { const o = [right]; for (const c of cands) if (o.length < 4 && c != null && c !== "" && !o.includes(c)) o.push(c); return shuffle(o); };
+/* ---------- angle library (ป.4 บทที่ 8 มุม) ---------- */
+const D2R = Math.PI / 180;
+const f1 = n => (+n).toFixed(1);
+const PT = (V, deg, r) => [V[0] + r * Math.cos(deg * D2R), V[1] - r * Math.sin(deg * D2R)];
+const norm = d => ((d % 360) + 360) % 360;
+/* arc from a1 counter-clockwise to a2 (math degrees) */
+function arcD(V, a1, a2, r){
+  const sw = norm(a2 - a1), p1 = PT(V, a1, r), p2 = PT(V, a1 + sw, r);
+  return `M${f1(p1[0])},${f1(p1[1])} A${r},${r} 0 ${sw > 180 ? 1 : 0} 0 ${f1(p2[0])},${f1(p2[1])}`;
+}
+function arrowHead(at, deg, s = 11){
+  const a = PT(at, deg + 150, s), b = PT(at, deg - 150, s);
+  return `<path d="M${f1(a[0])},${f1(a[1])} L${f1(at[0])},${f1(at[1])} L${f1(b[0])},${f1(b[1])}" class="ah"/>`;
+}
+function dotLabel(p, name, away){
+  const q = PT(p, away, 17);
+  return `<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="5" class="dt"/>` + (name ? `<text x="${f1(q[0])}" y="${f1(q[1] + 6)}" class="pn" text-anchor="middle">${name}</text>` : "");
+}
+/* one angle (or several rays) at a vertex.
+   o: {V, rays:[{deg, len, name, arrow}], arcs:[{a1, a2, r, cls, lab}], vname, W, H, cls} */
+function angSVG(o){
+  const W = o.W || 360, H = o.H || 240, V = o.V || [W / 2, H - 50];
+  let g = `<svg class="ang ${o.cls || ""}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  if (o.under) g += o.under(V);
+  for (const A of o.arcs || []){
+    const sw = norm(A.a2 - A.a1);
+    if (A.fill) { const p1 = PT(V, A.a1, A.r); g += `<path d="M${f1(V[0])},${f1(V[1])} L${f1(p1[0])},${f1(p1[1])} ${arcD(V, A.a1, A.a2, A.r).replace(/^M[^A]*/, "")} Z" class="wedge ${A.cls || ""}"/>`; }
+    if (Math.abs(sw - 90) < .01 && A.sq !== false){ const r = 18, a = PT(V, A.a1, r), b = PT(V, A.a1 + 45, r * Math.SQRT2), c = PT(V, A.a2, r); g += `<path d="M${f1(a[0])},${f1(a[1])} L${f1(b[0])},${f1(b[1])} L${f1(c[0])},${f1(c[1])}" class="arc ${A.cls || ""}"/>`; }
+    else g += `<path d="${arcD(V, A.a1, A.a2, A.r)}" class="arc ${A.cls || ""}"/>`;
+    if (A.lab){ const m = PT(V, A.a1 + sw / 2, A.r + (A.lr || 18)); g += `<text x="${f1(m[0])}" y="${f1(m[1] + 6)}" class="al ${A.cls || ""}" text-anchor="middle">${A.lab}</text>`; }
+  }
+  for (const R of o.rays || []){
+    const len = R.len || 120, e = PT(V, R.deg, len);
+    g += `<line x1="${f1(V[0])}" y1="${f1(V[1])}" x2="${f1(e[0])}" y2="${f1(e[1])}" class="ry ${R.cls || ""}"/>`;
+    if (R.arrow !== false) g += arrowHead(e, R.deg);
+    if (R.name) g += dotLabel(PT(V, R.deg, len * (R.at || .72)), R.name, R.deg + 90 * (R.side || 1) * (norm(R.deg) > 90 && norm(R.deg) < 270 ? -1 : 1));
+  }
+  if (o.vname !== undefined){ let mid = 270; if ((o.rays || []).length){ const ds = o.rays.map(r => norm(r.deg)); const sx = ds.reduce((s, d) => s + Math.cos(d * D2R), 0), sy = ds.reduce((s, d) => s + Math.sin(d * D2R), 0); mid = Math.atan2(sy, sx) / D2R + 180; } g += dotLabel(V, o.vname, mid); }
+  if (o.extra) g += o.extra(V);
+  return g + `</svg>`;
+}
+/* line / ray / segment figure. kind: "line" | "ray" | "seg". p first named point (ray starts here), q second */
+function figSVG(kind, n, deg = 0, o = {}){
+  const W = 360, H = 130, C = [W / 2, H / 2], half = 82, p = PT(C, deg + 180, half), q = PT(C, deg, half);
+  let g = `<svg class="fig" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  const ext = 70, a = kind === "line" ? PT(p, deg + 180, ext) : p, b = kind === "seg" ? q : PT(q, deg, ext);
+  g += `<line x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}" class="ry"/>`;
+  if (kind !== "seg") g += arrowHead(b, deg);
+  if (kind === "line") g += arrowHead(a, deg + 180);
+  g += dotLabel(p, n[0], deg + 90) + dotLabel(q, n[1], deg + 90);
+  return g + `</svg>`;
+}
+/* notation: segment AB (bar), ray AB (arrow →), line AB (↔) */
+function nt(kind, s){
+  const bar = kind === "seg" ? `<line x1="2" y1="6" x2="38" y2="6"/>` : kind === "ray" ? `<line x1="2" y1="6" x2="36" y2="6"/><path d="M30,2 L37,6 L30,10"/>` : `<line x1="4" y1="6" x2="36" y2="6"/><path d="M30,2 L37,6 L30,10 M10,2 L3,6 L10,10"/>`;
+  return `<span class="nt"><svg viewBox="0 0 40 12" preserveAspectRatio="none">${bar}</svg>${s}</span>`;
+}
+const KNAME = {seg:"ส่วนของเส้นตรง", ray:"รังสี", line:"เส้นตรง"};
+const angType = d => d < 90 ? "มุมแหลม" : d === 90 ? "มุมฉาก" : d < 180 ? "มุมป้าน" : d === 180 ? "มุมตรง" : "มุมกลับ";
+const TYPES = ["มุมแหลม", "มุมฉาก", "มุมป้าน", "มุมตรง", "มุมกลับ"];
+/* protractor: center V, radius R, flat edge horizontal. outer scale 0 at the left, inner scale 0 at the right */
+function protSVG(V, R, o = {}){
+  let g = `<g class="prot"><path d="M${f1(V[0] - R - 8)},${f1(V[1] + 8)} L${f1(V[0] + R + 8)},${f1(V[1] + 8)} A${R + 8},${R + 8} 0 0 0 ${f1(V[0] - R - 8)},${f1(V[1] + 8)} Z" class="pbody"/>`;
+  for (let d = 0; d <= 180; d++){
+    const L = d % 10 === 0 ? 12 : d % 5 === 0 ? 8 : 4, a = PT(V, d, R), b = PT(V, d, R - L);
+    g += `<line x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}" class="tk${d % 10 ? "" : " big"}"/>`;
+    if (d % 10 === 0){ const t1 = PT(V, d, R - 22), t2 = PT(V, d, R - 40);
+      g += `<text x="${f1(t1[0])}" y="${f1(t1[1] + 4)}" class="sc out" text-anchor="middle">${180 - d}</text><text x="${f1(t2[0])}" y="${f1(t2[1] + 4)}" class="sc in" text-anchor="middle">${d}</text>`; }
+  }
+  g += `<line x1="${f1(V[0] - R)}" y1="${f1(V[1])}" x2="${f1(V[0] + R)}" y2="${f1(V[1])}" class="pbase"/><circle cx="${f1(V[0])}" cy="${f1(V[1])}" r="3.5" class="pc"/>`;
+  return g + `</g>`;
+}
+/* ---------- shared helpers ---------- */
+function nextBtn(ctx, fn, t = "ไปข้อต่อไป ▶"){ const nx = document.createElement("div"); nx.className = "mcq-next"; nx.innerHTML = `<button class="btn" type="button">${t}</button>`; ctx.stage.appendChild(nx); nx.firstChild.onclick = () => { nx.remove(); fn(); }; }
+/* two tries then reveal. o: {q, a, done, okMsg, reveal, onFail, next} -> check(ok, hint) returns "ok" | "retry" | "fail" | "locked" */
+function twoTry(ctx, o){
+  let miss = 0, lock = false;
+  const check = (ok, hint) => {
+    if (lock) return "locked";
+    if (ok){ lock = true; ctx.record({q:o.q, a:o.a, score: miss ? .5 : 1}); ctx.correct(miss ? 50 : 100, o.okMsg); ctx.after(o.wait || 1300, o.done); return "ok"; }
+    miss++;
+    if (miss < 2){ ctx.wrong((hint || "ยังไม่ถูก ลองใหม่อีกครั้ง") + " (เหลืออีก 1 ครั้ง)"); return "retry"; }
+    lock = true; ctx.wrong(null); ctx.record({q:o.q, a:o.a, score:0}); ctx.reveal("📖 เฉลย: " + (o.reveal || o.a));
+    if (o.onFail) o.onFail(); nextBtn(ctx, o.done, o.next); return "fail";
+  };
+  check.locked = () => lock;
+  return check;
+}
+const LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ".split("");
+const pickNames = k => shuffle(LETTERS.slice()).slice(0, k);
+const N = 8;
+const PLAN = {1:["CLS","CLOCK","ROT","CLS","CLOCK","ROT","CLS","CLOCK"], 2:["CLS","ROT","SHAPE","CLOCK","ROT","SHAPE","CLS","TIME"], 3:["SHAPE","TIME","ROT","CNT","CLS","ROT","SHAPE","CNT"]};
+const T4 = ["มุมแหลม", "มุมฉาก", "มุมป้าน", "มุมตรง"];
+const WHY = {"มุมแหลม":"เล็กกว่ามุมฉาก", "มุมฉาก":"ทับมุมกระดาษพอดี", "มุมป้าน":"ใหญ่กว่ามุมฉาก แต่เล็กกว่ามุมตรง", "มุมตรง":"แขนทั้งสองอยู่ในแนวเส้นตรงเดียวกัน"};
+function paperSq(V, b, s = 64){ const a = PT(V, b, s), c = PT(a, b + 90, s), d = PT(V, b + 90, s); return `<path d="M${f1(V[0])},${f1(V[1])} L${f1(a[0])},${f1(a[1])} L${f1(c[0])},${f1(c[1])} L${f1(d[0])},${f1(d[1])} Z" class="paper"/>`; }
+function clsQ(lv){
+  const t = lv === 1 ? pick(T4.slice(0, 3)) : pick(T4), size = t === "มุมแหลม" ? pick([25, 35, 45, 55, 65, 70]) : t === "มุมฉาก" ? 90 : t === "มุมป้าน" ? pick([110, 120, 130, 140, 150, 160]) : 180;
+  const b = lv === 1 ? 0 : pick([0, 0, 20, -20, 30]), V = [size > 100 ? 180 : 110, 190];
+  const svg = angSVG({W:340, H:240, V, rays:[{deg:b, len:130}, {deg:b + size, len:130}], arcs:[{a1:b, a2:b + size, r:30, fill:true, sq:false}], extra:() => `<g class="pp">${paperSq(V, b)}</g>`});
+  const o = lv === 1 ? T4.slice(0, 3) : T4;
+  return {tag:"มุมอะไร", html:`<div class="cmp">${svg}</div><button class="btn small ghost paperbtn" type="button">📄 วางมุมกระดาษเทียบ</button><br>มุมที่ระบายเป็นมุมชนิดใด`, options:o, answer:o.indexOf(t), cols:2, explain:`${t} ${WHY[t]}`};
+}
+function clockSVG(h, m = 0){
+  const C = [170, 130], R = 105;
+  let g = `<svg class="clock" viewBox="0 0 340 260"><circle cx="${C[0]}" cy="${C[1]}" r="${R}" class="face"/>`;
+  for (let i = 1; i <= 12; i++){ const p = PT(C, 90 - 30 * i, R - 20); g += `<text x="${f1(p[0])}" y="${f1(p[1] + 7)}" class="num" text-anchor="middle">${i}</text>`; }
+  for (let i = 0; i < 60; i++){ const a = PT(C, 90 - 6 * i, R - 4), b = PT(C, 90 - 6 * i, R - (i % 5 ? 8 : 12)); g += `<line x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}" class="mk"/>`; }
+  const hd = 90 - 30 * h - m / 2, md = 90 - 6 * m, he = PT(C, hd, 58), me = PT(C, md, 84);
+  const s = norm(md - hd), [a1, a2] = s <= 180 ? [hd, md] : [md, hd];
+  g += `<path d="${arcD(C, a1, a2, 26)}" class="arc"/>`;
+  g += `<line x1="${C[0]}" y1="${C[1]}" x2="${f1(he[0])}" y2="${f1(he[1])}" class="hh"/><line x1="${C[0]}" y1="${C[1]}" x2="${f1(me[0])}" y2="${f1(me[1])}" class="mh"/><circle cx="${C[0]}" cy="${C[1]}" r="6" class="pin"/>`;
+  return g + `</svg>`;
+}
+const clockType = h => { const d = 30 * Math.min(h, 12 - h); return angType(d); };
+function clockQ(lv){
+  const h = lv === 1 ? pick([1, 2, 3, 4, 5, 7, 8, 9, 10, 11]) : rand(1, 11), t = clockType(h), o = lv === 1 ? T4.slice(0, 3) : T4;
+  return {tag:"นาฬิกา", html:clockSVG(h) + `เวลา ${h}:00 น. เข็มยาวกับเข็มสั้นทำมุมชนิดใด`, options:o, answer:o.indexOf(t), cols:2, explain:`ช่องตัวเลขห่างกัน ${Math.min(h, 12 - h)} ช่อง ช่องละ 30° = ${30 * Math.min(h, 12 - h)}° เป็น${t}`};
+}
+function timeQ(){
+  const t = pick(["มุมฉาก", "มุมตรง", "มุมแหลม", "มุมป้าน"]), hs = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+  const good = hs.filter(h => clockType(h) === t), bad = shuffle(hs.filter(h => clockType(h) !== t));
+  const r = pick(good) + ":00 น.", o = uniq4(r, bad.map(h => h + ":00 น."));
+  return {tag:"เวลาไหน", html:`🕐 เวลาใดที่เข็มยาวกับเข็มสั้นทำ<b>${t}</b>`, options:o, answer:o.indexOf(r), cols:2, explain:`เวลาที่ทำ${t}: ${good.map(h => h + ":00").join(", ")}`};
+}
+const SHAPES = [
+  {n:"รูปสี่เหลี่ยมมุมฉาก", p:[[0,0],[5,0],[5,3],[0,3]]}, {n:"รูปสี่เหลี่ยมคางหมู", p:[[0,0],[6,0],[4,3],[0,3]]}, {n:"รูปสี่เหลี่ยมด้านขนาน", p:[[0,0],[5,0],[7,3],[2,3]]},
+  {n:"รูปสี่เหลี่ยมคางหมู", p:[[0,0],[7,0],[5,3],[2,3]]}, {n:"รูปว่าว", p:[[3,0],[6,2],[3,4],[0,2]]}, {n:"รูปสามเหลี่ยม", p:[[0,0],[6,0],[2,4]]},
+  {n:"รูปห้าเหลี่ยม", p:[[0,0],[4,0],[4,3],[2,5],[0,3]]}, {n:"รูปสามเหลี่ยม", p:[[0,0],[5,0],[0,4]]}, {n:"รูปสี่เหลี่ยม", p:[[0,0],[6,0],[6,2],[1,4]]}
+];
+const vtype = (P, i) => { const a = P[(i + P.length - 1) % P.length], b = P[i], c = P[(i + 1) % P.length], d = (a[0] - b[0]) * (c[0] - b[0]) + (a[1] - b[1]) * (c[1] - b[1]); return d === 0 ? "มุมฉาก" : d > 0 ? "มุมแหลม" : "มุมป้าน"; };
+function shapeSVG(S, mark){
+  const s = 38, X = p => 30 + p[0] * s, Y = p => 225 - p[1] * s;
+  let g = `<svg class="ang" viewBox="0 0 340 250">`;
+  for (let x = 0; x <= 8; x++) for (let y = 0; y <= 5; y++) g += `<circle cx="${X([x, y])}" cy="${Y([x, y])}" r="2" class="gd"/>`;
+  g += `<polygon points="${S.map(p => X(p) + "," + Y(p)).join(" ")}" class="shp"/>`;
+  if (mark != null){ const P = S, b = P[mark], a = P[(mark + P.length - 1) % P.length], c = P[(mark + 1) % P.length], V = [X(b), Y(b)];
+    const d1 = Math.atan2(-(Y(a) - V[1]), X(a) - V[0]) / D2R, d2 = Math.atan2(-(Y(c) - V[1]), X(c) - V[0]) / D2R;
+    const [s1, s2] = norm(d2 - d1) <= 180 ? [d1, d2] : [d2, d1];
+    g += `<path d="M${f1(V[0])},${f1(V[1])} L${f1(PT(V, s1, 26)[0])},${f1(PT(V, s1, 26)[1])} ${arcD(V, s1, s2, 26).replace(/^M[^A]*/, "")} Z" class="wedge"/><path d="${arcD(V, s1, s2, 26)}" class="arc"/>`; }
+  return g + `</svg>`;
+}
+const flip = P => { const mx = Math.max(...P.map(p => p[0])); return Math.random() < .5 ? P : P.map(p => [mx - p[0], p[1]]).reverse(); };
+function shapeQ(){
+  const S = pick(SHAPES), P = flip(S.p), i = rand(0, P.length - 1), t = vtype(P, i);
+  return {tag:"มุมในรูป", html:shapeSVG(P, i) + `มุมที่ระบายใน${S.n}เป็นมุมชนิดใด`, options:T4.slice(0, 3), answer:T4.indexOf(t), cols:3, explain:`ใช้มุมกระดาษเทียบ (หรือดูจากจุดบนตาราง) มุมนี้${WHY[t]} เป็น${t}`};
+}
+function cntQ(){
+  const S = pick(SHAPES), P = flip(S.p), c = P.filter((_, i) => vtype(P, i) === "มุมฉาก").length, r = c + " มุม", o = uniq4(r, ["0 มุม", "1 มุม", "2 มุม", "3 มุม", "4 มุม"]);
+  return {tag:"นับมุมฉาก", html:shapeSVG(P) + `${S.n}นี้มี<b>มุมฉาก</b>กี่มุม`, options:o.sort(), answer:o.sort().indexOf(r), cols:4, explain:`มุมฉากคือมุมที่เส้นตั้งฉากกันเป็นมุมเหมือนมุมกระดาษ รูปนี้มี ${c} มุม`};
+}
+const GEN = {CLS:clsQ, CLOCK:clockQ, TIME:timeQ, SHAPE:shapeQ, CNT:cntQ};
+KIT.mount({
+  key:"a4-3-clock", title:"นักสืบมุมรอบตัว", subtitle:"คณิตศาสตร์ ป.4 · บทที่ 8 มุม · 8.3 มุมฉาก มุมตรง มุมแหลม และมุมป้าน",
+  heroHTML:"ใช้<em>มุมกระดาษ</em> สืบหาชนิดของมุม 📄", heroDesc:"เทียบมุมกับมุมฉากของกระดาษ ดูเข็มนาฬิกา หมุนประตูให้เป็นมุมที่ต้องการ และหามุมในรูปเรขาคณิต",
+  progIcon:"🔎",
+  howto:["กด 📄 วางมุมกระดาษเทียบ เพื่อดูว่ามุมเล็กกว่า เท่ากับ หรือใหญ่กว่ามุมฉาก","หมุนแขน: ลากที่ปลายแขนสีน้ำเงิน (หรือกดปุ่ม ◀ ▶) แล้วกดตรวจ","นาฬิกา: นับช่องตัวเลข ช่องละ 30°"],
+  note:"มุมแหลม < มุมฉาก · มุมฉาก = 90° (เหมือนมุมกระดาษ) · มุมฉาก < มุมป้าน < มุมตรง · มุมตรง = 180° แขนเป็นเส้นตรงเดียวกัน",
+  levels:{
+    1:{pill:N+" คดี", color:"var(--green)", desc:"มุมแหลม มุมฉาก มุมป้าน และนาฬิกา"},
+    2:{pill:N+" คดี", color:"var(--blue)", desc:"เพิ่มมุมตรง มุมในรูปเรขาคณิต และเวลาที่ทำมุม"},
+    3:{pill:N+" คดี", color:"var(--purple)", desc:"นับมุมฉากในรูป และภารกิจผสม"}
+  },
+  classroom:{gen: lv => (lv === 1 ? pick([clsQ, clockQ]) : pick([clsQ, clockQ, timeQ, shapeQ, cntQ]))(lv)},
+  play(level, ctx){
+    let idx = 0;
+    const done = () => { idx++; ctx.progress(idx, N); next(); };
+    const lbl = () => `คดีที่ ${idx + 1} จาก ${N}`;
+    function next(){
+      if (idx >= N){ ctx.finish({targetSec: 210}); return; }
+      const k = PLAN[level][idx];
+      if (k === "ROT") return rot();
+      const q = GEN[k](level);
+      KIT.mcq(ctx, ctx.stage, {label:lbl() + " · " + q.tag, html:q.html, options:q.options, answer:q.answer, cols:q.cols || 1, explain:q.explain, onNext:done});
+      const pb = ctx.stage.querySelector(".paperbtn"); if (pb) pb.onclick = () => { ctx.stage.querySelector(".cmp").classList.toggle("on"); KIT.sfx.tap(); };
+    }
+    function rot(){
+      const opts = level === 1 ? T4.slice(0, 3) : T4, t = pick(opts), STORY = {"มุมแหลม":"🚪 แง้มประตูนิดเดียว ให้เป็น<b>มุมแหลม</b>", "มุมฉาก":"📐 ตั้งแขนให้เป็น<b>มุมฉาก</b>พอดี", "มุมป้าน":"📖 กางหนังสือให้เป็น<b>มุมป้าน</b>", "มุมตรง":"📏 กางแขนให้เป็น<b>มุมตรง</b>"};
+      let a = t === "มุมแหลม" ? 130 : t === "มุมป้าน" ? 40 : pick([40, 130]);
+      const V = [170, 200], b = 0;
+      ctx.stage.innerHTML = `<div class="qcard"><div class="qlabel">${lbl()} · หมุนแขน</div><div class="qtext">${STORY[t]}</div></div><div class="cmp" id="cmp"><div id="bd"></div></div>
+        <div class="row"><button class="btn ghost" type="button" id="l">◀</button><button class="btn small ghost" type="button" id="pp">📄 มุมกระดาษ</button><button class="btn ghost" type="button" id="r">▶</button></div><div class="row"><button class="btn" type="button" id="ok">ตรวจ</button></div>`;
+      const $ = s => ctx.stage.querySelector(s);
+      const paint = () => { $("#bd").innerHTML = angSVG({W:340, H:250, V, rays:[{deg:b, len:140}, {deg:a, len:140, cls:"hi"}], arcs:[{a1:b, a2:a, r:30, fill:true, sq:false}],
+        extra:() => { const e = PT(V, a, 140); return `<g class="pp">${paperSq(V, b)}</g><circle cx="${f1(e[0])}" cy="${f1(e[1])}" r="14" class="knob"/>`; }}); };
+      paint();
+      const set = d => { if (check.locked()) return; a = Math.max(5, Math.min(180, Math.round(d / 5) * 5)); paint(); };
+      const check = twoTry(ctx, {q:"หมุนแขนให้เป็น" + t, a:t + " " + WHY[t], done, okMsg:`ใช่เลย! นี่คือ${t} ${WHY[t]} 🔎`});
+      $("#l").onclick = () => { set(a + 5); KIT.sfx.tap(); }; $("#r").onclick = () => { set(a - 5); KIT.sfx.tap(); };
+      $("#pp").onclick = () => { $("#cmp").classList.toggle("on"); KIT.sfx.tap(); };
+      let drag = false; const bd = $("#bd");
+      const at = e => { const sv = bd.querySelector("svg"), m = sv.getScreenCTM(); if (!m) return; const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(m.inverse()); let d = Math.atan2(V[1] - p.y, p.x - V[0]) / D2R; if (d < -90) d = 180; if (d < 0) d = 5; set(d); };
+      bd.onpointerdown = e => { drag = true; bd.setPointerCapture && bd.setPointerCapture(e.pointerId); at(e); };
+      bd.onpointermove = e => { if (drag) at(e); }; bd.onpointerup = bd.onpointercancel = () => { drag = false; };
+      $("#ok").onclick = () => { if (check.locked()) return; const got = angType(a); check(got === t, `ตอนนี้เป็น${got} ${t === "มุมฉาก" ? "ใช้มุมกระดาษเทียบให้พอดี" : WHY[t] ? t + WHY[t] : ""}`); };
+    }
+    ctx.progress(0, N); ctx.say("หยิบมุมกระดาษ ออกสืบกัน!");
+    next();
+  }
+});
+
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ร้านพิซซ่าวงกลม · พื้นที่วงกลม ป.6</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css">
+<style>
+.ang,.fig{display:block;width:100%;max-width:440px;box-sizing:border-box;height:auto;margin:8px auto;background:#fff;border-radius:18px;border:3px solid var(--line,#E5E7EB)}
+.fig{max-height:150px}
+.ang .ry,.fig .ry{stroke:#1F2937;stroke-width:4;stroke-linecap:round}
+.ang .ry.hi{stroke:#2563EB;stroke-width:5}
+.ang .ry.ghost{stroke:#94A3B8;stroke-dasharray:6 6}
+.ah{fill:none;stroke:#1F2937;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.dt{fill:#E11D48;stroke:#fff;stroke-width:2}
+.pn{font:700 20px Mali,sans-serif;fill:#0F172A}
+.arc{fill:none;stroke:#F97316;stroke-width:4}
+.arc.b{stroke:#2563EB}.arc.g{stroke:#16A34A}.arc.p{stroke:#9333EA}
+.wedge{fill:rgba(249,115,22,.22)}.wedge.b{fill:rgba(37,99,235,.18)}.wedge.g{fill:rgba(22,163,74,.2)}.wedge.p{fill:rgba(147,51,234,.18)}
+.al{font:700 17px Mali,sans-serif;fill:#C2410C}
+.al.b{fill:#1D4ED8}.al.g{fill:#15803D}.al.p{fill:#7E22CE}
+.nt{display:inline-flex;flex-direction:column;align-items:stretch;line-height:1;vertical-align:-.1em;margin:0 .1em}
+.nt svg{width:100%;height:.5em;overflow:visible;margin-bottom:2px}
+.nt svg line,.nt svg path{stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.prot .pbody{fill:rgba(186,230,253,.55);stroke:#0284C7;stroke-width:2}
+.prot .tk{stroke:#0369A1;stroke-width:1}.prot .tk.big{stroke-width:2}
+.prot .sc{font:700 11px sans-serif}.prot .sc.out{fill:#0C4A6E}.prot .sc.in{fill:#DC2626;font-size:10px}
+.prot .pbase{stroke:#0284C7;stroke-width:2}.prot .pc{fill:#0284C7}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.tapdot{fill:transparent;cursor:pointer}
+.choice small{display:block;font-size:.8em;font-weight:600;color:#64748B}
+.cir{display:block;width:100%;max-width:380px;box-sizing:border-box;height:auto;margin:8px auto;background:#fff;border-radius:18px;border:3px solid var(--line,#E5E7EB)}
+.cir .ring{fill:rgba(134,182,240,.18);stroke:#1E3A8A;stroke-width:4}
+.cir .ring.hl{stroke:#E11D48;stroke-width:7}
+.cir .ring.pz{fill:#FCD34D;stroke:#B45309;stroke-width:8}
+.cir .seg{stroke:#334155;stroke-width:4;stroke-linecap:round}
+.cir .seg.hl{stroke:#E11D48;stroke-width:6}
+.cir .seg.sel{stroke:#2563EB;stroke-width:7}
+.cir .seg.ok{stroke:#16A34A;stroke-width:7}
+.cir .seghit{stroke:transparent;stroke-width:26;cursor:pointer}
+.cir .ept{fill:#334155}
+.cir .ctr{fill:#E11D48}
+.cir .clab{font:700 17px Mali,sans-serif;fill:#0F172A}
+.big{font-size:1.5em}
+.pi{display:inline-block;background:#EDE9FE;color:#5B21B6;border-radius:8px;padding:0 6px;font-size:.85em}
+.cir .pep{fill:#DC2626;opacity:.85}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:center;margin-bottom:6px}
+.two .cir{width:100%;margin:2px 0}
+.cir .ring.path{fill:#D6D3D1;stroke:#78716C}
+.cir .ring.pond{fill:#7DD3FC;stroke:#0369A1}
+.cir .sh{fill:#A78BFA;stroke:#5B21B6;stroke-width:3}
+.cir .ring.wh{fill:#fff}
+.cir .plab{font-size:26px;paint-order:stroke;stroke:#fff;stroke-width:5px}
+
+</style>
+</head>
+<body>
+<script src="kit.js"></script>
+<script>
+(function(){
+const {rand, pick, shuffle, gcd} = KIT;
+const uniq4 = (right, cands) => { const o = [right]; for (const c of cands) if (o.length < 4 && c != null && c !== "" && !o.includes(c)) o.push(c); return shuffle(o); };
+/* ---------- angle library (ป.4 บทที่ 8 มุม) ---------- */
+const D2R = Math.PI / 180;
+const f1 = n => (+n).toFixed(1);
+const PT = (V, deg, r) => [V[0] + r * Math.cos(deg * D2R), V[1] - r * Math.sin(deg * D2R)];
+const norm = d => ((d % 360) + 360) % 360;
+/* arc from a1 counter-clockwise to a2 (math degrees) */
+function arcD(V, a1, a2, r){
+  const sw = norm(a2 - a1), p1 = PT(V, a1, r), p2 = PT(V, a1 + sw, r);
+  return `M${f1(p1[0])},${f1(p1[1])} A${r},${r} 0 ${sw > 180 ? 1 : 0} 0 ${f1(p2[0])},${f1(p2[1])}`;
+}
+function arrowHead(at, deg, s = 11){
+  const a = PT(at, deg + 150, s), b = PT(at, deg - 150, s);
+  return `<path d="M${f1(a[0])},${f1(a[1])} L${f1(at[0])},${f1(at[1])} L${f1(b[0])},${f1(b[1])}" class="ah"/>`;
+}
+function dotLabel(p, name, away){
+  const q = PT(p, away, 17);
+  return `<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="5" class="dt"/>` + (name ? `<text x="${f1(q[0])}" y="${f1(q[1] + 6)}" class="pn" text-anchor="middle">${name}</text>` : "");
+}
+/* one angle (or several rays) at a vertex.
+   o: {V, rays:[{deg, len, name, arrow}], arcs:[{a1, a2, r, cls, lab}], vname, W, H, cls} */
+function angSVG(o){
+  const W = o.W || 360, H = o.H || 240, V = o.V || [W / 2, H - 50];
+  let g = `<svg class="ang ${o.cls || ""}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  if (o.under) g += o.under(V);
+  for (const A of o.arcs || []){
+    const sw = norm(A.a2 - A.a1);
+    if (A.fill) { const p1 = PT(V, A.a1, A.r); g += `<path d="M${f1(V[0])},${f1(V[1])} L${f1(p1[0])},${f1(p1[1])} ${arcD(V, A.a1, A.a2, A.r).replace(/^M[^A]*/, "")} Z" class="wedge ${A.cls || ""}"/>`; }
+    if (Math.abs(sw - 90) < .01 && A.sq !== false){ const r = 18, a = PT(V, A.a1, r), b = PT(V, A.a1 + 45, r * Math.SQRT2), c = PT(V, A.a2, r); g += `<path d="M${f1(a[0])},${f1(a[1])} L${f1(b[0])},${f1(b[1])} L${f1(c[0])},${f1(c[1])}" class="arc ${A.cls || ""}"/>`; }
+    else g += `<path d="${arcD(V, A.a1, A.a2, A.r)}" class="arc ${A.cls || ""}"/>`;
+    if (A.lab){ const m = PT(V, A.a1 + sw / 2, A.r + (A.lr || 18)); g += `<text x="${f1(m[0])}" y="${f1(m[1] + 6)}" class="al ${A.cls || ""}" text-anchor="middle">${A.lab}</text>`; }
+  }
+  for (const R of o.rays || []){
+    const len = R.len || 120, e = PT(V, R.deg, len);
+    g += `<line x1="${f1(V[0])}" y1="${f1(V[1])}" x2="${f1(e[0])}" y2="${f1(e[1])}" class="ry ${R.cls || ""}"/>`;
+    if (R.arrow !== false) g += arrowHead(e, R.deg);
+    if (R.name) g += dotLabel(PT(V, R.deg, len * (R.at || .72)), R.name, R.deg + 90 * (R.side || 1) * (norm(R.deg) > 90 && norm(R.deg) < 270 ? -1 : 1));
+  }
+  if (o.vname !== undefined){ let mid = 270; if ((o.rays || []).length){ const ds = o.rays.map(r => norm(r.deg)); const sx = ds.reduce((s, d) => s + Math.cos(d * D2R), 0), sy = ds.reduce((s, d) => s + Math.sin(d * D2R), 0); mid = Math.atan2(sy, sx) / D2R + 180; } g += dotLabel(V, o.vname, mid); }
+  if (o.extra) g += o.extra(V);
+  return g + `</svg>`;
+}
+/* line / ray / segment figure. kind: "line" | "ray" | "seg". p first named point (ray starts here), q second */
+function figSVG(kind, n, deg = 0, o = {}){
+  const W = 360, H = 130, C = [W / 2, H / 2], half = 82, p = PT(C, deg + 180, half), q = PT(C, deg, half);
+  let g = `<svg class="fig" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  const ext = 70, a = kind === "line" ? PT(p, deg + 180, ext) : p, b = kind === "seg" ? q : PT(q, deg, ext);
+  g += `<line x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}" class="ry"/>`;
+  if (kind !== "seg") g += arrowHead(b, deg);
+  if (kind === "line") g += arrowHead(a, deg + 180);
+  g += dotLabel(p, n[0], deg + 90) + dotLabel(q, n[1], deg + 90);
+  return g + `</svg>`;
+}
+/* notation: segment AB (bar), ray AB (arrow →), line AB (↔) */
+function nt(kind, s){
+  const bar = kind === "seg" ? `<line x1="2" y1="6" x2="38" y2="6"/>` : kind === "ray" ? `<line x1="2" y1="6" x2="36" y2="6"/><path d="M30,2 L37,6 L30,10"/>` : `<line x1="4" y1="6" x2="36" y2="6"/><path d="M30,2 L37,6 L30,10 M10,2 L3,6 L10,10"/>`;
+  return `<span class="nt"><svg viewBox="0 0 40 12" preserveAspectRatio="none">${bar}</svg>${s}</span>`;
+}
+const KNAME = {seg:"ส่วนของเส้นตรง", ray:"รังสี", line:"เส้นตรง"};
+const angType = d => d < 90 ? "มุมแหลม" : d === 90 ? "มุมฉาก" : d < 180 ? "มุมป้าน" : d === 180 ? "มุมตรง" : "มุมกลับ";
+const TYPES = ["มุมแหลม", "มุมฉาก", "มุมป้าน", "มุมตรง", "มุมกลับ"];
+/* protractor: center V, radius R, flat edge horizontal. outer scale 0 at the left, inner scale 0 at the right */
+function protSVG(V, R, o = {}){
+  let g = `<g class="prot"><path d="M${f1(V[0] - R - 8)},${f1(V[1] + 8)} L${f1(V[0] + R + 8)},${f1(V[1] + 8)} A${R + 8},${R + 8} 0 0 0 ${f1(V[0] - R - 8)},${f1(V[1] + 8)} Z" class="pbody"/>`;
+  for (let d = 0; d <= 180; d++){
+    const L = d % 10 === 0 ? 12 : d % 5 === 0 ? 8 : 4, a = PT(V, d, R), b = PT(V, d, R - L);
+    g += `<line x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}" class="tk${d % 10 ? "" : " big"}"/>`;
+    if (d % 10 === 0){ const t1 = PT(V, d, R - 22), t2 = PT(V, d, R - 40);
+      g += `<text x="${f1(t1[0])}" y="${f1(t1[1] + 4)}" class="sc out" text-anchor="middle">${180 - d}</text><text x="${f1(t2[0])}" y="${f1(t2[1] + 4)}" class="sc in" text-anchor="middle">${d}</text>`; }
+  }
+  g += `<line x1="${f1(V[0] - R)}" y1="${f1(V[1])}" x2="${f1(V[0] + R)}" y2="${f1(V[1])}" class="pbase"/><circle cx="${f1(V[0])}" cy="${f1(V[1])}" r="3.5" class="pc"/>`;
+  return g + `</g>`;
+}
+/* ---------- shared helpers ---------- */
+function nextBtn(ctx, fn, t = "ไปข้อต่อไป ▶"){ const nx = document.createElement("div"); nx.className = "mcq-next"; nx.innerHTML = `<button class="btn" type="button">${t}</button>`; ctx.stage.appendChild(nx); nx.firstChild.onclick = () => { nx.remove(); fn(); }; }
+/* two tries then reveal. o: {q, a, done, okMsg, reveal, onFail, next} -> check(ok, hint) returns "ok" | "retry" | "fail" | "locked" */
+function twoTry(ctx, o){
+  let miss = 0, lock = false;
+  const check = (ok, hint) => {
+    if (lock) return "locked";
+    if (ok){ lock = true; ctx.record({q:o.q, a:o.a, score: miss ? .5 : 1}); ctx.correct(miss ? 50 : 100, o.okMsg); ctx.after(o.wait || 1300, o.done); return "ok"; }
+    miss++;
+    if (miss < 2){ ctx.wrong((hint || "ยังไม่ถูก ลองใหม่อีกครั้ง") + " (เหลืออีก 1 ครั้ง)"); return "retry"; }
+    lock = true; ctx.wrong(null); ctx.record({q:o.q, a:o.a, score:0}); ctx.reveal("📖 เฉลย: " + (o.reveal || o.a));
+    if (o.onFail) o.onFail(); nextBtn(ctx, o.done, o.next); return "fail";
+  };
+  check.locked = () => lock;
+  return check;
+}
+const LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ".split("");
+const pickNames = k => shuffle(LETTERS.slice()).slice(0, k);
+/* ---------- circle library (ป.6 บทที่ 8 วงกลม) ---------- */
+const r2 = x => Math.round(x * 100) / 100;
+/* π choice: 22/7 when the length is a multiple of 7, otherwise 3.14 */
+const usePi = n => n % 7 === 0 ? {t:"22/7", v:22 / 7} : {t:"3.14", v:3.14};
+const fmtN = x => Number.isInteger(x) ? x.toLocaleString() : String(r2(x));
+/* circle picture. o: {W,H,C,R, segs:[{a,b,cls,lab,i}], center, dots:[{p,lab}], fill} angles in math degrees */
+function circSVG(o = {}){
+  const W = o.W || 360, H = o.H || 300, C = o.C || [W / 2, H / 2], R = o.R || 115;
+  let g = `<svg class="cir" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  if (o.under) g += o.under(C, R);
+  g += `<circle cx="${C[0]}" cy="${C[1]}" r="${R}" class="ring ${o.ring || ""}"/>`;
+  for (const s of o.segs || []){
+    const a = s.a === "C" ? C : PT(C, s.a, R), b = s.b === "C" ? C : PT(C, s.b, R);
+    g += `<line x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}" class="seg ${s.cls || ""}"/>`;
+    if (s.tap) g += `<line x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}" class="seghit hitd" data-i="${s.i}"/>`;
+    if (s.lab){ const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1; g += `<text x="${f1(m[0] - dy / L * 16)}" y="${f1(m[1] + dx / L * 16 + 6)}" class="clab" text-anchor="middle">${s.lab}</text>`; }
+    for (const p of [a, b]) if (p !== C) g += `<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="4" class="ept"/>`;
+  }
+  if (o.center !== false) g += `<circle cx="${C[0]}" cy="${C[1]}" r="5" class="ctr"/>` + (o.cname ? `<text x="${C[0] + 8}" y="${C[1] + 20}" class="clab">${o.cname}</text>` : "");
+  if (o.extra) g += o.extra(C, R);
+  return g + `</svg>`;
+}
+const N = 8;
+const PLAN = {1:["AR","AD","AR","PIZZA","AD","AR","HALF","AD"], 2:["AD","HALF","RING","PIZZA","AR","REV","SQC","RING"], 3:["REV","RING","VALUE","SQC","HALF","REV","VALUE","SQC"]};
+const piTag = p => `<span class="pi">π ≈ ${p.t}</span>`;
+const pizza = (lab, R = 110) => circSVG({W:300, H:300, R: R * 1.1, ring:"pz", center:false, extra:(C, r) => [30, 100, 160, 220, 290, 340].map((a, i) => { const p = PT(C, a, r * (.35 + (i % 3) * .18)); return `<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="${r * .1}" class="pep"/>`; }).join("") + `<line x1="${C[0]}" y1="${C[1]}" x2="${C[0] + r}" y2="${C[1]}" class="seg hl"/><circle cx="${C[0]}" cy="${C[1]}" r="5" class="ctr"/><text x="${C[0] + r / 2}" y="${C[1] - 10}" class="clab plab" text-anchor="middle">${lab}</text>`});
+function arQ(){ const r = pick([7, 14, 21, 3.5, 10.5, 5, 10, 20, 4, 6]), p = usePi(r * 2), A = r2(p.v * r * r);
+  return {tag:"หาพื้นที่", html:pizza(fmtN(r) + " นิ้ว") + `พิซซ่ามีรัศมี ${fmtN(r)} นิ้ว ${piTag(p)}<br><b>มีพื้นที่หน้าพิซซ่ากี่ตารางนิ้ว</b>`, answer:A, unit:"ตร.นิ้ว", explain:`พื้นที่ = π × r × r = ${p.t} × ${fmtN(r)} × ${fmtN(r)} = ${fmtN(A)} ตร.นิ้ว`, hint:"พื้นที่วงกลม = π × รัศมี × รัศมี"}; }
+function adQ(){ const d = pick([14, 28, 42, 7, 10, 20, 8, 12]), r = d / 2, p = usePi(d), A = r2(p.v * r * r);
+  return {tag:"หาพื้นที่", html:circSVG({segs:[{a:180, b:0, cls:"hl", lab:d + " ซม."}]}) + `วงกลมมีเส้นผ่านศูนย์กลาง ${d} ซม. ${piTag(p)}<br><b>มีพื้นที่กี่ตารางเซนติเมตร</b>`, answer:A, unit:"ตร.ซม.", explain:`รัศมี = ${d} ÷ 2 = ${fmtN(r)} → พื้นที่ = ${p.t} × ${fmtN(r)} × ${fmtN(r)} = ${fmtN(A)} ตร.ซม.`, hint:"หารัศมีก่อน (เส้นผ่านศูนย์กลาง ÷ 2)"}; }
+function halfQ(){ const r = pick([7, 14, 21, 10, 20, 4]), p = usePi(r * 2), q = Math.random() < .5, A = r2(p.v * r * r / (q ? 4 : 2));
+  const svg = q ? `<svg class="cir" viewBox="0 0 260 260"><path d="M40,220 L40,40 A180,180 0 0 1 220,220 Z" class="ring"/><text x="130" y="244" class="clab" text-anchor="middle">${r} ม.</text></svg>` : `<svg class="cir" viewBox="0 0 300 180"><path d="M40,150 A110,110 0 0 1 260,150 Z" class="ring"/><line x1="150" y1="150" x2="260" y2="150" class="seg hl"/><text x="205" y="172" class="clab" text-anchor="middle">${r} ม.</text></svg>`;
+  return {tag:q ? "เสี้ยววงกลม" : "ครึ่งวงกลม", html:svg + `แปลงดอกไม้เป็นรูป${q ? "หนึ่งในสี่ของวงกลม" : "ครึ่งวงกลม"} รัศมี ${r} ม. ${piTag(p)}<br><b>มีพื้นที่กี่ตารางเมตร</b>`, answer:A, unit:"ตร.ม.", explain:`พื้นที่วงกลมเต็ม = ${p.t} × ${r} × ${r} = ${fmtN(r2(p.v * r * r))} → ${q ? "÷ 4" : "÷ 2"} = ${fmtN(A)} ตร.ม.`, hint:`หาพื้นที่วงกลมเต็มวงก่อน แล้ว${q ? "หาร 4" : "หาร 2"}`}; }
+function ringQ(){ const r = pick([7, 14, 21]), w = pick([7, 14]), R = r + w, A = 22 / 7 * (R * R - r * r);
+  return {tag:"ทางเดินรอบสระ", html:`<svg class="cir" viewBox="0 0 300 300"><circle cx="150" cy="150" r="130" class="ring path"/><circle cx="150" cy="150" r="${130 * r / R}" class="ring pond"/><line x1="150" y1="150" x2="${150 + 130 * r / R}" y2="150" class="seg"/><text x="${150 + 65 * r / R}" y="142" class="clab" text-anchor="middle">${r} ม.</text><text x="${150 + 130 * r / R + 65 * w / R}" y="142" class="clab" text-anchor="middle">${w} ม.</text></svg>` + `สระน้ำกลมรัศมี ${r} ม. มีทางเดินกว้าง ${w} ม. ล้อมรอบ ${piTag({t:"22/7"})}<br><b>ทางเดินมีพื้นที่กี่ตารางเมตร</b>`, answer:A, unit:"ตร.ม.",
+    explain:`วงใหญ่รัศมี ${R}: 22/7 × ${R} × ${R} = ${22 / 7 * R * R} − สระ 22/7 × ${r} × ${r} = ${22 / 7 * r * r} → ${A} ตร.ม.`, hint:"พื้นที่วงกลมใหญ่ (รวมทางเดิน) − พื้นที่สระ"}; }
+function pizzaQ(){ const r = pick([5, 6, 7, 8]), right = "ถาดใหญ่ 1 ถาด", o = ["ถาดเล็ก 2 ถาด", "ถาดใหญ่ 1 ถาด", "ได้เท่ากัน"];
+  return {tag:"เลือกพิซซ่า", html:`<div class="two">${pizza(r + " นิ้ว", 60)}${pizza(2 * r + " นิ้ว", 120)}</div>ถาดเล็กรัศมี ${r} นิ้ว · ถาดใหญ่รัศมี ${2 * r} นิ้ว<br>ซื้อ<b>ถาดเล็ก 2 ถาด</b> หรือ<b>ถาดใหญ่ 1 ถาด</b> ได้พิซซ่ามากกว่า`, options:o, answer:1, cols:1,
+    explain:`ถาดเล็ก π × ${r} × ${r} = ${r * r}π (2 ถาด = ${2 * r * r}π) · ถาดใหญ่ π × ${2 * r} × ${2 * r} = ${4 * r * r}π → รัศมี 2 เท่า พื้นที่ 4 เท่า!`}; }
+function revQ(){ const r = pick([7, 14, 21, 28, 35]), A = 22 / 7 * r * r;
+  return {tag:"คิดย้อนกลับ", html:circSVG({ring:"hl"}) + `วงกลมมีพื้นที่ ${A.toLocaleString()} ตร.ซม. ${piTag({t:"22/7"})}<br><b>รัศมียาวกี่ ซม.</b>`, answer:r, unit:"ซม.", explain:`r × r = ${A} × 7/22 = ${r * r} → r = ${r} ซม. (เพราะ ${r} × ${r} = ${r * r})`, hint:"พื้นที่ ÷ π = r × r แล้วหาจำนวนที่คูณตัวเองได้เท่านั้น"}; }
+function sqcQ(){ const s = pick([14, 28, 42]), r = s / 2, A = s * s - 22 / 7 * r * r;
+  return {tag:"ส่วนที่แรเงา", html:`<svg class="cir" viewBox="0 0 240 240"><rect x="20" y="20" width="200" height="200" class="sh"/><circle cx="120" cy="120" r="100" class="ring wh"/><text x="120" y="16" class="clab" text-anchor="middle">${s} ซม.</text></svg>` + `วงกลมอยู่ในรูปสี่เหลี่ยมจัตุรัสยาวด้านละ ${s} ซม. พอดี ${piTag({t:"22/7"})}<br><b>ส่วนที่แรเงามีพื้นที่กี่ตร.ซม.</b>`, answer:A, unit:"ตร.ซม.", explain:`จัตุรัส ${s} × ${s} = ${s * s} − วงกลม 22/7 × ${r} × ${r} = ${22 / 7 * r * r} → ${A} ตร.ซม.`, hint:"พื้นที่สี่เหลี่ยม − พื้นที่วงกลม (รัศมี = ด้าน ÷ 2)"}; }
+function valueQ(){ const a = {r:7, price:pick([99, 119, 129])}, b = {r:14, price:pick([299, 349, 399, 459])}, pa = a.price / (22 / 7 * 49), pb = b.price / (22 / 7 * 196), right = pa < pb ? "ถาดกลาง" : "ถาดใหญ่", o = ["ถาดกลาง", "ถาดใหญ่"];
+  return {tag:"คุ้มกว่า", html:`<div class="two">${pizza("7 นิ้ว", 60)}${pizza("14 นิ้ว", 120)}</div>ถาดกลางรัศมี 7 นิ้ว ราคา ${a.price} บาท · ถาดใหญ่รัศมี 14 นิ้ว ราคา ${b.price} บาท<br>ถาดไหน<b>คุ้มกว่า</b> (ราคาต่อตารางนิ้วถูกกว่า)`, options:o, answer:o.indexOf(right), cols:2,
+    explain:`ถาดกลาง 154 ตร.นิ้ว → ${r2(pa)} บาท/ตร.นิ้ว · ถาดใหญ่ 616 ตร.นิ้ว (4 เท่า) → ${r2(pb)} บาท/ตร.นิ้ว · ${right}คุ้มกว่า`}; }
+const GEN = {AR:arQ, AD:adQ, HALF:halfQ, RING:ringQ, PIZZA:pizzaQ, REV:revQ, SQC:sqcQ, VALUE:valueQ};
+KIT.mount({
+  key:"c6-4-area", title:"ร้านพิซซ่าวงกลม", subtitle:"คณิตศาสตร์ ป.6 · บทที่ 8 วงกลม · 8.4 พื้นที่ของวงกลม",
+  heroHTML:"คิด<em>พื้นที่วงกลม</em> เลือกพิซซ่าให้คุ้ม 🍕", heroDesc:"พื้นที่วงกลม = π × รัศมี × รัศมี ใช้หาพื้นที่พิซซ่า แปลงดอกไม้ครึ่งวงกลม ทางเดินรอบสระ และตัดสินว่าซื้อแบบไหนคุ้มกว่า",
+  progIcon:"🍕",
+  howto:["ถ้าโจทย์ให้เส้นผ่านศูนย์กลาง หารัศมีก่อน","ใช้ π ตามที่โจทย์บอก (22/7 หรือ 3.14) พิมพ์ทศนิยมได้","ส่วนที่แรเงา/ทางเดิน = รูปใหญ่ − รูปเล็ก"],
+  note:"พื้นที่วงกลม = π × r × r · ครึ่งวงกลม = ÷ 2 · หนึ่งในสี่ = ÷ 4 · รัศมีเพิ่ม 2 เท่า พื้นที่เพิ่ม 4 เท่า",
+  levels:{
+    1:{pill:N+" ถาด", color:"var(--green)", desc:"พื้นที่จากรัศมีและเส้นผ่านศูนย์กลาง"},
+    2:{pill:N+" ถาด", color:"var(--blue)", desc:"ครึ่งวงกลม ทางเดินรอบสระ ส่วนที่แรเงา"},
+    3:{pill:N+" ถาด", color:"var(--purple)", desc:"คิดย้อนหารัศมี และเลือกซื้อให้คุ้ม"}
+  },
+  classroom:{gen: lv => { const q = (lv === 1 ? pick([arQ, adQ, pizzaQ]) : lv === 2 ? pick([halfQ, ringQ, pizzaQ, sqcQ]) : pick([revQ, valueQ, sqcQ, ringQ]))(); if (q.options) return q; const r = fmtN(q.answer), o = uniq4(r, [r2(q.answer * 2), r2(q.answer / 2), r2(q.answer + 22), r2(q.answer * 4)].map(fmtN)); return Object.assign(q, {options:o.map(x => x + " " + q.unit), answer:o.indexOf(r), cols:2}); }},
+  play(level, ctx){
+    let idx = 0;
+    const done = () => { idx++; ctx.progress(idx, N); next(); };
+    const lbl = () => `ถาดที่ ${idx + 1} จาก ${N}`;
+    function next(){
+      if (idx >= N){ ctx.finish({targetSec: 300}); return; }
+      const q = GEN[PLAN[level][idx]]();
+      if (q.options) return KIT.mcq(ctx, ctx.stage, {label:lbl() + " · " + q.tag, html:q.html, options:q.options, answer:q.answer, cols:q.cols || 1, explain:q.explain, onNext:done});
+      KIT.keypad(ctx, ctx.stage, {label:lbl() + " · " + q.tag, html:q.html, answer:q.answer, unit:q.unit, decimal:true, explain:q.explain, hint:q.hint, onNext:done});
+    }
+    ctx.progress(0, N); ctx.say("ร้านเปิดแล้ว! อบพิซซ่ากัน");
+    next();
+  }
+});
+
+})();
+</script>
+</body>
+</html>

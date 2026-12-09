@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ตรวจรูปมุมฉาก · ชนิดและสมบัติรูปสี่เหลี่ยมมุมฉาก ป.4</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css">
+<style>
+.ang,.fig{display:block;width:100%;max-width:440px;box-sizing:border-box;height:auto;margin:8px auto;background:#fff;border-radius:18px;border:3px solid var(--line,#E5E7EB)}
+.fig{max-height:150px}
+.ang .ry,.fig .ry{stroke:#1F2937;stroke-width:4;stroke-linecap:round}
+.ang .ry.hi{stroke:#2563EB;stroke-width:5}
+.ang .ry.ghost{stroke:#94A3B8;stroke-dasharray:6 6}
+.ah{fill:none;stroke:#1F2937;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.dt{fill:#E11D48;stroke:#fff;stroke-width:2}
+.pn{font:700 20px Mali,sans-serif;fill:#0F172A}
+.arc{fill:none;stroke:#F97316;stroke-width:4}
+.arc.b{stroke:#2563EB}.arc.g{stroke:#16A34A}.arc.p{stroke:#9333EA}
+.wedge{fill:rgba(249,115,22,.22)}.wedge.b{fill:rgba(37,99,235,.18)}.wedge.g{fill:rgba(22,163,74,.2)}.wedge.p{fill:rgba(147,51,234,.18)}
+.al{font:700 17px Mali,sans-serif;fill:#C2410C}
+.al.b{fill:#1D4ED8}.al.g{fill:#15803D}.al.p{fill:#7E22CE}
+.nt{display:inline-flex;flex-direction:column;align-items:stretch;line-height:1;vertical-align:-.1em;margin:0 .1em}
+.nt svg{width:100%;height:.5em;overflow:visible;margin-bottom:2px}
+.nt svg line,.nt svg path{stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.prot .pbody{fill:rgba(186,230,253,.55);stroke:#0284C7;stroke-width:2}
+.prot .tk{stroke:#0369A1;stroke-width:1}.prot .tk.big{stroke-width:2}
+.prot .sc{font:700 11px sans-serif}.prot .sc.out{fill:#0C4A6E}.prot .sc.in{fill:#DC2626;font-size:10px}
+.prot .pbase{stroke:#0284C7;stroke-width:2}.prot .pc{fill:#0284C7}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.tapdot{fill:transparent;cursor:pointer}
+.choice small{display:block;font-size:.8em;font-weight:600;color:#64748B}
+.qd{display:block;width:100%;max-width:440px;box-sizing:border-box;height:auto;margin:8px auto;background:#fff;border-radius:18px;border:3px solid var(--line,#E5E7EB)}
+.qd .gd{fill:#CBD5E1}
+.qd .shp{fill:rgba(134,182,240,.35);stroke:#1E3A8A;stroke-width:3.5;stroke-linejoin:round}
+.qd .shp.o{fill:rgba(242,166,90,.3);stroke:#C2410C}
+.qd .shp.g{fill:rgba(127,211,154,.35);stroke:#15803D}
+.qd .dim{font:700 16px Mali,sans-serif;fill:#0F172A}
+.qd .hl{stroke:#E11D48;stroke-width:3;stroke-dasharray:7 5;fill:none}
+.qd .dg{stroke:#9333EA;stroke-width:3;stroke-dasharray:6 5}
+.big{font-size:1.5em}
+.qd .tick{stroke:#E11D48;stroke-width:3}
+.qd .rmk{fill:none;stroke:#E11D48;stroke-width:2.5}
+.qd.dim{max-height:300px}
+.qd .dim{font:700 17px Mali,sans-serif;fill:#0F172A}
+.qd .dim.dl{fill:#7E22CE}
+.qd .hlt2{fill:#E11D48}
+.qd .rmk2{fill:none;stroke:#E11D48;stroke-width:2}
+.qd .win{fill:#E0F2FE;stroke:#0369A1;stroke-width:3}
+.qd.sqg .gd{display:none}
+.qd .gl{stroke:#CBD5E1;stroke-width:1.5}
+.qd .hitp{fill:transparent;cursor:pointer}
+.qd .cn{fill:#E11D48;stroke:#fff;stroke-width:2}
+.meter{text-align:center;font-weight:700;color:#475569;min-height:1.4em}
+.obj{display:block;max-width:460px;margin:4px auto 10px;background:#FEF3C7;border:2px dashed #F59E0B;border-radius:14px;padding:8px 14px}
+.steps{max-width:560px;margin:8px auto;padding-left:28px;font-weight:700;line-height:1.6}
+.steps li{background:#fff;border:2px solid #CBD5E1;border-radius:10px;padding:4px 10px;margin:4px 0}
+.steps li.ph{list-style:none;color:#94A3B8;text-align:center;border-style:dashed}
+.choice.stp{font-size:1rem;text-align:left;padding:10px 14px}
+.choice.stp:disabled{opacity:.3}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:560px;margin:8px auto}
+.tile{background:#fff;border:3px solid #E5E7EB;border-radius:16px;padding:4px;cursor:pointer}
+.tile.on{border-color:#2563EB;background:#EFF6FF;box-shadow:0 0 0 3px #BFDBFE}
+.tile.good{outline:4px solid #22C55E}
+.tile .qd.mini{width:100%;margin:0;border:none}
+.tile small{display:block;font-weight:700;color:#334155;font-size:.8rem}
+.qd .dg{stroke:#9333EA;stroke-width:3;stroke-dasharray:6 5}
+
+</style>
+</head>
+<body>
+<script src="kit.js"></script>
+<script>
+(function(){
+const {rand, pick, shuffle, gcd} = KIT;
+const uniq4 = (right, cands) => { const o = [right]; for (const c of cands) if (o.length < 4 && c != null && c !== "" && !o.includes(c)) o.push(c); return shuffle(o); };
+/* ---------- angle library (ป.4 บทที่ 8 มุม) ---------- */
+const D2R = Math.PI / 180;
+const f1 = n => (+n).toFixed(1);
+const PT = (V, deg, r) => [V[0] + r * Math.cos(deg * D2R), V[1] - r * Math.sin(deg * D2R)];
+const norm = d => ((d % 360) + 360) % 360;
+/* arc from a1 counter-clockwise to a2 (math degrees) */
+function arcD(V, a1, a2, r){
+  const sw = norm(a2 - a1), p1 = PT(V, a1, r), p2 = PT(V, a1 + sw, r);
+  return `M${f1(p1[0])},${f1(p1[1])} A${r},${r} 0 ${sw > 180 ? 1 : 0} 0 ${f1(p2[0])},${f1(p2[1])}`;
+}
+function arrowHead(at, deg, s = 11){
+  const a = PT(at, deg + 150, s), b = PT(at, deg - 150, s);
+  return `<path d="M${f1(a[0])},${f1(a[1])} L${f1(at[0])},${f1(at[1])} L${f1(b[0])},${f1(b[1])}" class="ah"/>`;
+}
+function dotLabel(p, name, away){
+  const q = PT(p, away, 17);
+  return `<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="5" class="dt"/>` + (name ? `<text x="${f1(q[0])}" y="${f1(q[1] + 6)}" class="pn" text-anchor="middle">${name}</text>` : "");
+}
+/* one angle (or several rays) at a vertex.
+   o: {V, rays:[{deg, len, name, arrow}], arcs:[{a1, a2, r, cls, lab}], vname, W, H, cls} */
+function angSVG(o){
+  const W = o.W || 360, H = o.H || 240, V = o.V || [W / 2, H - 50];
+  let g = `<svg class="ang ${o.cls || ""}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  if (o.under) g += o.under(V);
+  for (const A of o.arcs || []){
+    const sw = norm(A.a2 - A.a1);
+    if (A.fill) { const p1 = PT(V, A.a1, A.r); g += `<path d="M${f1(V[0])},${f1(V[1])} L${f1(p1[0])},${f1(p1[1])} ${arcD(V, A.a1, A.a2, A.r).replace(/^M[^A]*/, "")} Z" class="wedge ${A.cls || ""}"/>`; }
+    if (Math.abs(sw - 90) < .01 && A.sq !== false){ const r = 18, a = PT(V, A.a1, r), b = PT(V, A.a1 + 45, r * Math.SQRT2), c = PT(V, A.a2, r); g += `<path d="M${f1(a[0])},${f1(a[1])} L${f1(b[0])},${f1(b[1])} L${f1(c[0])},${f1(c[1])}" class="arc ${A.cls || ""}"/>`; }
+    else g += `<path d="${arcD(V, A.a1, A.a2, A.r)}" class="arc ${A.cls || ""}"/>`;
+    if (A.lab){ const m = PT(V, A.a1 + sw / 2, A.r + (A.lr || 18)); g += `<text x="${f1(m[0])}" y="${f1(m[1] + 6)}" class="al ${A.cls || ""}" text-anchor="middle">${A.lab}</text>`; }
+  }
+  for (const R of o.rays || []){
+    const len = R.len || 120, e = PT(V, R.deg, len);
+    g += `<line x1="${f1(V[0])}" y1="${f1(V[1])}" x2="${f1(e[0])}" y2="${f1(e[1])}" class="ry ${R.cls || ""}"/>`;
+    if (R.arrow !== false) g += arrowHead(e, R.deg);
+    if (R.name) g += dotLabel(PT(V, R.deg, len * (R.at || .72)), R.name, R.deg + 90 * (R.side || 1) * (norm(R.deg) > 90 && norm(R.deg) < 270 ? -1 : 1));
+  }
+  if (o.vname !== undefined){ let mid = 270; if ((o.rays || []).length){ const ds = o.rays.map(r => norm(r.deg)); const sx = ds.reduce((s, d) => s + Math.cos(d * D2R), 0), sy = ds.reduce((s, d) => s + Math.sin(d * D2R), 0); mid = Math.atan2(sy, sx) / D2R + 180; } g += dotLabel(V, o.vname, mid); }
+  if (o.extra) g += o.extra(V);
+  return g + `</svg>`;
+}
+/* line / ray / segment figure. kind: "line" | "ray" | "seg". p first named point (ray starts here), q second */
+function figSVG(kind, n, deg = 0, o = {}){
+  const W = 360, H = 130, C = [W / 2, H / 2], half = 82, p = PT(C, deg + 180, half), q = PT(C, deg, half);
+  let g = `<svg class="fig" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  const ext = 70, a = kind === "line" ? PT(p, deg + 180, ext) : p, b = kind === "seg" ? q : PT(q, deg, ext);
+  g += `<line x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}" class="ry"/>`;
+  if (kind !== "seg") g += arrowHead(b, deg);
+  if (kind === "line") g += arrowHead(a, deg + 180);
+  g += dotLabel(p, n[0], deg + 90) + dotLabel(q, n[1], deg + 90);
+  return g + `</svg>`;
+}
+/* notation: segment AB (bar), ray AB (arrow →), line AB (↔) */
+function nt(kind, s){
+  const bar = kind === "seg" ? `<line x1="2" y1="6" x2="38" y2="6"/>` : kind === "ray" ? `<line x1="2" y1="6" x2="36" y2="6"/><path d="M30,2 L37,6 L30,10"/>` : `<line x1="4" y1="6" x2="36" y2="6"/><path d="M30,2 L37,6 L30,10 M10,2 L3,6 L10,10"/>`;
+  return `<span class="nt"><svg viewBox="0 0 40 12" preserveAspectRatio="none">${bar}</svg>${s}</span>`;
+}
+const KNAME = {seg:"ส่วนของเส้นตรง", ray:"รังสี", line:"เส้นตรง"};
+const angType = d => d < 90 ? "มุมแหลม" : d === 90 ? "มุมฉาก" : d < 180 ? "มุมป้าน" : d === 180 ? "มุมตรง" : "มุมกลับ";
+const TYPES = ["มุมแหลม", "มุมฉาก", "มุมป้าน", "มุมตรง", "มุมกลับ"];
+/* protractor: center V, radius R, flat edge horizontal. outer scale 0 at the left, inner scale 0 at the right */
+function protSVG(V, R, o = {}){
+  let g = `<g class="prot"><path d="M${f1(V[0] - R - 8)},${f1(V[1] + 8)} L${f1(V[0] + R + 8)},${f1(V[1] + 8)} A${R + 8},${R + 8} 0 0 0 ${f1(V[0] - R - 8)},${f1(V[1] + 8)} Z" class="pbody"/>`;
+  for (let d = 0; d <= 180; d++){
+    const L = d % 10 === 0 ? 12 : d % 5 === 0 ? 8 : 4, a = PT(V, d, R), b = PT(V, d, R - L);
+    g += `<line x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}" class="tk${d % 10 ? "" : " big"}"/>`;
+    if (d % 10 === 0){ const t1 = PT(V, d, R - 22), t2 = PT(V, d, R - 40);
+      g += `<text x="${f1(t1[0])}" y="${f1(t1[1] + 4)}" class="sc out" text-anchor="middle">${180 - d}</text><text x="${f1(t2[0])}" y="${f1(t2[1] + 4)}" class="sc in" text-anchor="middle">${d}</text>`; }
+  }
+  g += `<line x1="${f1(V[0] - R)}" y1="${f1(V[1])}" x2="${f1(V[0] + R)}" y2="${f1(V[1])}" class="pbase"/><circle cx="${f1(V[0])}" cy="${f1(V[1])}" r="3.5" class="pc"/>`;
+  return g + `</g>`;
+}
+/* ---------- shared helpers ---------- */
+function nextBtn(ctx, fn, t = "ไปข้อต่อไป ▶"){ const nx = document.createElement("div"); nx.className = "mcq-next"; nx.innerHTML = `<button class="btn" type="button">${t}</button>`; ctx.stage.appendChild(nx); nx.firstChild.onclick = () => { nx.remove(); fn(); }; }
+/* two tries then reveal. o: {q, a, done, okMsg, reveal, onFail, next} -> check(ok, hint) returns "ok" | "retry" | "fail" | "locked" */
+function twoTry(ctx, o){
+  let miss = 0, lock = false;
+  const check = (ok, hint) => {
+    if (lock) return "locked";
+    if (ok){ lock = true; ctx.record({q:o.q, a:o.a, score: miss ? .5 : 1}); ctx.correct(miss ? 50 : 100, o.okMsg); ctx.after(o.wait || 1300, o.done); return "ok"; }
+    miss++;
+    if (miss < 2){ ctx.wrong((hint || "ยังไม่ถูก ลองใหม่อีกครั้ง") + " (เหลืออีก 1 ครั้ง)"); return "retry"; }
+    lock = true; ctx.wrong(null); ctx.record({q:o.q, a:o.a, score:0}); ctx.reveal("📖 เฉลย: " + (o.reveal || o.a));
+    if (o.onFail) o.onFail(); nextBtn(ctx, o.done, o.next); return "fail";
+  };
+  check.locked = () => lock;
+  return check;
+}
+const LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ".split("");
+const pickNames = k => shuffle(LETTERS.slice()).slice(0, k);
+/* ---------- quadrilateral library (ป.5 บทที่ 7) ---------- */
+const QN = {sq:"รูปสี่เหลี่ยมจัตุรัส", rect:"รูปสี่เหลี่ยมผืนผ้า", rhom:"รูปสี่เหลี่ยมขนมเปียกปูน", para:"รูปสี่เหลี่ยมด้านขนาน", trap:"รูปสี่เหลี่ยมคางหมู", kite:"รูปว่าว", gen:"รูปสี่เหลี่ยมใด ๆ"};
+const QK = ["sq", "rect", "rhom", "para", "trap", "kite"];
+const vsub = (a, b) => [a[0] - b[0], a[1] - b[1]], vcr = (u, v) => u[0] * v[1] - u[1] * v[0], vdt = (u, v) => u[0] * v[0] + u[1] * v[1], l2 = u => vdt(u, u);
+function qinfo(P){
+  const S = [0, 1, 2, 3].map(i => vsub(P[(i + 1) % 4], P[i])), L = S.map(l2);
+  const par = [vcr(S[0], S[2]) === 0, vcr(S[1], S[3]) === 0], np = par.filter(Boolean).length;
+  const right = [0, 1, 2, 3].map(i => vdt(S[i], S[(i + 3) % 4]) === 0), nr = right.filter(Boolean).length;
+  const allEq = L.every(x => x === L[0]);
+  const kite = !allEq && ((L[0] === L[1] && L[2] === L[3]) || (L[1] === L[2] && L[3] === L[0]));
+  const crs = [0, 1, 2, 3].map(i => Math.sign(vcr(S[i], S[(i + 1) % 4]))), convex = crs.every(c => c === crs[0]) && crs[0] !== 0;
+  let k = "gen";
+  if (np === 2 && nr === 4) k = allEq ? "sq" : "rect"; else if (np === 2) k = allEq ? "rhom" : "para"; else if (np === 1) k = "trap"; else if (kite && convex) k = "kite";
+  return {k, np, nr, allEq, L, par, right, convex, area2:Math.abs(P.reduce((s, p, i) => s + vcr(p, P[(i + 1) % 4]), 0))};
+}
+/* sort 4 points around their centre so the band never crosses itself */
+function around(P){ const c = [P.reduce((s, p) => s + p[0], 0) / 4, P.reduce((s, p) => s + p[1], 0) / 4]; return P.slice().sort((a, b) => Math.atan2(a[1] - c[1], a[0] - c[0]) - Math.atan2(b[1] - c[1], b[0] - c[0])); }
+/* random quad of kind k inside grid 0..GW x 0..GH */
+const GW = 8, GH = 5;
+function makeQuad(k){
+  for (let t = 0; t < 400; t++){
+    let P;
+    const a = rand(1, 3), b = rand(1, 3);
+    if (k === "sq"){ const s = Math.random() < .6 ? [rand(2, 4), 0] : [a, b]; P = [[0, 0], s, [s[0] - s[1], s[1] + s[0]], [-s[1], s[0]]]; }
+    else if (k === "rect"){ if (Math.random() < .7){ const w = rand(2, 6), h = rand(1, 4); if (w === h) continue; P = [[0, 0], [w, 0], [w, h], [0, h]]; } else { const m = rand(2, 3); P = [[0, 0], [a, b], [a - b * m, b + a * m], [-b * m, a * m]]; } }
+    else if (k === "para"){ const u = Math.random() < .6 ? [rand(3, 6), 0] : [rand(2, 4), rand(1, 2)], v = [rand(-2, 3), rand(2, 4)]; P = [[0, 0], u, [u[0] + v[0], u[1] + v[1]], v]; }
+    else if (k === "rhom"){ const u = pick([[2, 1], [3, 1], [3, 2], [1, 2], [4, 3]]), v = [u[1], u[0]]; if (Math.random() < .5){ P = [[0, 0], [5, 0], [8, 4], [3, 4]]; if (Math.random() < .5) P = [[0, 0], [5, 0], [2, 4], [-3, 4]]; } else P = [[0, 0], u, [u[0] + v[0], u[1] + v[1]], v]; }
+    else if (k === "trap"){ const w = rand(4, 7), w2 = rand(1, w - 1), h = rand(2, 4), x1 = rand(-1, w - w2 + 1); P = [[0, 0], [w, 0], [x1 + w2, h], [x1, h]]; }
+    else if (k === "kite"){ const s = rand(1, 3), h1 = rand(1, 2), h2 = rand(2, 4); if (h1 === h2) continue; P = [[0, 0], [s, h1], [0, h1 + h2], [-s, h1]]; if (Math.random() < .5) P = P.map(p => [p[1], p[0]]); }
+    else { P = [[0, 0], [rand(3, 6), rand(0, 1)], [rand(3, 7), rand(3, 5)], [rand(0, 2), rand(2, 4)]]; }
+    if (Math.random() < .5) P = P.map(p => [-p[0], p[1]]);
+    const mx = Math.min(...P.map(p => p[0])), my = Math.min(...P.map(p => p[1]));
+    P = P.map(p => [p[0] - mx, p[1] - my]);
+    const W = Math.max(...P.map(p => p[0])), H = Math.max(...P.map(p => p[1]));
+    if (W > GW || H > GH) continue;
+    const ox = rand(0, GW - W), oy = rand(0, GH - H); P = P.map(p => [p[0] + ox, p[1] + oy]);
+    const I = qinfo(P); if (I.k === k && I.convex) return P;
+  }
+  return null;
+}
+/* draw a quad on dotted grid. o: {grid, s, marks, labels, cls, extra(X,Y)} */
+function quadSVG(P, o = {}){
+  const s = o.s || 40, W = 30 + GW * s + 30, H = 26 + GH * s + 26, X = p => 30 + p[0] * s, Y = p => H - 26 - p[1] * s;
+  let g = `<svg class="qd ${o.cls || ""}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  if (o.grid !== false) for (let x = 0; x <= GW; x++) for (let y = 0; y <= GH; y++) g += `<circle cx="${X([x, y])}" cy="${Y([x, y])}" r="2.4" class="gd"/>`;
+  if (o.under) g += o.under(X, Y);
+  if (P) g += `<polygon points="${P.map(p => f1(X(p)) + "," + f1(Y(p))).join(" ")}" class="shp ${o.fill || ""}"/>`;
+  if (P && o.marks !== false){
+    const I = qinfo(P), groups = {}; I.L.forEach((l, i) => (groups[l] = groups[l] || []).push(i));
+    let n = 0; Object.values(groups).filter(gr => gr.length > 1).forEach(gr => { n++; gr.forEach(i => { const a = [X(P[i]), Y(P[i])], b = [X(P[(i + 1) % 4]), Y(P[(i + 1) % 4])], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], L = Math.hypot(b[0] - a[0], b[1] - a[1]), u = [(b[0] - a[0]) / L, (b[1] - a[1]) / L], nn = [-u[1], u[0]];
+      for (let t = 0; t < n; t++){ const c = [m[0] + u[0] * (t - (n - 1) / 2) * 6, m[1] + u[1] * (t - (n - 1) / 2) * 6]; g += `<line x1="${f1(c[0] - nn[0] * 7)}" y1="${f1(c[1] - nn[1] * 7)}" x2="${f1(c[0] + nn[0] * 7)}" y2="${f1(c[1] + nn[1] * 7)}" class="tick"/>`; } }); });
+    I.right.forEach((r, i) => { if (!r) return; const V = [X(P[i]), Y(P[i])], A = [X(P[(i + 1) % 4]), Y(P[(i + 1) % 4])], B = [X(P[(i + 3) % 4]), Y(P[(i + 3) % 4])], ua = [(A[0] - V[0]) / Math.hypot(A[0] - V[0], A[1] - V[1]), (A[1] - V[1]) / Math.hypot(A[0] - V[0], A[1] - V[1])], ub = [(B[0] - V[0]) / Math.hypot(B[0] - V[0], B[1] - V[1]), (B[1] - V[1]) / Math.hypot(B[0] - V[0], B[1] - V[1])], q = 12;
+      g += `<path d="M${f1(V[0] + ua[0] * q)},${f1(V[1] + ua[1] * q)} L${f1(V[0] + ua[0] * q + ub[0] * q)},${f1(V[1] + ua[1] * q + ub[1] * q)} L${f1(V[0] + ub[0] * q)},${f1(V[1] + ub[1] * q)}" class="rmk"/>`; });
+  }
+  if (o.extra) g += o.extra(X, Y);
+  return g + `</svg>`;
+}
+/* labelled shape (not on grid). P in units, sides: [[i, text]], h: {a:[x,y], b:[x,y], t}, diag: [[i,j,t]] */
+function dimSVG(P, o = {}){
+  const xs = P.map(p => p[0]), ys = P.map(p => p[1]), minx = Math.min(...xs), miny = Math.min(...ys), w = Math.max(...xs) - minx, hh = Math.max(...ys) - miny;
+  const s = Math.min(300 / w, 190 / hh), W = 400, H = 260, ox = (W - w * s) / 2, oy = (H - hh * s) / 2;
+  const X = p => ox + (p[0] - minx) * s, Y = p => H - oy - (p[1] - miny) * s;
+  const c = [P.reduce((a, p) => a + X(p), 0) / P.length, P.reduce((a, p) => a + Y(p), 0) / P.length];
+  let g = `<svg class="qd dim" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg"><polygon points="${P.map(p => f1(X(p)) + "," + f1(Y(p))).join(" ")}" class="shp ${o.fill || ""}"/>`;
+  for (const [i, j, t] of o.diag || []){ g += `<line x1="${f1(X(P[i]))}" y1="${f1(Y(P[i]))}" x2="${f1(X(P[j]))}" y2="${f1(Y(P[j]))}" class="dg"/>`; const m = [(X(P[i]) + X(P[j])) / 2, (Y(P[i]) + Y(P[j])) / 2], vert = Math.abs(X(P[i]) - X(P[j])) < 1; g += `<text x="${f1(m[0] + (vert ? 10 : 0))}" y="${f1(m[1] + (vert ? 26 : -8))}" class="dim dl" text-anchor="${vert ? "start" : "middle"}">${t}</text>`; }
+  if (o.h){ const a = [X(o.h.a), Y(o.h.a)], b = [X(o.h.b), Y(o.h.b)]; g += `<line x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}" class="hl"/><path d="M${f1(b[0])},${f1(b[1] - 10)} h10 v10" class="rmk2"/><text x="${f1(a[0] + (o.h.left ? -8 : 8))}" y="${f1((a[1] + b[1]) / 2 + 5)}" class="dim hlt2" text-anchor="${o.h.left ? "end" : "start"}">${o.h.t}</text>`; }
+  if (o.win){ const w = o.win; g += `<rect x="${f1(X([w.x, 0]))}" y="${f1(Y([0, w.y + w.h]))}" width="${f1(w.w * s)}" height="${f1(w.h * s)}" class="win"/><text x="${f1(X([w.x + w.w / 2, 0]))}" y="${f1(Y([0, w.y + w.h]) - 6)}" class="dim" text-anchor="middle" style="font-size:13px">หน้าต่าง</text>`; }
+  for (const [i, t] of o.sides || []){ const a = [X(P[i]), Y(P[i])], b = [X(P[(i + 1) % P.length]), Y(P[(i + 1) % P.length])], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], d = [m[0] - c[0], m[1] - c[1]], L = Math.hypot(...d) || 1;
+    g += `<text x="${f1(m[0] + d[0] / L * 20)}" y="${f1(m[1] + d[1] / L * 20 + 6)}" class="dim" text-anchor="middle">${t}</text>`; }
+  return g + `</svg>`;
+}
+/* ---------- rectangles (ป.4 บทที่ 9) ---------- */
+/* tap 2 opposite corners on a grid to make a rectangle. o: {label, task, check(w,h) -> true | hint string, tip, done, okMsg, info(w,h)} */
+function rectBoard(ctx, o){
+  const pts = [];
+  ctx.stage.innerHTML = `<div class="qcard"><div class="qlabel">${o.label}</div><div class="qtext">${o.task}</div></div><div id="bd"></div><div class="meter" id="m"></div>
+    <div class="row"><button class="btn ghost" type="button" id="clr">ล้าง</button><button class="btn" type="button" id="ok">ตรวจ</button></div>`;
+  const $ = s => ctx.stage.querySelector(s);
+  const dims = () => pts.length === 2 ? [Math.abs(pts[0][0] - pts[1][0]), Math.abs(pts[0][1] - pts[1][1])] : null;
+  const paint = (good) => {
+    const d = dims(), P = d && d[0] && d[1] ? [[Math.min(pts[0][0], pts[1][0]), Math.min(pts[0][1], pts[1][1])]] : null;
+    let R = null; if (P){ const [x, y] = P[0]; R = [[x, y], [x + d[0], y], [x + d[0], y + d[1]], [x, y + d[1]]]; }
+    $("#bd").innerHTML = quadSVG(R, {cls:"sqg", marks:false, fill: good ? "g" : "", under:(X, Y) => { let g = ""; for (let x = 0; x <= GW; x++) g += `<line x1="${X([x, 0])}" y1="${Y([x, 0])}" x2="${X([x, GH])}" y2="${Y([x, GH])}" class="gl"/>`; for (let y = 0; y <= GH; y++) g += `<line x1="${X([0, y])}" y1="${Y([0, y])}" x2="${X([GW, y])}" y2="${Y([GW, y])}" class="gl"/>`; return g; },
+      extra:(X, Y) => { let g = ""; for (const p of pts) g += `<circle cx="${X(p)}" cy="${Y(p)}" r="8" class="cn"/>`; for (let x = 0; x <= GW; x++) for (let y = 0; y <= GH; y++) g += `<circle cx="${X([x, y])}" cy="${Y([x, y])}" r="18" class="hitp" data-x="${x}" data-y="${y}"/>`; return g; }});
+    $("#m").textContent = !d ? `แตะมุม ${pts.length}/2 จุด (มุมตรงข้ามกัน)` : (!d[0] || !d[1]) ? "จุดทั้งสองต้องไม่อยู่แนวเดียวกัน" : (o.info ? o.info(d[0], d[1]) : `กว้าง ${Math.min(...d)} ยาว ${Math.max(...d)} หน่วย`);
+  };
+  paint();
+  const check = twoTry(ctx, {q:o.task.replace(/<[^>]+>/g, ""), a:o.tip, done:o.done, okMsg:o.okMsg || "ถูกต้อง! 🎉"});
+  $("#bd").onclick = e => { if (check.locked()) return; const c = e.target.closest(".hitp"); if (!c) return; const p = [+c.dataset.x, +c.dataset.y]; if (pts.length >= 2) pts.length = 0; pts.push(p); KIT.sfx.tap(); paint(); };
+  $("#clr").onclick = () => { if (!check.locked()){ pts.length = 0; paint(); } };
+  $("#ok").onclick = () => { if (check.locked()) return; const d = dims(); if (!d || !d[0] || !d[1]){ ctx.say("แตะมุมตรงข้ามของรูปสี่เหลี่ยมให้ครบ 2 จุดก่อนนะ"); return; }
+    const r = o.check(d[0], d[1]); const res = check(r === true, typeof r === "string" ? r : o.tip); if (res === "ok") paint(true); else if (res === "retry"){ pts.length = 0; paint(); } };
+}
+/* L-shape (rectilinear) with dims. returns {P, sides, peri, area, W, H, a, b} */
+function lShape(){ const W = rand(6, 12), H = rand(5, 10), a = rand(2, W - 3), b = rand(2, H - 2);
+  return {P:[[0, 0], [W, 0], [W, b], [a, b], [a, H], [0, H]], W, H, a, b, peri:2 * (W + H), area:a * H + (W - a) * b}; }
+function gridUnder(X, Y){ let g = ""; for (let x = 0; x <= GW; x++) g += `<line x1="${X([x, 0])}" y1="${Y([x, 0])}" x2="${X([x, GH])}" y2="${Y([x, GH])}" class="gl"/>`; for (let y = 0; y <= GH; y++) g += `<line x1="${X([0, y])}" y1="${Y([0, y])}" x2="${X([GW, y])}" y2="${Y([GW, y])}" class="gl"/>`; return g; }
+const N = 8;
+const PLAN = {1:["NAME","NAME","SORT","TF","NAME","SORT","NAME","TF"], 2:["NAME","SORT","SIDE","TF","SORT","NAME","SIDE","TF"], 3:["DIAG","SIDE","SORT","TF","DIAG","NAME","SORT","SIDE"]};
+const RN = {sq:"รูปสี่เหลี่ยมจัตุรัส", rect:"รูปสี่เหลี่ยมผืนผ้า", no:"ไม่ใช่รูปสี่เหลี่ยมมุมฉาก"};
+const kind3 = k => k === "sq" ? "sq" : k === "rect" ? "rect" : "no";
+const WHY = {sq:"มุมทุกมุมเป็นมุมฉาก และด้านทุกด้านยาวเท่ากัน", rect:"มุมทุกมุมเป็นมุมฉาก ด้านตรงข้ามยาวเท่ากัน แต่ด้านกว้างกับด้านยาวไม่เท่ากัน", no:"มีมุมที่ไม่ใช่มุมฉาก จึงไม่ใช่รูปสี่เหลี่ยมมุมฉาก"};
+function nameQ(){
+  const k = pick(["sq", "rect", "sq", "rect", "para", "trap", "rhom", "kite"]), P = makeQuad(k), t = kind3(k), o = [RN.sq, RN.rect, RN.no];
+  return {tag:"รูปนี้คือ", html:quadSVG(P) + `รูปนี้คือรูปใด<br><small>(มุมสีแดง = มุมฉาก · ขีดสีแดง = ด้านยาวเท่ากัน)</small>`, options:o, answer:o.indexOf(RN[t]), cols:1, explain:WHY[t]};
+}
+const TFS = [
+  ["รูปสี่เหลี่ยมมุมฉากมีมุมฉาก 4 มุม", true, "ทุกมุมเป็นมุมฉาก จึงเรียกว่ารูปสี่เหลี่ยมมุมฉาก"],
+  ["รูปสี่เหลี่ยมผืนผ้ามีด้านทุกด้านยาวเท่ากัน", false, "ผืนผ้ามีด้านตรงข้ามยาวเท่ากัน แต่ด้านกว้างกับด้านยาวไม่เท่ากัน"],
+  ["รูปสี่เหลี่ยมจัตุรัสเป็นรูปสี่เหลี่ยมมุมฉาก", true, "จัตุรัสมีมุมฉากทุกมุม"],
+  ["รูปสี่เหลี่ยมผืนผ้ามีด้านตรงข้ามยาวเท่ากัน", true, "ด้านกว้างยาวเท่ากัน 2 ด้าน ด้านยาวยาวเท่ากัน 2 ด้าน"],
+  ["รูปสี่เหลี่ยมที่มีด้านยาวเท่ากันทุกด้านเป็นรูปสี่เหลี่ยมจัตุรัสเสมอ", false, "ต้องมีมุมฉากทุกมุมด้วย ถ้าไม่มีมุมฉากจะเป็นขนมเปียกปูน"],
+  ["เส้นทแยงมุมของรูปสี่เหลี่ยมผืนผ้ายาวเท่ากัน", true, "รูปสี่เหลี่ยมมุมฉากมีเส้นทแยงมุมยาวเท่ากัน"],
+  ["รูปสี่เหลี่ยมมุมฉากมีด้าน 4 ด้าน มุม 4 มุม", true, "เป็นรูปสี่เหลี่ยม จึงมี 4 ด้าน 4 มุม"],
+  ["รูปสี่เหลี่ยมจัตุรัสมีมุมฉากเพียง 2 มุม", false, "จัตุรัสมีมุมฉากทั้ง 4 มุม"]
+];
+function tfQ(){ const [s, t, e] = pick(TFS), o = ["✅ จริง", "❌ ไม่จริง"]; return {tag:"จริงหรือไม่", html:`<div class="obj">“${s}”</div>ข้อความนี้จริงหรือไม่`, options:o, answer:t ? 0 : 1, cols:2, explain:e}; }
+function sideQ(){
+  if (Math.random() < .5){ const w = rand(3, 9), l = rand(w + 1, 15), ask = rand(0, 1), r = (ask ? w : l) + " ซม.";
+    const o = uniq4(r, [(ask ? l : w) + " ซม.", w + l + " ซม.", 2 * (ask ? w : l) + " ซม."]);
+    return {tag:"ความยาวด้าน", html:dimSVG([[0, 0], [l, 0], [l, w], [0, w]], {sides:[[0, l + " ซม."], [1, w + " ซม."], [ask ? 3 : 2, "?"]]}) + `รูปสี่เหลี่ยมผืนผ้า ด้าน ? ยาวกี่เซนติเมตร`, options:o, answer:o.indexOf(r), cols:2, explain:`ด้านตรงข้ามของรูปสี่เหลี่ยมผืนผ้ายาวเท่ากัน จึงยาว ${r}`}; }
+  const s = rand(3, 12), r = s + " ซม.", o = uniq4(r, [s * 2 + " ซม.", s * 4 + " ซม.", s + 2 + " ซม."]);
+  return {tag:"ความยาวด้าน", html:dimSVG([[0, 0], [s, 0], [s, s], [0, s]], {sides:[[0, s + " ซม."], [2, "?"]]}) + `รูปสี่เหลี่ยมจัตุรัส ด้าน ? ยาวกี่เซนติเมตร`, options:o, answer:o.indexOf(r), cols:2, explain:`ด้านทุกด้านของจัตุรัสยาวเท่ากัน คือ ${r}`};
+}
+function diagQ(){
+  const k = pick(["sq", "rect"]), P = k === "sq" ? [[1, 0], [5, 0], [5, 4], [1, 4]] : [[0, 0], [7, 0], [7, 3], [0, 3]];
+  const q = pick([["ยาวเท่ากันหรือไม่", "ยาวเท่ากัน", "ยาวไม่เท่ากัน", true], ["ตัดกันเป็นมุมฉากหรือไม่", "ตั้งฉากกัน", "ไม่ตั้งฉากกัน", k === "sq"]]);
+  const o = [q[1], q[2]];
+  return {tag:"เส้นทแยงมุม", html:quadSVG(P, {extra:(X, Y) => `<line x1="${X(P[0])}" y1="${Y(P[0])}" x2="${X(P[2])}" y2="${Y(P[2])}" class="dg"/><line x1="${X(P[1])}" y1="${Y(P[1])}" x2="${X(P[3])}" y2="${Y(P[3])}" class="dg"/>`}) + `เส้นทแยงมุมของ${RN[k]}นี้<b>${q[0]}</b>`, options:o, answer:q[3] ? 0 : 1, cols:2,
+    explain:`${RN[k]}: เส้นทแยงมุมยาวเท่ากัน${k === "sq" ? " และตัดกันเป็นมุมฉาก" : " แต่ไม่ตั้งฉากกัน"}`};
+}
+const SORTS = [{t:"เป็นรูปสี่เหลี่ยมมุมฉาก", ok:k => ["sq", "rect"].includes(k)}, {t:"เป็นรูปสี่เหลี่ยมจัตุรัส", ok:k => k === "sq"}, {t:"เป็นรูปสี่เหลี่ยมผืนผ้า (ไม่ใช่จัตุรัส)", ok:k => k === "rect"}];
+const GEN = {NAME:nameQ, TF:tfQ, SIDE:sideQ, DIAG:diagQ};
+KIT.mount({
+  key:"r4-1-types", title:"ตรวจรูปมุมฉาก", subtitle:"คณิตศาสตร์ ป.4 · บทที่ 9 รูปสี่เหลี่ยมมุมฉาก · 9.1 ชนิดและสมบัติของรูปสี่เหลี่ยมมุมฉาก",
+  heroHTML:"แยก<em>จัตุรัส ผืนผ้า</em> ออกจากรูปที่ไม่ใช่มุมฉาก 📐", heroDesc:"รูปสี่เหลี่ยมมุมฉากมีมุมฉากทุกมุม แบ่งเป็นจัตุรัส (ด้านยาวเท่ากันทุกด้าน) และผืนผ้า (ด้านตรงข้ามยาวเท่ากัน)",
+  progIcon:"📐",
+  howto:["ดูมุมสีแดง (มุมฉาก) และขีดสีแดง (ด้านยาวเท่ากัน) แล้วเลือกชื่อ","คัดกรอง: แตะทุกรูปที่ตรงเงื่อนไข แล้วกด ตรวจ","ด้านตรงข้ามของผืนผ้ายาวเท่ากันเสมอ"],
+  note:"รูปสี่เหลี่ยมมุมฉาก = มุมฉากทั้ง 4 มุม · จัตุรัส: ด้านยาวเท่ากันทุกด้าน · ผืนผ้า: ด้านตรงข้ามยาวเท่ากัน · เส้นทแยงมุมยาวเท่ากัน (จัตุรัสตั้งฉากกันด้วย)",
+  levels:{
+    1:{pill:N+" ชิ้น", color:"var(--green)", desc:"เรียกชื่อและคัดกรองรูปสี่เหลี่ยมมุมฉาก"},
+    2:{pill:N+" ชิ้น", color:"var(--blue)", desc:"ความยาวด้านตรงข้าม และข้อความจริง/ไม่จริง"},
+    3:{pill:N+" ชิ้น", color:"var(--purple)", desc:"สมบัติของเส้นทแยงมุม"}
+  },
+  classroom:{gen: lv => (lv === 1 ? pick([nameQ, tfQ]) : pick([nameQ, tfQ, sideQ, diagQ]))()},
+  play(level, ctx){
+    let idx = 0;
+    const done = () => { idx++; ctx.progress(idx, N); next(); };
+    const lbl = () => `ชิ้นที่ ${idx + 1} จาก ${N}`;
+    function next(){
+      if (idx >= N){ ctx.finish({targetSec: 200}); return; }
+      const k = PLAN[level][idx];
+      if (k === "SORT") return sortTask();
+      const q = GEN[k]();
+      KIT.mcq(ctx, ctx.stage, {label:lbl() + " · " + q.tag, html:q.html, options:q.options, answer:q.answer, cols:q.cols || 1, explain:q.explain, onNext:done});
+    }
+    function sortTask(){
+      const S = level === 1 ? SORTS[0] : pick(SORTS), kinds = shuffle(["sq", "rect", "rect", "sq", "para", "trap", "rhom", "kite"]).slice(0, 6);
+      if (!kinds.some(S.ok)) kinds[0] = level === 1 ? "sq" : S === SORTS[1] ? "sq" : "rect";
+      const shapes = kinds.map(k => ({k, P:makeQuad(k)})), sel = new Set(), want = shapes.map((s, i) => S.ok(s.k) ? i : -1).filter(i => i >= 0);
+      ctx.stage.innerHTML = `<div class="qcard"><div class="qlabel">${lbl()} · คัดกรอง</div><div class="qtext">แตะ<b>ทุกรูป</b>ที่${S.t}</div></div><div class="tiles" id="tl"></div><div class="row"><button class="btn" type="button" id="ok">ตรวจ</button></div>`;
+      const $ = q => ctx.stage.querySelector(q);
+      const paint = show => { $("#tl").innerHTML = shapes.map((s, i) => `<button type="button" class="tile${sel.has(i) ? " on" : ""}${show && S.ok(s.k) ? " good" : ""}" data-i="${i}">${quadSVG(s.P, {s:22, cls:"mini"})}${show ? `<small>${RN[kind3(s.k)].replace("รูปสี่เหลี่ยม", "")}</small>` : ""}</button>`).join(""); };
+      paint();
+      const check = twoTry(ctx, {q:"แตะทุกรูปที่" + S.t, a:`มีทั้งหมด ${want.length} รูป`, done, okMsg:"คัดกรองถูกครบ! 📐", onFail:() => paint(true)});
+      $("#tl").onclick = e => { const b = e.target.closest(".tile"); if (!b || check.locked()) return; const i = +b.dataset.i; sel.has(i) ? sel.delete(i) : sel.add(i); KIT.sfx.tap(); paint(); };
+      $("#ok").onclick = () => { if (check.locked()) return; const r = check(want.length === sel.size && want.every(i => sel.has(i)), `มีรูปที่ตรงเงื่อนไข ${want.length} รูป ดูมุมฉากทั้ง 4 มุมให้ดี`); if (r === "ok") paint(true); };
+    }
+    ctx.progress(0, N); ctx.say("หยิบไม้ฉาก ออกตรวจรูปกัน!");
+    next();
+  }
+});
+
+})();
+</script>
+</body>
+</html>

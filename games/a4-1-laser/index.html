@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>แล็บแสงเลเซอร์ · เส้นตรง รังสี ส่วนของเส้นตรง ป.4</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css">
+<style>
+.ang,.fig{display:block;width:100%;max-width:440px;box-sizing:border-box;height:auto;margin:8px auto;background:#fff;border-radius:18px;border:3px solid var(--line,#E5E7EB)}
+.fig{max-height:150px}
+.ang .ry,.fig .ry{stroke:#1F2937;stroke-width:4;stroke-linecap:round}
+.ang .ry.hi{stroke:#2563EB;stroke-width:5}
+.ang .ry.ghost{stroke:#94A3B8;stroke-dasharray:6 6}
+.ah{fill:none;stroke:#1F2937;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.dt{fill:#E11D48;stroke:#fff;stroke-width:2}
+.pn{font:700 20px Mali,sans-serif;fill:#0F172A}
+.arc{fill:none;stroke:#F97316;stroke-width:4}
+.arc.b{stroke:#2563EB}.arc.g{stroke:#16A34A}.arc.p{stroke:#9333EA}
+.wedge{fill:rgba(249,115,22,.22)}.wedge.b{fill:rgba(37,99,235,.18)}.wedge.g{fill:rgba(22,163,74,.2)}.wedge.p{fill:rgba(147,51,234,.18)}
+.al{font:700 17px Mali,sans-serif;fill:#C2410C}
+.al.b{fill:#1D4ED8}.al.g{fill:#15803D}.al.p{fill:#7E22CE}
+.nt{display:inline-flex;flex-direction:column;align-items:stretch;line-height:1;vertical-align:-.1em;margin:0 .1em}
+.nt svg{width:100%;height:.5em;overflow:visible;margin-bottom:2px}
+.nt svg line,.nt svg path{stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.prot .pbody{fill:rgba(186,230,253,.55);stroke:#0284C7;stroke-width:2}
+.prot .tk{stroke:#0369A1;stroke-width:1}.prot .tk.big{stroke-width:2}
+.prot .sc{font:700 11px sans-serif}.prot .sc.out{fill:#0C4A6E}.prot .sc.in{fill:#DC2626;font-size:10px}
+.prot .pbase{stroke:#0284C7;stroke-width:2}.prot .pc{fill:#0284C7}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.tapdot{fill:transparent;cursor:pointer}
+.choice small{display:block;font-size:.8em;font-weight:600;color:#64748B}
+.real{display:inline-block;background:#FEF3C7;border:2px dashed #F59E0B;border-radius:14px;padding:8px 14px;margin:4px 0 8px}
+.big{font-size:1.6em}
+.ang .laser{stroke:#EF4444;stroke-width:5;filter:drop-shadow(0 0 4px #F87171)}
+.ang .laser.ok{stroke:#16A34A;filter:drop-shadow(0 0 4px #4ADE80)}
+.selr{fill:none;stroke:#2563EB;stroke-width:3}
+.st{font:700 13px Mali,sans-serif;fill:#2563EB}
+
+</style>
+</head>
+<body>
+<script src="kit.js"></script>
+<script>
+(function(){
+const {rand, pick, shuffle, gcd} = KIT;
+const uniq4 = (right, cands) => { const o = [right]; for (const c of cands) if (o.length < 4 && c != null && c !== "" && !o.includes(c)) o.push(c); return shuffle(o); };
+/* ---------- angle library (ป.4 บทที่ 8 มุม) ---------- */
+const D2R = Math.PI / 180;
+const f1 = n => (+n).toFixed(1);
+const PT = (V, deg, r) => [V[0] + r * Math.cos(deg * D2R), V[1] - r * Math.sin(deg * D2R)];
+const norm = d => ((d % 360) + 360) % 360;
+/* arc from a1 counter-clockwise to a2 (math degrees) */
+function arcD(V, a1, a2, r){
+  const sw = norm(a2 - a1), p1 = PT(V, a1, r), p2 = PT(V, a1 + sw, r);
+  return `M${f1(p1[0])},${f1(p1[1])} A${r},${r} 0 ${sw > 180 ? 1 : 0} 0 ${f1(p2[0])},${f1(p2[1])}`;
+}
+function arrowHead(at, deg, s = 11){
+  const a = PT(at, deg + 150, s), b = PT(at, deg - 150, s);
+  return `<path d="M${f1(a[0])},${f1(a[1])} L${f1(at[0])},${f1(at[1])} L${f1(b[0])},${f1(b[1])}" class="ah"/>`;
+}
+function dotLabel(p, name, away){
+  const q = PT(p, away, 17);
+  return `<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="5" class="dt"/>` + (name ? `<text x="${f1(q[0])}" y="${f1(q[1] + 6)}" class="pn" text-anchor="middle">${name}</text>` : "");
+}
+/* one angle (or several rays) at a vertex.
+   o: {V, rays:[{deg, len, name, arrow}], arcs:[{a1, a2, r, cls, lab}], vname, W, H, cls} */
+function angSVG(o){
+  const W = o.W || 360, H = o.H || 240, V = o.V || [W / 2, H - 50];
+  let g = `<svg class="ang ${o.cls || ""}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  if (o.under) g += o.under(V);
+  for (const A of o.arcs || []){
+    const sw = norm(A.a2 - A.a1);
+    if (A.fill) { const p1 = PT(V, A.a1, A.r); g += `<path d="M${f1(V[0])},${f1(V[1])} L${f1(p1[0])},${f1(p1[1])} ${arcD(V, A.a1, A.a2, A.r).replace(/^M[^A]*/, "")} Z" class="wedge ${A.cls || ""}"/>`; }
+    if (Math.abs(sw - 90) < .01 && A.sq !== false){ const r = 18, a = PT(V, A.a1, r), b = PT(V, A.a1 + 45, r * Math.SQRT2), c = PT(V, A.a2, r); g += `<path d="M${f1(a[0])},${f1(a[1])} L${f1(b[0])},${f1(b[1])} L${f1(c[0])},${f1(c[1])}" class="arc ${A.cls || ""}"/>`; }
+    else g += `<path d="${arcD(V, A.a1, A.a2, A.r)}" class="arc ${A.cls || ""}"/>`;
+    if (A.lab){ const m = PT(V, A.a1 + sw / 2, A.r + (A.lr || 18)); g += `<text x="${f1(m[0])}" y="${f1(m[1] + 6)}" class="al ${A.cls || ""}" text-anchor="middle">${A.lab}</text>`; }
+  }
+  for (const R of o.rays || []){
+    const len = R.len || 120, e = PT(V, R.deg, len);
+    g += `<line x1="${f1(V[0])}" y1="${f1(V[1])}" x2="${f1(e[0])}" y2="${f1(e[1])}" class="ry ${R.cls || ""}"/>`;
+    if (R.arrow !== false) g += arrowHead(e, R.deg);
+    if (R.name) g += dotLabel(PT(V, R.deg, len * (R.at || .72)), R.name, R.deg + 90 * (R.side || 1) * (norm(R.deg) > 90 && norm(R.deg) < 270 ? -1 : 1));
+  }
+  if (o.vname !== undefined){ let mid = 270; if ((o.rays || []).length){ const ds = o.rays.map(r => norm(r.deg)); const sx = ds.reduce((s, d) => s + Math.cos(d * D2R), 0), sy = ds.reduce((s, d) => s + Math.sin(d * D2R), 0); mid = Math.atan2(sy, sx) / D2R + 180; } g += dotLabel(V, o.vname, mid); }
+  if (o.extra) g += o.extra(V);
+  return g + `</svg>`;
+}
+/* line / ray / segment figure. kind: "line" | "ray" | "seg". p first named point (ray starts here), q second */
+function figSVG(kind, n, deg = 0, o = {}){
+  const W = 360, H = 130, C = [W / 2, H / 2], half = 82, p = PT(C, deg + 180, half), q = PT(C, deg, half);
+  let g = `<svg class="fig" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  const ext = 70, a = kind === "line" ? PT(p, deg + 180, ext) : p, b = kind === "seg" ? q : PT(q, deg, ext);
+  g += `<line x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}" class="ry"/>`;
+  if (kind !== "seg") g += arrowHead(b, deg);
+  if (kind === "line") g += arrowHead(a, deg + 180);
+  g += dotLabel(p, n[0], deg + 90) + dotLabel(q, n[1], deg + 90);
+  return g + `</svg>`;
+}
+/* notation: segment AB (bar), ray AB (arrow →), line AB (↔) */
+function nt(kind, s){
+  const bar = kind === "seg" ? `<line x1="2" y1="6" x2="38" y2="6"/>` : kind === "ray" ? `<line x1="2" y1="6" x2="36" y2="6"/><path d="M30,2 L37,6 L30,10"/>` : `<line x1="4" y1="6" x2="36" y2="6"/><path d="M30,2 L37,6 L30,10 M10,2 L3,6 L10,10"/>`;
+  return `<span class="nt"><svg viewBox="0 0 40 12" preserveAspectRatio="none">${bar}</svg>${s}</span>`;
+}
+const KNAME = {seg:"ส่วนของเส้นตรง", ray:"รังสี", line:"เส้นตรง"};
+const angType = d => d < 90 ? "มุมแหลม" : d === 90 ? "มุมฉาก" : d < 180 ? "มุมป้าน" : d === 180 ? "มุมตรง" : "มุมกลับ";
+const TYPES = ["มุมแหลม", "มุมฉาก", "มุมป้าน", "มุมตรง", "มุมกลับ"];
+/* protractor: center V, radius R, flat edge horizontal. outer scale 0 at the left, inner scale 0 at the right */
+function protSVG(V, R, o = {}){
+  let g = `<g class="prot"><path d="M${f1(V[0] - R - 8)},${f1(V[1] + 8)} L${f1(V[0] + R + 8)},${f1(V[1] + 8)} A${R + 8},${R + 8} 0 0 0 ${f1(V[0] - R - 8)},${f1(V[1] + 8)} Z" class="pbody"/>`;
+  for (let d = 0; d <= 180; d++){
+    const L = d % 10 === 0 ? 12 : d % 5 === 0 ? 8 : 4, a = PT(V, d, R), b = PT(V, d, R - L);
+    g += `<line x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}" class="tk${d % 10 ? "" : " big"}"/>`;
+    if (d % 10 === 0){ const t1 = PT(V, d, R - 22), t2 = PT(V, d, R - 40);
+      g += `<text x="${f1(t1[0])}" y="${f1(t1[1] + 4)}" class="sc out" text-anchor="middle">${180 - d}</text><text x="${f1(t2[0])}" y="${f1(t2[1] + 4)}" class="sc in" text-anchor="middle">${d}</text>`; }
+  }
+  g += `<line x1="${f1(V[0] - R)}" y1="${f1(V[1])}" x2="${f1(V[0] + R)}" y2="${f1(V[1])}" class="pbase"/><circle cx="${f1(V[0])}" cy="${f1(V[1])}" r="3.5" class="pc"/>`;
+  return g + `</g>`;
+}
+/* ---------- shared helpers ---------- */
+function nextBtn(ctx, fn, t = "ไปข้อต่อไป ▶"){ const nx = document.createElement("div"); nx.className = "mcq-next"; nx.innerHTML = `<button class="btn" type="button">${t}</button>`; ctx.stage.appendChild(nx); nx.firstChild.onclick = () => { nx.remove(); fn(); }; }
+/* two tries then reveal. o: {q, a, done, okMsg, reveal, onFail, next} -> check(ok, hint) returns "ok" | "retry" | "fail" | "locked" */
+function twoTry(ctx, o){
+  let miss = 0, lock = false;
+  const check = (ok, hint) => {
+    if (lock) return "locked";
+    if (ok){ lock = true; ctx.record({q:o.q, a:o.a, score: miss ? .5 : 1}); ctx.correct(miss ? 50 : 100, o.okMsg); ctx.after(o.wait || 1300, o.done); return "ok"; }
+    miss++;
+    if (miss < 2){ ctx.wrong((hint || "ยังไม่ถูก ลองใหม่อีกครั้ง") + " (เหลืออีก 1 ครั้ง)"); return "retry"; }
+    lock = true; ctx.wrong(null); ctx.record({q:o.q, a:o.a, score:0}); ctx.reveal("📖 เฉลย: " + (o.reveal || o.a));
+    if (o.onFail) o.onFail(); nextBtn(ctx, o.done, o.next); return "fail";
+  };
+  check.locked = () => lock;
+  return check;
+}
+const LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ".split("");
+const pickNames = k => shuffle(LETTERS.slice()).slice(0, k);
+const N = 8;
+const PLAN = {1:["NAME","REAL","SORT","NAME","NOTA","REAL","DRAW","NAME"], 2:["NAME","DRAW","SAME","SORT","NOTA","DRAW","REAL","NAME"], 3:["COUNT","DRAW","SAME","COUNT","NOTA","SORT","COUNT","DRAW"]};
+const KINDS = ["seg", "ray", "line"];
+const REALS = {
+  seg:["สายไฟที่ขึงระหว่างเสาไฟ 2 ต้น","ขอบโต๊ะจากมุมหนึ่งไปถึงอีกมุมหนึ่ง","ไม้บรรทัดยาว 30 เซนติเมตร","เชือกที่ผูกระหว่างต้นไม้ 2 ต้น","ด้านหนึ่งของกระดานดำ","ราวตากผ้าที่ตอกตะปูไว้ 2 ข้าง"],
+  ray:["แสงจากไฟฉายที่ส่องออกไปไกลไม่สิ้นสุด","แสงอาทิตย์ที่พุ่งออกจากดวงอาทิตย์","แสงเลเซอร์ที่ยิงออกจากเครื่องยิงเลเซอร์","แสงไฟจากประภาคารที่ส่องออกไปในทะเล","แสงไฟหน้ารถที่ส่องออกไปข้างหน้า"],
+  line:["เส้นที่ยาวต่อออกไปทั้งสองข้างไม่มีที่สิ้นสุด","ทางรถไฟในจินตนาการที่ไม่มีต้นทางและปลายทาง","เส้นแบ่งที่ไม่มีจุดเริ่มต้นและไม่มีจุดสิ้นสุด"]
+};
+const FACT = {seg:"มีจุดปลาย 2 จุด วัดความยาวได้", ray:"มีจุดเริ่มต้น 1 จุด ยาวออกไปไม่สิ้นสุดด้านเดียว", line:"ยาวออกไปไม่สิ้นสุดทั้งสองข้าง"};
+const nameOf = (k, s) => `${KNAME[k]} ${nt(k, s)}`;
+const nameTxt = (k, s) => `${KNAME[k]} ${s}`;
+function nameQ(lv){
+  const k = pick(KINDS), [a, b] = pickNames(2), deg = pick([0, 0, 15, -15, 25, -25, 180, 165]);
+  const right = nameOf(k, a + b), others = KINDS.filter(x => x !== k).map(x => nameOf(x, a + b));
+  if (lv > 1 && k === "ray") others.unshift(nameOf("ray", b + a));
+  const o = uniq4(right, others);
+  return {tag:"ตั้งชื่อ", html:figSVG(k, [a, b], deg) + `รูปนี้เรียกว่าอะไร`, options:o, answer:o.indexOf(right),
+    explain:`${KNAME[k]}${FACT[k]}${k === "ray" ? ` · เรียกชื่อโดยขึ้นต้นด้วยจุดเริ่มต้น ${a} เป็นรังสี ${a}${b}` : ""}`};
+}
+function realQ(){
+  const k = pick(KINDS), txt = pick(REALS[k]), o = KINDS.map(x => KNAME[x]);
+  return {tag:"รอบตัวเรา", html:`<div class="real">💡 ${txt}</div>เป็นแบบจำลองของอะไร`, options:o, answer:KINDS.indexOf(k), explain:`${KNAME[k]}${FACT[k]}`};
+}
+function notaQ(){
+  const k = pick(KINDS), [a, b] = pickNames(2), right = nameTxt(k, a + b);
+  const o = uniq4(right, [nameTxt("ray", b + a), ...KINDS.filter(x => x !== k).map(x => nameTxt(x, a + b))]);
+  return {tag:"อ่านสัญลักษณ์", html:`<span class="big">${nt(k, a + b)}</span><br>สัญลักษณ์นี้อ่านว่าอะไร`, options:o, answer:o.indexOf(right),
+    explain:`ขีดเส้นตรงด้านบน = ส่วนของเส้นตรง · ลูกศรหัวเดียว = รังสี · ลูกศรสองหัว = เส้นตรง`};
+}
+function sameQ(){
+  const k = pick(KINDS), [a, b] = pickNames(2), same = k !== "ray", o = ["เป็นเส้นเดียวกัน", "ไม่ใช่เส้นเดียวกัน"];
+  return {tag:"เหมือนหรือต่าง", html:`${nameOf(k, a + b)} กับ ${nameOf(k, b + a)}<br>เป็นเส้นเดียวกันหรือไม่`, options:o, answer:same ? 0 : 1, cols:2,
+    explain: same ? `${KNAME[k]} ${a}${b} กับ ${b}${a} คือเส้นเดียวกัน สลับชื่อได้` : `รังสี ${a}${b} เริ่มที่ ${a} พุ่งไปทาง ${b} ส่วนรังสี ${b}${a} เริ่มที่ ${b} พุ่งไปทาง ${a} จึงต่างกัน`};
+}
+function countQ(){
+  const n = pick([3, 4, 5]), ns = pickNames(n).sort(), segs = n * (n - 1) / 2, right = segs + " เส้น";
+  const W = 360, step = 280 / (n - 1);
+  let g = `<svg class="fig" viewBox="0 0 ${W} 110"><line x1="40" y1="60" x2="320" y2="60" class="ry"/>`;
+  ns.forEach((s, i) => { g += dotLabel([40 + i * step, 60], s, 90); });
+  g += `</svg>`;
+  const o = uniq4(right, [n - 1 + " เส้น", n + " เส้น", segs + 1 + " เส้น", segs - 1 + " เส้น", 2 * n + " เส้น"]);
+  const list = []; for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) list.push(ns[i] + ns[j]);
+  return {tag:"นับส่วนของเส้นตรง", html:g + `มี<b>ส่วนของเส้นตรง</b>ทั้งหมดกี่เส้น`, options:o, answer:o.indexOf(right), explain:`${list.join(", ")} รวม ${segs} เส้น`};
+}
+const GEN = {NAME:nameQ, REAL:realQ, NOTA:notaQ, SAME:sameQ, COUNT:countQ};
+KIT.mount({
+  key:"a4-1-rays", title:"แล็บแสงเลเซอร์", subtitle:"คณิตศาสตร์ ป.4 · บทที่ 8 มุม · 8.1 จุด เส้นตรง รังสี และส่วนของเส้นตรง",
+  heroHTML:"ยิง<em>เลเซอร์</em> แยกเส้นตรง รังสี ส่วนของเส้นตรง 🔦", heroDesc:"ดูว่าเส้นแต่ละแบบมีจุดเริ่มต้น จุดปลาย หรือยาวไม่สิ้นสุด แล้วตั้งชื่อ อ่านสัญลักษณ์ และยิงเลเซอร์ให้ตรงตามใบสั่ง",
+  progIcon:"🔦",
+  howto:["ดูรูปแล้วเลือกชื่อให้ถูก","ยิงเลเซอร์: แตะจุดเริ่มต้นก่อน แล้วแตะจุดที่แสงพุ่งผ่าน","คัดแยก: แตะประเภทของแต่ละรูปให้เร็วและถูก"],
+  note:"ส่วนของเส้นตรง AB มีจุดปลาย A และ B · รังสี AB เริ่มที่ A พุ่งผ่าน B ไปไม่สิ้นสุด (รังสี AB ≠ รังสี BA) · เส้นตรง AB ยาวไม่สิ้นสุดทั้งสองข้าง",
+  levels:{
+    1:{pill:N+" ภารกิจ", color:"var(--green)", desc:"แยก 3 แบบ ตั้งชื่อ และหาตัวอย่างรอบตัว"},
+    2:{pill:N+" ภารกิจ", color:"var(--blue)", desc:"ทิศของรังสี AB กับ BA และยิงเลเซอร์ตามชื่อ"},
+    3:{pill:N+" ภารกิจ", color:"var(--purple)", desc:"นับส่วนของเส้นตรง และภารกิจผสม"}
+  },
+  classroom:{gen: lv => (lv === 1 ? pick([nameQ, realQ, notaQ]) : lv === 2 ? pick([nameQ, sameQ, notaQ, realQ]) : pick([countQ, sameQ, nameQ, notaQ]))(lv)},
+  play(level, ctx){
+    let idx = 0;
+    const done = () => { idx++; ctx.progress(idx, N); next(); };
+    const lbl = () => `ภารกิจที่ ${idx + 1} จาก ${N}`;
+    function next(){
+      if (idx >= N){ ctx.finish({targetSec: 200}); return; }
+      const k = PLAN[level][idx];
+      if (k === "SORT") return sortRound();
+      if (k === "DRAW") return draw();
+      const q = GEN[k](level);
+      KIT.mcq(ctx, ctx.stage, {label:lbl() + " · " + q.tag, html:q.html, options:q.options, answer:q.answer, cols:q.cols || 1, explain:q.explain, onNext:done});
+    }
+    function sortRound(){
+      const cards = shuffle([0, 1, 2, 3, 4, 5].map(i => KINDS[i % 3])), total = cards.length; let i = 0, ok = 0;
+      const show = () => {
+        if (i >= total){ const sc = ok === total ? 1 : ok >= total - 2 ? .5 : 0; ctx.record({q:"คัดแยกรูป 6 รูป", a:`ถูก ${ok}/${total}`, score:sc}); if (sc) ctx.correct(sc === 1 ? 100 : 50, `คัดแยกถูก ${ok} จาก ${total} รูป`); else ctx.wrong(`คัดแยกถูก ${ok} จาก ${total} รูป ลองสังเกตปลายเส้นนะ`); ctx.after(1300, done); return; }
+        const [a, b] = pickNames(2);
+        ctx.stage.innerHTML = `<div class="qcard"><div class="qlabel">${lbl()} · คัดแยกด่วน (${i + 1}/${total})</div><div class="qtext">รูปนี้เป็นแบบไหน</div></div>${figSVG(cards[i], [a, b], pick([0, 20, -20, 180]))}
+          <div class="choices" style="grid-template-columns:repeat(3,1fr)">${KINDS.map(x => `<button class="choice" type="button" data-k="${x}">${KNAME[x]}</button>`).join("")}</div>`;
+        ctx.stage.querySelector(".choices").onclick = e => { const btn = e.target.closest(".choice"); if (!btn) return;
+          const right = btn.dataset.k === cards[i]; ctx.stage.querySelectorAll(".choice").forEach(x => x.disabled = true);
+          btn.classList.add(right ? "right" : "wrong"); if (!right) ctx.stage.querySelector(`[data-k="${cards[i]}"]`).classList.add("show");
+          if (right){ ok++; KIT.sfx.good(); ctx.say(`ใช่แล้ว ${FACT[cards[i]]}`, "good"); } else { KIT.sfx.bad(); ctx.say(`เป็น${KNAME[cards[i]]} เพราะ${FACT[cards[i]]}`, "bad"); }
+          i++; ctx.after(right ? 650 : 1500, show); };
+      };
+      show();
+    }
+    function draw(){
+      const n = level === 1 ? 3 : 4, ns = pickNames(n), k = level === 1 ? pick(["ray", "seg"]) : pick(["ray", "ray", "seg", "line"]);
+      const W = 360, H = 250, pos = []; const used = [];
+      while (pos.length < n){ const p = [rand(1, 7) * 40 + 20, rand(1, 5) * 40 + 5]; if (pos.every(q => Math.hypot(q[0] - p[0], q[1] - p[1]) > 90)) pos.push(p); }
+      const [ia, ib] = shuffle([...Array(n).keys()]).slice(0, 2), tgt = ns[ia] + ns[ib];
+      const sel = []; let lock = false;
+      ctx.stage.innerHTML = `<div class="qcard"><div class="qlabel">${lbl()} · ยิงเลเซอร์</div><div class="qtext">🔦 สร้าง <b>${nameOf(k, tgt)}</b><br><small>แตะจุด 2 จุด ${k === "ray" ? "(จุดเริ่มต้นก่อน)" : ""}</small></div></div><div id="bd"></div><div class="row"><button class="btn ghost" type="button" id="clr">ล้าง</button><button class="btn" type="button" id="ok">ยิง!</button></div>`;
+      const $ = s => ctx.stage.querySelector(s);
+      const paint = (show) => {
+        let g = `<svg class="ang" viewBox="0 0 ${W} ${H}">`;
+        const fig = (p, q, kind, cls) => { const deg = Math.atan2(-(q[1] - p[1]), q[0] - p[0]) / D2R; const a = kind === "line" ? PT(p, deg + 180, 400) : p, b = kind === "seg" ? q : PT(q, deg, 400);
+          return `<line x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}" class="ry ${cls}"/>`; };
+        if (show) g += fig(pos[ia], pos[ib], k, "laser ok");
+        else if (sel.length === 2) g += fig(pos[sel[0]], pos[sel[1]], k, "laser");
+        pos.forEach((p, i) => { g += dotLabel(p, ns[i], 120) + (sel.includes(i) ? `<circle cx="${p[0]}" cy="${p[1]}" r="12" class="selr"/>${sel[0] === i ? `<text x="${p[0]}" y="${p[1] - 18}" class="st" text-anchor="middle">เริ่ม</text>` : ""}` : "") + `<circle cx="${p[0]}" cy="${p[1]}" r="24" class="tapdot hitd" data-i="${i}"/>`; });
+        $("#bd").innerHTML = g + `</svg>`;
+      };
+      paint();
+      const check = twoTry(ctx, {q:`สร้าง${nameTxt(k, tgt)}`, a: k === "ray" ? `เริ่มที่ ${tgt[0]} ผ่าน ${tgt[1]}` : `ลากผ่าน ${tgt[0]} และ ${tgt[1]}`, done, okMsg:`ยิงตรงเป้า! ${KNAME[k]}${FACT[k]} 🔦`, onFail:() => { lock = true; paint(true); }});
+      $("#bd").onclick = e => { if (lock || check.locked()) return; const c = e.target.closest(".hitd"); if (!c) return; const i = +c.dataset.i, j = sel.indexOf(i); if (j >= 0) sel.splice(j, 1); else if (sel.length < 2) sel.push(i); else { sel.length = 0; sel.push(i); } KIT.sfx.tap(); paint(); };
+      $("#clr").onclick = () => { if (!check.locked()){ sel.length = 0; paint(); } };
+      $("#ok").onclick = () => {
+        if (check.locked()) return; if (sel.length < 2){ ctx.say("แตะให้ครบ 2 จุดก่อนนะ"); return; }
+        const s = [sel[0], sel[1]], good = k === "ray" ? s[0] === ia && s[1] === ib : (s.includes(ia) && s.includes(ib));
+        const r = check(good, k === "ray" && s[0] === ib && s[1] === ia ? `ทิศกลับกัน! รังสี ${tgt} ต้องเริ่มที่จุด ${tgt[0]}` : `ยังไม่ใช่ ${nameTxt(k, tgt)} ต้องผ่านจุด ${tgt[0]} และ ${tgt[1]}`);
+        if (r === "retry"){ sel.length = 0; paint(); }
+      };
+    }
+    ctx.progress(0, N); ctx.say("สวมแว่นกันแสง เริ่มทดลอง!");
+    next();
+  }
+});
+
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>อู่ซ่อมล้อวงกลม · ส่วนต่าง ๆ ของวงกลม ป.6</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css">
+<style>
+.ang,.fig{display:block;width:100%;max-width:440px;box-sizing:border-box;height:auto;margin:8px auto;background:#fff;border-radius:18px;border:3px solid var(--line,#E5E7EB)}
+.fig{max-height:150px}
+.ang .ry,.fig .ry{stroke:#1F2937;stroke-width:4;stroke-linecap:round}
+.ang .ry.hi{stroke:#2563EB;stroke-width:5}
+.ang .ry.ghost{stroke:#94A3B8;stroke-dasharray:6 6}
+.ah{fill:none;stroke:#1F2937;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.dt{fill:#E11D48;stroke:#fff;stroke-width:2}
+.pn{font:700 20px Mali,sans-serif;fill:#0F172A}
+.arc{fill:none;stroke:#F97316;stroke-width:4}
+.arc.b{stroke:#2563EB}.arc.g{stroke:#16A34A}.arc.p{stroke:#9333EA}
+.wedge{fill:rgba(249,115,22,.22)}.wedge.b{fill:rgba(37,99,235,.18)}.wedge.g{fill:rgba(22,163,74,.2)}.wedge.p{fill:rgba(147,51,234,.18)}
+.al{font:700 17px Mali,sans-serif;fill:#C2410C}
+.al.b{fill:#1D4ED8}.al.g{fill:#15803D}.al.p{fill:#7E22CE}
+.nt{display:inline-flex;flex-direction:column;align-items:stretch;line-height:1;vertical-align:-.1em;margin:0 .1em}
+.nt svg{width:100%;height:.5em;overflow:visible;margin-bottom:2px}
+.nt svg line,.nt svg path{stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.prot .pbody{fill:rgba(186,230,253,.55);stroke:#0284C7;stroke-width:2}
+.prot .tk{stroke:#0369A1;stroke-width:1}.prot .tk.big{stroke-width:2}
+.prot .sc{font:700 11px sans-serif}.prot .sc.out{fill:#0C4A6E}.prot .sc.in{fill:#DC2626;font-size:10px}
+.prot .pbase{stroke:#0284C7;stroke-width:2}.prot .pc{fill:#0284C7}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.tapdot{fill:transparent;cursor:pointer}
+.choice small{display:block;font-size:.8em;font-weight:600;color:#64748B}
+.cir{display:block;width:100%;max-width:380px;box-sizing:border-box;height:auto;margin:8px auto;background:#fff;border-radius:18px;border:3px solid var(--line,#E5E7EB)}
+.cir .ring{fill:rgba(134,182,240,.18);stroke:#1E3A8A;stroke-width:4}
+.cir .ring.hl{stroke:#E11D48;stroke-width:7}
+.cir .ring.pz{fill:#FCD34D;stroke:#B45309;stroke-width:8}
+.cir .seg{stroke:#334155;stroke-width:4;stroke-linecap:round}
+.cir .seg.hl{stroke:#E11D48;stroke-width:6}
+.cir .seg.sel{stroke:#2563EB;stroke-width:7}
+.cir .seg.ok{stroke:#16A34A;stroke-width:7}
+.cir .seghit{stroke:transparent;stroke-width:26;cursor:pointer}
+.cir .ept{fill:#334155}
+.cir .ctr{fill:#E11D48}
+.cir .clab{font:700 17px Mali,sans-serif;fill:#0F172A}
+.big{font-size:1.5em}
+.pi{display:inline-block;background:#EDE9FE;color:#5B21B6;border-radius:8px;padding:0 6px;font-size:.85em}
+.obj{display:block;max-width:440px;margin:4px auto 10px;background:#FEF3C7;border:2px dashed #F59E0B;border-radius:14px;padding:8px 14px}
+.cir .box{fill:#F8FAFC;stroke:#64748B;stroke-width:3}
+
+</style>
+</head>
+<body>
+<script src="kit.js"></script>
+<script>
+(function(){
+const {rand, pick, shuffle, gcd} = KIT;
+const uniq4 = (right, cands) => { const o = [right]; for (const c of cands) if (o.length < 4 && c != null && c !== "" && !o.includes(c)) o.push(c); return shuffle(o); };
+/* ---------- angle library (ป.4 บทที่ 8 มุม) ---------- */
+const D2R = Math.PI / 180;
+const f1 = n => (+n).toFixed(1);
+const PT = (V, deg, r) => [V[0] + r * Math.cos(deg * D2R), V[1] - r * Math.sin(deg * D2R)];
+const norm = d => ((d % 360) + 360) % 360;
+/* arc from a1 counter-clockwise to a2 (math degrees) */
+function arcD(V, a1, a2, r){
+  const sw = norm(a2 - a1), p1 = PT(V, a1, r), p2 = PT(V, a1 + sw, r);
+  return `M${f1(p1[0])},${f1(p1[1])} A${r},${r} 0 ${sw > 180 ? 1 : 0} 0 ${f1(p2[0])},${f1(p2[1])}`;
+}
+function arrowHead(at, deg, s = 11){
+  const a = PT(at, deg + 150, s), b = PT(at, deg - 150, s);
+  return `<path d="M${f1(a[0])},${f1(a[1])} L${f1(at[0])},${f1(at[1])} L${f1(b[0])},${f1(b[1])}" class="ah"/>`;
+}
+function dotLabel(p, name, away){
+  const q = PT(p, away, 17);
+  return `<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="5" class="dt"/>` + (name ? `<text x="${f1(q[0])}" y="${f1(q[1] + 6)}" class="pn" text-anchor="middle">${name}</text>` : "");
+}
+/* one angle (or several rays) at a vertex.
+   o: {V, rays:[{deg, len, name, arrow}], arcs:[{a1, a2, r, cls, lab}], vname, W, H, cls} */
+function angSVG(o){
+  const W = o.W || 360, H = o.H || 240, V = o.V || [W / 2, H - 50];
+  let g = `<svg class="ang ${o.cls || ""}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  if (o.under) g += o.under(V);
+  for (const A of o.arcs || []){
+    const sw = norm(A.a2 - A.a1);
+    if (A.fill) { const p1 = PT(V, A.a1, A.r); g += `<path d="M${f1(V[0])},${f1(V[1])} L${f1(p1[0])},${f1(p1[1])} ${arcD(V, A.a1, A.a2, A.r).replace(/^M[^A]*/, "")} Z" class="wedge ${A.cls || ""}"/>`; }
+    if (Math.abs(sw - 90) < .01 && A.sq !== false){ const r = 18, a = PT(V, A.a1, r), b = PT(V, A.a1 + 45, r * Math.SQRT2), c = PT(V, A.a2, r); g += `<path d="M${f1(a[0])},${f1(a[1])} L${f1(b[0])},${f1(b[1])} L${f1(c[0])},${f1(c[1])}" class="arc ${A.cls || ""}"/>`; }
+    else g += `<path d="${arcD(V, A.a1, A.a2, A.r)}" class="arc ${A.cls || ""}"/>`;
+    if (A.lab){ const m = PT(V, A.a1 + sw / 2, A.r + (A.lr || 18)); g += `<text x="${f1(m[0])}" y="${f1(m[1] + 6)}" class="al ${A.cls || ""}" text-anchor="middle">${A.lab}</text>`; }
+  }
+  for (const R of o.rays || []){
+    const len = R.len || 120, e = PT(V, R.deg, len);
+    g += `<line x1="${f1(V[0])}" y1="${f1(V[1])}" x2="${f1(e[0])}" y2="${f1(e[1])}" class="ry ${R.cls || ""}"/>`;
+    if (R.arrow !== false) g += arrowHead(e, R.deg);
+    if (R.name) g += dotLabel(PT(V, R.deg, len * (R.at || .72)), R.name, R.deg + 90 * (R.side || 1) * (norm(R.deg) > 90 && norm(R.deg) < 270 ? -1 : 1));
+  }
+  if (o.vname !== undefined){ let mid = 270; if ((o.rays || []).length){ const ds = o.rays.map(r => norm(r.deg)); const sx = ds.reduce((s, d) => s + Math.cos(d * D2R), 0), sy = ds.reduce((s, d) => s + Math.sin(d * D2R), 0); mid = Math.atan2(sy, sx) / D2R + 180; } g += dotLabel(V, o.vname, mid); }
+  if (o.extra) g += o.extra(V);
+  return g + `</svg>`;
+}
+/* line / ray / segment figure. kind: "line" | "ray" | "seg". p first named point (ray starts here), q second */
+function figSVG(kind, n, deg = 0, o = {}){
+  const W = 360, H = 130, C = [W / 2, H / 2], half = 82, p = PT(C, deg + 180, half), q = PT(C, deg, half);
+  let g = `<svg class="fig" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  const ext = 70, a = kind === "line" ? PT(p, deg + 180, ext) : p, b = kind === "seg" ? q : PT(q, deg, ext);
+  g += `<line x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}" class="ry"/>`;
+  if (kind !== "seg") g += arrowHead(b, deg);
+  if (kind === "line") g += arrowHead(a, deg + 180);
+  g += dotLabel(p, n[0], deg + 90) + dotLabel(q, n[1], deg + 90);
+  return g + `</svg>`;
+}
+/* notation: segment AB (bar), ray AB (arrow →), line AB (↔) */
+function nt(kind, s){
+  const bar = kind === "seg" ? `<line x1="2" y1="6" x2="38" y2="6"/>` : kind === "ray" ? `<line x1="2" y1="6" x2="36" y2="6"/><path d="M30,2 L37,6 L30,10"/>` : `<line x1="4" y1="6" x2="36" y2="6"/><path d="M30,2 L37,6 L30,10 M10,2 L3,6 L10,10"/>`;
+  return `<span class="nt"><svg viewBox="0 0 40 12" preserveAspectRatio="none">${bar}</svg>${s}</span>`;
+}
+const KNAME = {seg:"ส่วนของเส้นตรง", ray:"รังสี", line:"เส้นตรง"};
+const angType = d => d < 90 ? "มุมแหลม" : d === 90 ? "มุมฉาก" : d < 180 ? "มุมป้าน" : d === 180 ? "มุมตรง" : "มุมกลับ";
+const TYPES = ["มุมแหลม", "มุมฉาก", "มุมป้าน", "มุมตรง", "มุมกลับ"];
+/* protractor: center V, radius R, flat edge horizontal. outer scale 0 at the left, inner scale 0 at the right */
+function protSVG(V, R, o = {}){
+  let g = `<g class="prot"><path d="M${f1(V[0] - R - 8)},${f1(V[1] + 8)} L${f1(V[0] + R + 8)},${f1(V[1] + 8)} A${R + 8},${R + 8} 0 0 0 ${f1(V[0] - R - 8)},${f1(V[1] + 8)} Z" class="pbody"/>`;
+  for (let d = 0; d <= 180; d++){
+    const L = d % 10 === 0 ? 12 : d % 5 === 0 ? 8 : 4, a = PT(V, d, R), b = PT(V, d, R - L);
+    g += `<line x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}" class="tk${d % 10 ? "" : " big"}"/>`;
+    if (d % 10 === 0){ const t1 = PT(V, d, R - 22), t2 = PT(V, d, R - 40);
+      g += `<text x="${f1(t1[0])}" y="${f1(t1[1] + 4)}" class="sc out" text-anchor="middle">${180 - d}</text><text x="${f1(t2[0])}" y="${f1(t2[1] + 4)}" class="sc in" text-anchor="middle">${d}</text>`; }
+  }
+  g += `<line x1="${f1(V[0] - R)}" y1="${f1(V[1])}" x2="${f1(V[0] + R)}" y2="${f1(V[1])}" class="pbase"/><circle cx="${f1(V[0])}" cy="${f1(V[1])}" r="3.5" class="pc"/>`;
+  return g + `</g>`;
+}
+/* ---------- shared helpers ---------- */
+function nextBtn(ctx, fn, t = "ไปข้อต่อไป ▶"){ const nx = document.createElement("div"); nx.className = "mcq-next"; nx.innerHTML = `<button class="btn" type="button">${t}</button>`; ctx.stage.appendChild(nx); nx.firstChild.onclick = () => { nx.remove(); fn(); }; }
+/* two tries then reveal. o: {q, a, done, okMsg, reveal, onFail, next} -> check(ok, hint) returns "ok" | "retry" | "fail" | "locked" */
+function twoTry(ctx, o){
+  let miss = 0, lock = false;
+  const check = (ok, hint) => {
+    if (lock) return "locked";
+    if (ok){ lock = true; ctx.record({q:o.q, a:o.a, score: miss ? .5 : 1}); ctx.correct(miss ? 50 : 100, o.okMsg); ctx.after(o.wait || 1300, o.done); return "ok"; }
+    miss++;
+    if (miss < 2){ ctx.wrong((hint || "ยังไม่ถูก ลองใหม่อีกครั้ง") + " (เหลืออีก 1 ครั้ง)"); return "retry"; }
+    lock = true; ctx.wrong(null); ctx.record({q:o.q, a:o.a, score:0}); ctx.reveal("📖 เฉลย: " + (o.reveal || o.a));
+    if (o.onFail) o.onFail(); nextBtn(ctx, o.done, o.next); return "fail";
+  };
+  check.locked = () => lock;
+  return check;
+}
+const LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ".split("");
+const pickNames = k => shuffle(LETTERS.slice()).slice(0, k);
+/* ---------- circle library (ป.6 บทที่ 8 วงกลม) ---------- */
+const r2 = x => Math.round(x * 100) / 100;
+/* π choice: 22/7 when the length is a multiple of 7, otherwise 3.14 */
+const usePi = n => n % 7 === 0 ? {t:"22/7", v:22 / 7} : {t:"3.14", v:3.14};
+const fmtN = x => Number.isInteger(x) ? x.toLocaleString() : String(r2(x));
+/* circle picture. o: {W,H,C,R, segs:[{a,b,cls,lab,i}], center, dots:[{p,lab}], fill} angles in math degrees */
+function circSVG(o = {}){
+  const W = o.W || 360, H = o.H || 300, C = o.C || [W / 2, H / 2], R = o.R || 115;
+  let g = `<svg class="cir" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  if (o.under) g += o.under(C, R);
+  g += `<circle cx="${C[0]}" cy="${C[1]}" r="${R}" class="ring ${o.ring || ""}"/>`;
+  for (const s of o.segs || []){
+    const a = s.a === "C" ? C : PT(C, s.a, R), b = s.b === "C" ? C : PT(C, s.b, R);
+    g += `<line x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}" class="seg ${s.cls || ""}"/>`;
+    if (s.tap) g += `<line x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}" class="seghit hitd" data-i="${s.i}"/>`;
+    if (s.lab){ const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1; g += `<text x="${f1(m[0] - dy / L * 16)}" y="${f1(m[1] + dx / L * 16 + 6)}" class="clab" text-anchor="middle">${s.lab}</text>`; }
+    for (const p of [a, b]) if (p !== C) g += `<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="4" class="ept"/>`;
+  }
+  if (o.center !== false) g += `<circle cx="${C[0]}" cy="${C[1]}" r="5" class="ctr"/>` + (o.cname ? `<text x="${C[0] + 8}" y="${C[1] + 20}" class="clab">${o.cname}</text>` : "");
+  if (o.extra) g += o.extra(C, R);
+  return g + `</svg>`;
+}
+const N = 8;
+const PLAN = {1:["TAP","NAME","REL","TAP","NAME","REL","TF","TAP"], 2:["REL","TAP","TF","FIT","NAME","REL","TAP","FIT"], 3:["FIT","TF","REL","FIT","TAP","REL","FIT","TF"]};
+const PART = {c:"จุดศูนย์กลาง", r:"รัศมี", d:"เส้นผ่านศูนย์กลาง", o:"เส้นรอบวง"};
+const DEF = {c:"จุดที่อยู่ห่างจากทุกจุดบนวงกลมเท่ากัน", r:"ส่วนของเส้นตรงจากจุดศูนย์กลางไปยังจุดบนวงกลม", d:"ส่วนของเส้นตรงที่ผ่านจุดศูนย์กลาง มีจุดปลายทั้งสองอยู่บนวงกลม (ยาวเป็น 2 เท่าของรัศมี)", o:"ความยาวรอบวงกลม"};
+function nameQ(){
+  const k = pick(["c", "r", "d", "o"]), a = rand(0, 35) * 10;
+  const svg = circSVG({segs: k === "r" ? [{a:"C", b:a, cls:"hl"}] : k === "d" ? [{a, b:a + 180, cls:"hl"}] : [], ring: k === "o" ? "hl" : "", extra: k === "c" ? (C) => `<circle cx="${C[0]}" cy="${C[1]}" r="13" fill="none" stroke="#E11D48" stroke-width="4"/>` : null});
+  const o = ["จุดศูนย์กลาง", "รัศมี", "เส้นผ่านศูนย์กลาง", "เส้นรอบวง"];
+  return {tag:"ส่วนของวงกลม", html:svg + `ส่วนที่เป็น<b style="color:#E11D48">สีแดง</b>เรียกว่าอะไร`, options:o, answer:o.indexOf(PART[k]), cols:2, explain:`${PART[k]} คือ ${DEF[k]}`};
+}
+const OBJ = [["ล้อจักรยาน", "ซม.", 60, 70], ["นาฬิกาแขวนผนัง", "ซม.", 24, 40], ["ถาดพิซซ่า", "นิ้ว", 8, 16], ["สระน้ำกลม", "ม.", 6, 20], ["จานข้าว", "ซม.", 18, 28], ["ฝาขวดน้ำ", "มม.", 26, 38], ["ชิงช้าสวรรค์", "ม.", 30, 80]];
+function relQ(lv){
+  const [n, u, lo, hi] = pick(OBJ), toR = Math.random() < .5;
+  let d = rand(lo, hi); if (lv === 1 && d % 2) d++;
+  return toR ? {tag:"รัศมี ↔ เส้นผ่านศูนย์กลาง", html:`<div class="obj">⭕ ${n}</div>มีเส้นผ่านศูนย์กลางยาว ${d} ${u}<br><b>รัศมียาวกี่${u}</b>`, answer:d / 2, unit:u, explain:`รัศมี = เส้นผ่านศูนย์กลาง ÷ 2 = ${d} ÷ 2 = ${fmtN(d / 2)} ${u}`}
+    : {tag:"รัศมี ↔ เส้นผ่านศูนย์กลาง", html:`<div class="obj">⭕ ${n}</div>มีรัศมียาว ${fmtN(d / 2)} ${u}<br><b>เส้นผ่านศูนย์กลางยาวกี่${u}</b>`, answer:d, unit:u, explain:`เส้นผ่านศูนย์กลาง = 2 × รัศมี = 2 × ${fmtN(d / 2)} = ${d} ${u}`};
+}
+const TFS = [
+  ["เส้นผ่านศูนย์กลางยาวเป็น 2 เท่าของรัศมี", true, "เส้นผ่านศูนย์กลาง = รัศมี + รัศมี"],
+  ["วงกลมวงหนึ่งมีรัศมีได้เพียง 1 เส้น", false, "ลากรัศมีได้นับไม่ถ้วน และยาวเท่ากันทุกเส้น"],
+  ["รัศมีทุกเส้นของวงกลมเดียวกันยาวเท่ากัน", true, "ทุกจุดบนวงกลมห่างจากจุดศูนย์กลางเท่ากัน"],
+  ["ส่วนของเส้นตรงที่มีจุดปลายอยู่บนวงกลมทุกเส้นเป็นเส้นผ่านศูนย์กลาง", false, "ต้องผ่านจุดศูนย์กลางด้วยจึงจะเป็นเส้นผ่านศูนย์กลาง"],
+  ["เส้นผ่านศูนย์กลางเป็นส่วนของเส้นตรงที่ยาวที่สุดที่มีจุดปลายอยู่บนวงกลม", true, "เส้นที่ไม่ผ่านจุดศูนย์กลางจะสั้นกว่าเสมอ"],
+  ["จุดศูนย์กลางอยู่บนเส้นรอบวง", false, "จุดศูนย์กลางอยู่ภายในวงกลม ตรงกลางพอดี"],
+  ["เส้นผ่านศูนย์กลางทุกเส้นตัดกันที่จุดศูนย์กลาง", true, "ทุกเส้นต้องผ่านจุดศูนย์กลาง"]
+];
+function tfQ(){ const [s, t, e] = pick(TFS), o = ["✅ จริง", "❌ ไม่จริง"]; return {tag:"จริงหรือไม่", html:`<div class="obj">“${s}”</div>ข้อความนี้จริงหรือไม่`, options:o, answer:t ? 0 : 1, cols:2, explain:e}; }
+function fitQ(){
+  const kind = rand(0, 2);
+  if (kind === 0){ const n = pick([2, 3, 4]), r = rand(2, 9), L = 2 * r * n; let g = `<svg class="cir" viewBox="0 0 ${40 + n * 80} 120"><rect x="20" y="20" width="${n * 80}" height="80" class="box"/>`; for (let i = 0; i < n; i++) g += `<circle cx="${60 + i * 80}" cy="60" r="40" class="ring"/><circle cx="${60 + i * 80}" cy="60" r="3" class="ctr"/>`;
+    g += `<text x="${20 + n * 40}" y="114" class="clab" text-anchor="middle">${L} ซม.</text></svg>`;
+    return {tag:"วงกลมในกล่อง", html:g + `กล่องยาว ${L} ซม. ใส่เหรียญขนาดเท่ากันได้พอดี ${n} เหรียญ<br><b>เหรียญแต่ละเหรียญมีรัศมีกี่ ซม.</b>`, answer:r, unit:"ซม.", explain:`เส้นผ่านศูนย์กลาง = ${L} ÷ ${n} = ${2 * r} ซม. → รัศมี = ${2 * r} ÷ 2 = ${r} ซม.`}; }
+  if (kind === 1){ const s = rand(3, 12) * 2;
+    return {tag:"วงกลมในสี่เหลี่ยม", html:`<svg class="cir" viewBox="0 0 200 200"><rect x="20" y="20" width="160" height="160" class="box"/><circle cx="100" cy="100" r="80" class="ring"/><circle cx="100" cy="100" r="3" class="ctr"/><text x="100" y="16" class="clab" text-anchor="middle">${s} ซม.</text></svg>` + `วงกลมอยู่ในรูปสี่เหลี่ยมจัตุรัสยาวด้านละ ${s} ซม. พอดี<br><b>วงกลมมีรัศมีกี่ ซม.</b>`, answer:s / 2, unit:"ซม.", explain:`เส้นผ่านศูนย์กลาง = ด้านของจัตุรัส = ${s} ซม. → รัศมี = ${s / 2} ซม.`}; }
+  const r = rand(2, 8);
+  return {tag:"วงกลมซ้อน", html:`<svg class="cir" viewBox="0 0 240 140"><circle cx="70" cy="70" r="50" class="ring"/><circle cx="170" cy="70" r="50" class="ring"/><circle cx="70" cy="70" r="3" class="ctr"/><circle cx="170" cy="70" r="3" class="ctr"/><line x1="20" y1="70" x2="220" y2="70" class="seg hl"/></svg>` + `วงกลม 2 วงเท่ากัน สัมผัสกันพอดี แต่ละวงรัศมี ${r} ซม.<br><b>เส้นสีแดงยาวกี่ ซม.</b>`, answer:4 * r, unit:"ซม.", explain:`เส้นสีแดง = เส้นผ่านศูนย์กลาง 2 วง = 2 × (2 × ${r}) = ${4 * r} ซม.`};
+}
+KIT.mount({
+  key:"c6-1-parts", title:"อู่ซ่อมล้อวงกลม", subtitle:"คณิตศาสตร์ ป.6 · บทที่ 8 วงกลม · 8.1 ส่วนต่าง ๆ ของวงกลม",
+  heroHTML:"รู้จัก<em>ส่วนต่าง ๆ ของวงกลม</em> ก่อนซ่อมล้อ 🛞", heroDesc:"แยกจุดศูนย์กลาง รัศมี เส้นผ่านศูนย์กลาง และเส้นรอบวง หาความสัมพันธ์ เส้นผ่านศูนย์กลาง = 2 × รัศมี และใช้กับสิ่งของรอบตัว",
+  progIcon:"🛞",
+  howto:["แตะเส้นที่โจทย์ถาม (เส้นจะเป็นสีน้ำเงิน) แล้วกด ตรวจ","พิมพ์ความยาวแล้วกด ตอบ (มีทศนิยมได้)","ระวังเส้นที่มีปลายบนวงกลมแต่ไม่ผ่านจุดศูนย์กลาง!"],
+  note:"รัศมี: จากจุดศูนย์กลางถึงวงกลม · เส้นผ่านศูนย์กลาง: ผ่านจุดศูนย์กลาง ปลายทั้งสองอยู่บนวงกลม = 2 × รัศมี · เส้นรอบวง: ความยาวรอบวงกลม",
+  levels:{
+    1:{pill:N+" ล้อ", color:"var(--green)", desc:"เรียกชื่อส่วนต่าง ๆ และรัศมี ↔ เส้นผ่านศูนย์กลาง"},
+    2:{pill:N+" ล้อ", color:"var(--blue)", desc:"ข้อความจริง/ไม่จริง และวงกลมในกล่อง"},
+    3:{pill:N+" ล้อ", color:"var(--purple)", desc:"โจทย์วงกลมในรูปสี่เหลี่ยม วงกลมเรียงกัน"}
+  },
+  classroom:{gen: lv => { const q = pick([nameQ, tfQ, relQ, fitQ])(lv); if (q.options) return q; const r = fmtN(q.answer), o = uniq4(r, [q.answer * 2, q.answer / 2, q.answer + 2, q.answer * 4].map(fmtN)); return Object.assign(q, {options:o.map(x => x + " " + q.unit), answer:o.indexOf(r), cols:2}); }},
+  play(level, ctx){
+    let idx = 0;
+    const done = () => { idx++; ctx.progress(idx, N); next(); };
+    const lbl = () => `ล้อที่ ${idx + 1} จาก ${N}`;
+    function next(){
+      if (idx >= N){ ctx.finish({targetSec: 200}); return; }
+      const k = PLAN[level][idx];
+      if (k === "TAP") return tap();
+      const q = (k === "NAME" ? nameQ : k === "REL" ? relQ : k === "TF" ? tfQ : fitQ)(level);
+      if (q.options) return KIT.mcq(ctx, ctx.stage, {label:lbl() + " · " + q.tag, html:q.html, options:q.options, answer:q.answer, cols:q.cols || 1, explain:q.explain, onNext:done});
+      KIT.keypad(ctx, ctx.stage, {label:lbl() + " · " + q.tag, html:q.html, answer:q.answer, unit:q.unit, decimal:true, explain:q.explain, hint:"เส้นผ่านศูนย์กลาง = 2 × รัศมี", onNext:done});
+    }
+    function tap(){
+      const want = pick(["r", "d"]), a = rand(0, 35) * 10, b = a + pick([100, 130, 150, 210, 230]);
+      const segs = shuffle([{t:"r", a:"C", b:a + pick([60, 200, 300])}, {t:"d", a:a + 40, b:a + 220}, {t:"x", a, b}, {t:"y", a:a + 270, b:a + 330}]).map((s, i) => Object.assign(s, {i, tap:true}));
+      let sel = -1;
+      ctx.stage.innerHTML = `<div class="qcard"><div class="qlabel">${lbl()} · แตะให้ถูก</div><div class="qtext">🛞 แตะ<b>${PART[want]}</b></div></div><div id="bd"></div><div class="row"><button class="btn" type="button" id="ok">ตรวจ</button></div>`;
+      const $ = s => ctx.stage.querySelector(s);
+      const paint = (show) => { $("#bd").innerHTML = circSVG({segs:segs.map(s => Object.assign({}, s, {cls: show && s.t === want ? "ok" : s.i === sel ? "sel" : ""}))}); };
+      paint();
+      const check = twoTry(ctx, {q:"แตะ" + PART[want], a:DEF[want], done, okMsg:`ถูกต้อง! ${PART[want]}คือ${DEF[want]} 🛞`, onFail:() => paint(true)});
+      $("#bd").onclick = e => { const c = e.target.closest(".hitd"); if (!c || check.locked()) return; sel = +c.dataset.i; KIT.sfx.tap(); paint(); };
+      $("#ok").onclick = () => { if (check.locked()) return; if (sel < 0){ ctx.say("แตะเลือกเส้นก่อนนะ"); return; }
+        const s = segs.find(x => x.i === sel), why = s.t === "r" ? "เส้นนี้คือรัศมี (เริ่มที่จุดศูนย์กลาง)" : s.t === "d" ? "เส้นนี้คือเส้นผ่านศูนย์กลาง (ผ่านจุดศูนย์กลาง)" : "เส้นนี้ไม่ผ่านจุดศูนย์กลาง จึงไม่ใช่ทั้งรัศมีและเส้นผ่านศูนย์กลาง";
+        const r = check(s.t === want, why); if (r === "ok") paint(true); };
+    }
+    ctx.progress(0, N); ctx.say("หยิบประแจ เริ่มซ่อมล้อ!");
+    next();
+  }
+});
+
+})();
+</script>
+</body>
+</html>

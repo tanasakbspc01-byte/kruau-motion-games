@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ห้องแล็บวัดมุม · การวัดและจำแนกมุม ป.4</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css">
+<style>
+.ang,.fig{display:block;width:100%;max-width:440px;box-sizing:border-box;height:auto;margin:8px auto;background:#fff;border-radius:18px;border:3px solid var(--line,#E5E7EB)}
+.fig{max-height:150px}
+.ang .ry,.fig .ry{stroke:#1F2937;stroke-width:4;stroke-linecap:round}
+.ang .ry.hi{stroke:#2563EB;stroke-width:5}
+.ang .ry.ghost{stroke:#94A3B8;stroke-dasharray:6 6}
+.ah{fill:none;stroke:#1F2937;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.dt{fill:#E11D48;stroke:#fff;stroke-width:2}
+.pn{font:700 20px Mali,sans-serif;fill:#0F172A}
+.arc{fill:none;stroke:#F97316;stroke-width:4}
+.arc.b{stroke:#2563EB}.arc.g{stroke:#16A34A}.arc.p{stroke:#9333EA}
+.wedge{fill:rgba(249,115,22,.22)}.wedge.b{fill:rgba(37,99,235,.18)}.wedge.g{fill:rgba(22,163,74,.2)}.wedge.p{fill:rgba(147,51,234,.18)}
+.al{font:700 17px Mali,sans-serif;fill:#C2410C}
+.al.b{fill:#1D4ED8}.al.g{fill:#15803D}.al.p{fill:#7E22CE}
+.nt{display:inline-flex;flex-direction:column;align-items:stretch;line-height:1;vertical-align:-.1em;margin:0 .1em}
+.nt svg{width:100%;height:.5em;overflow:visible;margin-bottom:2px}
+.nt svg line,.nt svg path{stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.prot .pbody{fill:rgba(186,230,253,.55);stroke:#0284C7;stroke-width:2}
+.prot .tk{stroke:#0369A1;stroke-width:1}.prot .tk.big{stroke-width:2}
+.prot .sc{font:700 11px sans-serif}.prot .sc.out{fill:#0C4A6E}.prot .sc.in{fill:#DC2626;font-size:10px}
+.prot .pbase{stroke:#0284C7;stroke-width:2}.prot .pc{fill:#0284C7}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.tapdot{fill:transparent;cursor:pointer}
+.choice small{display:block;font-size:.8em;font-weight:600;color:#64748B}
+.big{font-size:1.6em}
+.ang.meas{width:100%;max-width:520px;box-sizing:border-box}
+
+</style>
+</head>
+<body>
+<script src="kit.js"></script>
+<script>
+(function(){
+const {rand, pick, shuffle, gcd} = KIT;
+const uniq4 = (right, cands) => { const o = [right]; for (const c of cands) if (o.length < 4 && c != null && c !== "" && !o.includes(c)) o.push(c); return shuffle(o); };
+/* ---------- angle library (ป.4 บทที่ 8 มุม) ---------- */
+const D2R = Math.PI / 180;
+const f1 = n => (+n).toFixed(1);
+const PT = (V, deg, r) => [V[0] + r * Math.cos(deg * D2R), V[1] - r * Math.sin(deg * D2R)];
+const norm = d => ((d % 360) + 360) % 360;
+/* arc from a1 counter-clockwise to a2 (math degrees) */
+function arcD(V, a1, a2, r){
+  const sw = norm(a2 - a1), p1 = PT(V, a1, r), p2 = PT(V, a1 + sw, r);
+  return `M${f1(p1[0])},${f1(p1[1])} A${r},${r} 0 ${sw > 180 ? 1 : 0} 0 ${f1(p2[0])},${f1(p2[1])}`;
+}
+function arrowHead(at, deg, s = 11){
+  const a = PT(at, deg + 150, s), b = PT(at, deg - 150, s);
+  return `<path d="M${f1(a[0])},${f1(a[1])} L${f1(at[0])},${f1(at[1])} L${f1(b[0])},${f1(b[1])}" class="ah"/>`;
+}
+function dotLabel(p, name, away){
+  const q = PT(p, away, 17);
+  return `<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="5" class="dt"/>` + (name ? `<text x="${f1(q[0])}" y="${f1(q[1] + 6)}" class="pn" text-anchor="middle">${name}</text>` : "");
+}
+/* one angle (or several rays) at a vertex.
+   o: {V, rays:[{deg, len, name, arrow}], arcs:[{a1, a2, r, cls, lab}], vname, W, H, cls} */
+function angSVG(o){
+  const W = o.W || 360, H = o.H || 240, V = o.V || [W / 2, H - 50];
+  let g = `<svg class="ang ${o.cls || ""}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  if (o.under) g += o.under(V);
+  for (const A of o.arcs || []){
+    const sw = norm(A.a2 - A.a1);
+    if (A.fill) { const p1 = PT(V, A.a1, A.r); g += `<path d="M${f1(V[0])},${f1(V[1])} L${f1(p1[0])},${f1(p1[1])} ${arcD(V, A.a1, A.a2, A.r).replace(/^M[^A]*/, "")} Z" class="wedge ${A.cls || ""}"/>`; }
+    if (Math.abs(sw - 90) < .01 && A.sq !== false){ const r = 18, a = PT(V, A.a1, r), b = PT(V, A.a1 + 45, r * Math.SQRT2), c = PT(V, A.a2, r); g += `<path d="M${f1(a[0])},${f1(a[1])} L${f1(b[0])},${f1(b[1])} L${f1(c[0])},${f1(c[1])}" class="arc ${A.cls || ""}"/>`; }
+    else g += `<path d="${arcD(V, A.a1, A.a2, A.r)}" class="arc ${A.cls || ""}"/>`;
+    if (A.lab){ const m = PT(V, A.a1 + sw / 2, A.r + (A.lr || 18)); g += `<text x="${f1(m[0])}" y="${f1(m[1] + 6)}" class="al ${A.cls || ""}" text-anchor="middle">${A.lab}</text>`; }
+  }
+  for (const R of o.rays || []){
+    const len = R.len || 120, e = PT(V, R.deg, len);
+    g += `<line x1="${f1(V[0])}" y1="${f1(V[1])}" x2="${f1(e[0])}" y2="${f1(e[1])}" class="ry ${R.cls || ""}"/>`;
+    if (R.arrow !== false) g += arrowHead(e, R.deg);
+    if (R.name) g += dotLabel(PT(V, R.deg, len * (R.at || .72)), R.name, R.deg + 90 * (R.side || 1) * (norm(R.deg) > 90 && norm(R.deg) < 270 ? -1 : 1));
+  }
+  if (o.vname !== undefined){ let mid = 270; if ((o.rays || []).length){ const ds = o.rays.map(r => norm(r.deg)); const sx = ds.reduce((s, d) => s + Math.cos(d * D2R), 0), sy = ds.reduce((s, d) => s + Math.sin(d * D2R), 0); mid = Math.atan2(sy, sx) / D2R + 180; } g += dotLabel(V, o.vname, mid); }
+  if (o.extra) g += o.extra(V);
+  return g + `</svg>`;
+}
+/* line / ray / segment figure. kind: "line" | "ray" | "seg". p first named point (ray starts here), q second */
+function figSVG(kind, n, deg = 0, o = {}){
+  const W = 360, H = 130, C = [W / 2, H / 2], half = 82, p = PT(C, deg + 180, half), q = PT(C, deg, half);
+  let g = `<svg class="fig" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  const ext = 70, a = kind === "line" ? PT(p, deg + 180, ext) : p, b = kind === "seg" ? q : PT(q, deg, ext);
+  g += `<line x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}" class="ry"/>`;
+  if (kind !== "seg") g += arrowHead(b, deg);
+  if (kind === "line") g += arrowHead(a, deg + 180);
+  g += dotLabel(p, n[0], deg + 90) + dotLabel(q, n[1], deg + 90);
+  return g + `</svg>`;
+}
+/* notation: segment AB (bar), ray AB (arrow →), line AB (↔) */
+function nt(kind, s){
+  const bar = kind === "seg" ? `<line x1="2" y1="6" x2="38" y2="6"/>` : kind === "ray" ? `<line x1="2" y1="6" x2="36" y2="6"/><path d="M30,2 L37,6 L30,10"/>` : `<line x1="4" y1="6" x2="36" y2="6"/><path d="M30,2 L37,6 L30,10 M10,2 L3,6 L10,10"/>`;
+  return `<span class="nt"><svg viewBox="0 0 40 12" preserveAspectRatio="none">${bar}</svg>${s}</span>`;
+}
+const KNAME = {seg:"ส่วนของเส้นตรง", ray:"รังสี", line:"เส้นตรง"};
+const angType = d => d < 90 ? "มุมแหลม" : d === 90 ? "มุมฉาก" : d < 180 ? "มุมป้าน" : d === 180 ? "มุมตรง" : "มุมกลับ";
+const TYPES = ["มุมแหลม", "มุมฉาก", "มุมป้าน", "มุมตรง", "มุมกลับ"];
+/* protractor: center V, radius R, flat edge horizontal. outer scale 0 at the left, inner scale 0 at the right */
+function protSVG(V, R, o = {}){
+  let g = `<g class="prot"><path d="M${f1(V[0] - R - 8)},${f1(V[1] + 8)} L${f1(V[0] + R + 8)},${f1(V[1] + 8)} A${R + 8},${R + 8} 0 0 0 ${f1(V[0] - R - 8)},${f1(V[1] + 8)} Z" class="pbody"/>`;
+  for (let d = 0; d <= 180; d++){
+    const L = d % 10 === 0 ? 12 : d % 5 === 0 ? 8 : 4, a = PT(V, d, R), b = PT(V, d, R - L);
+    g += `<line x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}" class="tk${d % 10 ? "" : " big"}"/>`;
+    if (d % 10 === 0){ const t1 = PT(V, d, R - 22), t2 = PT(V, d, R - 40);
+      g += `<text x="${f1(t1[0])}" y="${f1(t1[1] + 4)}" class="sc out" text-anchor="middle">${180 - d}</text><text x="${f1(t2[0])}" y="${f1(t2[1] + 4)}" class="sc in" text-anchor="middle">${d}</text>`; }
+  }
+  g += `<line x1="${f1(V[0] - R)}" y1="${f1(V[1])}" x2="${f1(V[0] + R)}" y2="${f1(V[1])}" class="pbase"/><circle cx="${f1(V[0])}" cy="${f1(V[1])}" r="3.5" class="pc"/>`;
+  return g + `</g>`;
+}
+/* ---------- shared helpers ---------- */
+function nextBtn(ctx, fn, t = "ไปข้อต่อไป ▶"){ const nx = document.createElement("div"); nx.className = "mcq-next"; nx.innerHTML = `<button class="btn" type="button">${t}</button>`; ctx.stage.appendChild(nx); nx.firstChild.onclick = () => { nx.remove(); fn(); }; }
+/* two tries then reveal. o: {q, a, done, okMsg, reveal, onFail, next} -> check(ok, hint) returns "ok" | "retry" | "fail" | "locked" */
+function twoTry(ctx, o){
+  let miss = 0, lock = false;
+  const check = (ok, hint) => {
+    if (lock) return "locked";
+    if (ok){ lock = true; ctx.record({q:o.q, a:o.a, score: miss ? .5 : 1}); ctx.correct(miss ? 50 : 100, o.okMsg); ctx.after(o.wait || 1300, o.done); return "ok"; }
+    miss++;
+    if (miss < 2){ ctx.wrong((hint || "ยังไม่ถูก ลองใหม่อีกครั้ง") + " (เหลืออีก 1 ครั้ง)"); return "retry"; }
+    lock = true; ctx.wrong(null); ctx.record({q:o.q, a:o.a, score:0}); ctx.reveal("📖 เฉลย: " + (o.reveal || o.a));
+    if (o.onFail) o.onFail(); nextBtn(ctx, o.done, o.next); return "fail";
+  };
+  check.locked = () => lock;
+  return check;
+}
+const LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ".split("");
+const pickNames = k => shuffle(LETTERS.slice()).slice(0, k);
+const N = 8;
+const PLAN = {1:["READ","READL","CLS","READ","TRAP","CLS","READL","CLS"], 2:["READ","TRAP","REFLEX","CLS","READL","EST","REFLEX","CLS"], 3:["OFFSET","REFLEX","EST","OFFSET","TRAP","REFLEX","OFFSET","CLS"]};
+const VW = 400, VH = 250, VV = [200, 222], RR = 165;
+/* angle on a protractor. base = math degree of the first arm, size = angle (ccw) */
+function measSVG(base, size, o = {}){
+  const arcs = o.reflex ? [{a1:base + size, a2:base + 360, r:34, fill:true, cls:"p"}] : [{a1:base, a2:base + size, r:40, fill:true, sq:false}];
+  return angSVG({W:VW, H:VH + (o.reflex ? 40 : 0), V:VV, cls:"meas", rays:[{deg:base, len:190}, {deg:base + size, len:190, cls:"hi"}], arcs, under:() => o.noProt ? "" : protSVG(VV, RR)});
+}
+const step = lv => lv === 1 ? 10 : 5;
+function readQ(lv, left){
+  const s = step(lv), size = rand(2, Math.floor(170 / s)) * s, base = left ? 180 - size : 0;
+  return {tag:"อ่านโพรแทรกเตอร์", html:measSVG(base, size) + `มุมที่ระบายมีขนาดกี่องศา<br><small>${left ? "แขนวางทับเลข 0 ทางซ้าย → อ่านสเกลวงนอก (สีดำ)" : "แขนวางทับเลข 0 ทางขวา → อ่านสเกลวงใน (สีแดง)"}</small>`, answer:size,
+    explain:`เริ่มนับจากเลข 0 ที่แขนของมุมวางทับ ${left ? "(สเกลวงนอก)" : "(สเกลวงใน)"} จะได้ ${size}°`};
+}
+function offsetQ(){
+  const b = pick([10, 20, 30, 40]), size = rand(5, 26) * 5, top = Math.min(170, b + size), real = top - b;
+  return {tag:"แขนไม่ทับ 0", html:measSVG(b, real) + `แขนของมุมไม่ได้วางทับเลข 0<br>มุมที่ระบายมีขนาดกี่องศา`, answer:real, explain:`อ่านสเกลวงในได้ ${top} กับ ${b} → ${top} − ${b} = ${real}°`};
+}
+function trapQ(lv){
+  const s = step(lv), size = pick([...Array(Math.floor(80 / s)).keys()].map(i => (i + 2) * s).filter(x => x !== 90)), left = Math.random() < .5, base = left ? 180 - size : 0;
+  const r = size + "°", o = uniq4(r, [180 - size + "°", size + 10 + "°", Math.max(5, size - 10) + "°"]);
+  return {tag:"สเกลไหน", html:measSVG(base, size) + `เพื่อนอ่านมุมนี้ได้ ${size}° กับ ${180 - size}°<br>ขนาดที่ถูกต้องคือข้อใด`, options:o, answer:o.indexOf(r), cols:2,
+    explain:`มุมที่ระบายเป็นมุมแหลม${size > 90 ? "" : " (เล็กกว่า 90°)"} และต้องอ่านสเกลที่เริ่มจาก 0 ที่แขนวางทับ จึงได้ ${size}°`};
+}
+function clsQ(lv){
+  const t = lv === 1 ? pick(TYPES.slice(0, 4)) : pick(TYPES), d = t === "มุมแหลม" ? rand(1, 17) * 5 : t === "มุมฉาก" ? 90 : t === "มุมป้าน" ? rand(19, 35) * 5 : t === "มุมตรง" ? 180 : rand(37, 70) * 5;
+  const o = lv === 1 ? TYPES.slice(0, 4) : TYPES;
+  return {tag:"จำแนกมุม", html:`มุมขนาด <span class="big">${d}°</span><br>เป็นมุมชนิดใด`, options:o, answer:o.indexOf(t), cols:o.length > 4 ? 3 : 2,
+    explain:"มุมแหลม 0°–90° (ไม่รวม 90) · มุมฉาก 90° · มุมป้าน 90°–180° · มุมตรง 180° · มุมกลับ 180°–360°"};
+}
+function reflexQ(lv){
+  const x = rand(4, 30) * 5, base = 0;
+  return {tag:"มุมกลับ", html:measSVG(base, x, {reflex:true}) + `โพรแทรกเตอร์วัดมุมด้านบนได้ ${x}° <br>มุมกลับที่ระบายสีม่วงมีขนาดกี่องศา`, answer:360 - x, explain:`มุมรอบจุดเท่ากับ 360° → มุมกลับ = 360 − ${x} = ${360 - x}°`};
+}
+function estQ(){
+  const size = pick([30, 60, 90, 120, 150]), base = pick([0, 15, 30, -20]), r = size + "°", o = ["30°", "60°", "90°", "120°", "150°"];
+  return {tag:"กะประมาณ", html:measSVG(base, size, {noProt:true}) + `กะประมาณด้วยสายตา มุมนี้ใกล้เคียงกับข้อใดมากที่สุด`, options:o, answer:o.indexOf(r), cols:3, explain:`เทียบกับมุมฉาก (90°) ก่อน แล้วแบ่งครึ่ง/สามส่วน จะได้ประมาณ ${size}°`};
+}
+KIT.mount({
+  key:"a4-4-protractor", title:"ห้องแล็บวัดมุม", subtitle:"คณิตศาสตร์ ป.4 · บทที่ 8 มุม · 8.4 การวัดขนาดของมุม และการจำแนกชนิดของมุม",
+  heroHTML:"วัดมุมด้วย<em>โพรแทรกเตอร์</em> แล้วจำแนกชนิด 📐", heroDesc:"อ่านสเกลให้ถูกวง (วงนอก/วงใน) หามุมกลับจากมุมรอบจุด 360° และจำแนกมุมแหลม มุมฉาก มุมป้าน มุมตรง มุมกลับ",
+  progIcon:"📐",
+  howto:["ดูว่าแขนของมุมวางทับเลข 0 ด้านไหน แล้วอ่านสเกลวงนั้น","พิมพ์ขนาดมุมแล้วกด ตอบ","มุมกลับ = 360° − มุมที่วัดได้"],
+  note:"มุมแหลม < 90° · มุมฉาก = 90° · 90° < มุมป้าน < 180° · มุมตรง = 180° · 180° < มุมกลับ < 360° · วางจุดศูนย์กลางโพรแทรกเตอร์ที่จุดยอดมุม เส้นฐานทับแขนข้างหนึ่ง",
+  levels:{
+    1:{pill:N+" การทดลอง", color:"var(--green)", desc:"อ่านโพรแทรกเตอร์ทีละ 10° และจำแนกมุม 4 ชนิด"},
+    2:{pill:N+" การทดลอง", color:"var(--blue)", desc:"อ่านทีละ 5° มุมกลับ และกะประมาณมุม"},
+    3:{pill:N+" การทดลอง", color:"var(--purple)", desc:"แขนไม่ทับเลข 0 ต้องลบเอง และโจทย์ผสม"}
+  },
+  classroom:{gen: lv => { const q = pick([trapQ, clsQ, estQ, reflexQ])(lv); if (q.options) return q; const r = q.answer + "°", o = uniq4(r, [180 - q.answer + "°", q.answer + 10 + "°", q.answer - 10 + "°", 360 - q.answer + "°"]); return Object.assign(q, {options:o, answer:o.indexOf(r)}); }},
+  play(level, ctx){
+    let idx = 0;
+    const done = () => { idx++; ctx.progress(idx, N); next(); };
+    const lbl = () => `การทดลองที่ ${idx + 1} จาก ${N}`;
+    function next(){
+      if (idx >= N){ ctx.finish({targetSec: 230}); return; }
+      const k = PLAN[level][idx];
+      const q = k === "READ" ? readQ(level, false) : k === "READL" ? readQ(level, true) : k === "OFFSET" ? offsetQ() : k === "TRAP" ? trapQ(level) : k === "CLS" ? clsQ(level) : k === "REFLEX" ? reflexQ(level) : estQ();
+      if (q.options) return KIT.mcq(ctx, ctx.stage, {label:lbl() + " · " + q.tag, html:q.html, options:q.options, answer:q.answer, cols:q.cols || 1, explain:q.explain, onNext:done});
+      KIT.keypad(ctx, ctx.stage, {label:lbl() + " · " + q.tag, html:q.html, answer:q.answer, unit:"องศา", explain:q.explain, hint:"ดูเลข 0 ที่แขนของมุมวางทับ แล้วนับต่อไปตามสเกลวงเดียวกัน", onNext:done});
+    }
+    ctx.progress(0, N); ctx.say("หยิบโพรแทรกเตอร์ เริ่มวัดกัน!");
+    next();
+  }
+});
+
+})();
+</script>
+</body>
+</html>

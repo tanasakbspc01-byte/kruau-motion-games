@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>วงเวียนนักวาด · การสร้างวงกลม ป.6</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css">
+<style>
+.ang,.fig{display:block;width:100%;max-width:440px;box-sizing:border-box;height:auto;margin:8px auto;background:#fff;border-radius:18px;border:3px solid var(--line,#E5E7EB)}
+.fig{max-height:150px}
+.ang .ry,.fig .ry{stroke:#1F2937;stroke-width:4;stroke-linecap:round}
+.ang .ry.hi{stroke:#2563EB;stroke-width:5}
+.ang .ry.ghost{stroke:#94A3B8;stroke-dasharray:6 6}
+.ah{fill:none;stroke:#1F2937;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.dt{fill:#E11D48;stroke:#fff;stroke-width:2}
+.pn{font:700 20px Mali,sans-serif;fill:#0F172A}
+.arc{fill:none;stroke:#F97316;stroke-width:4}
+.arc.b{stroke:#2563EB}.arc.g{stroke:#16A34A}.arc.p{stroke:#9333EA}
+.wedge{fill:rgba(249,115,22,.22)}.wedge.b{fill:rgba(37,99,235,.18)}.wedge.g{fill:rgba(22,163,74,.2)}.wedge.p{fill:rgba(147,51,234,.18)}
+.al{font:700 17px Mali,sans-serif;fill:#C2410C}
+.al.b{fill:#1D4ED8}.al.g{fill:#15803D}.al.p{fill:#7E22CE}
+.nt{display:inline-flex;flex-direction:column;align-items:stretch;line-height:1;vertical-align:-.1em;margin:0 .1em}
+.nt svg{width:100%;height:.5em;overflow:visible;margin-bottom:2px}
+.nt svg line,.nt svg path{stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.prot .pbody{fill:rgba(186,230,253,.55);stroke:#0284C7;stroke-width:2}
+.prot .tk{stroke:#0369A1;stroke-width:1}.prot .tk.big{stroke-width:2}
+.prot .sc{font:700 11px sans-serif}.prot .sc.out{fill:#0C4A6E}.prot .sc.in{fill:#DC2626;font-size:10px}
+.prot .pbase{stroke:#0284C7;stroke-width:2}.prot .pc{fill:#0284C7}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.tapdot{fill:transparent;cursor:pointer}
+.choice small{display:block;font-size:.8em;font-weight:600;color:#64748B}
+.cir{display:block;width:100%;max-width:380px;box-sizing:border-box;height:auto;margin:8px auto;background:#fff;border-radius:18px;border:3px solid var(--line,#E5E7EB)}
+.cir .ring{fill:rgba(134,182,240,.18);stroke:#1E3A8A;stroke-width:4}
+.cir .ring.hl{stroke:#E11D48;stroke-width:7}
+.cir .ring.pz{fill:#FCD34D;stroke:#B45309;stroke-width:8}
+.cir .seg{stroke:#334155;stroke-width:4;stroke-linecap:round}
+.cir .seg.hl{stroke:#E11D48;stroke-width:6}
+.cir .seg.sel{stroke:#2563EB;stroke-width:7}
+.cir .seg.ok{stroke:#16A34A;stroke-width:7}
+.cir .seghit{stroke:transparent;stroke-width:26;cursor:pointer}
+.cir .ept{fill:#334155}
+.cir .ctr{fill:#E11D48}
+.cir .clab{font:700 17px Mali,sans-serif;fill:#0F172A}
+.big{font-size:1.5em}
+.pi{display:inline-block;background:#EDE9FE;color:#5B21B6;border-radius:8px;padding:0 6px;font-size:.85em}
+.paper{display:block;width:100%;max-width:460px;box-sizing:border-box;height:auto;margin:6px auto;background:#fff;border-radius:14px;border:3px solid #E5E7EB}
+.paper .gl{stroke:#DBEAFE;stroke-width:1.5}
+.paper .hitp{fill:transparent;cursor:pointer}
+.paper .mk{fill:#0F172A}
+.paper .clab{font:700 16px Mali,sans-serif;fill:#0F172A}
+.paper .needle{fill:none;stroke:#E11D48;stroke-width:3}
+.paper .pencil{fill:#F59E0B}
+.paper .leg{stroke:#F59E0B;stroke-width:2;stroke-dasharray:4 3}
+.paper .drawn{fill:rgba(239,68,68,.08);stroke:#EF4444;stroke-width:3}
+.paper .drawn.ok{fill:rgba(34,197,94,.12);stroke:#16A34A}
+.paper .ab{stroke:#2563EB;stroke-width:4}
+.paper .road{fill:#94A3B8;opacity:.5}
+.paper .gline{stroke:#334155;stroke-width:4}
+.ruler{display:block;width:100%;max-width:420px;box-sizing:border-box;height:auto;margin:0 auto}
+.ruler .rb{fill:#FDE68A;stroke:#B45309;stroke-width:2}
+.ruler .rt{stroke:#78350F;stroke-width:1.5}
+.ruler .rn{font:700 13px sans-serif;fill:#78350F}
+.ruler .cl{stroke:#475569;stroke-width:5;stroke-linecap:round}
+.ruler .cl.pen{stroke:#F59E0B}
+.ruler .ch{fill:#334155}
+.steps{max-width:560px;margin:8px auto;padding-left:28px;font-weight:700;line-height:1.6}
+.steps li{background:#fff;border:2px solid #CBD5E1;border-radius:10px;padding:4px 10px;margin:4px 0}
+.steps li.ph{list-style:none;color:#94A3B8;text-align:center;border-style:dashed}
+.choice.stp{font-size:1rem;text-align:left;padding:10px 14px}
+.choice.stp:disabled{opacity:.3}
+
+</style>
+</head>
+<body>
+<script src="kit.js"></script>
+<script>
+(function(){
+const {rand, pick, shuffle, gcd} = KIT;
+const uniq4 = (right, cands) => { const o = [right]; for (const c of cands) if (o.length < 4 && c != null && c !== "" && !o.includes(c)) o.push(c); return shuffle(o); };
+/* ---------- angle library (ป.4 บทที่ 8 มุม) ---------- */
+const D2R = Math.PI / 180;
+const f1 = n => (+n).toFixed(1);
+const PT = (V, deg, r) => [V[0] + r * Math.cos(deg * D2R), V[1] - r * Math.sin(deg * D2R)];
+const norm = d => ((d % 360) + 360) % 360;
+/* arc from a1 counter-clockwise to a2 (math degrees) */
+function arcD(V, a1, a2, r){
+  const sw = norm(a2 - a1), p1 = PT(V, a1, r), p2 = PT(V, a1 + sw, r);
+  return `M${f1(p1[0])},${f1(p1[1])} A${r},${r} 0 ${sw > 180 ? 1 : 0} 0 ${f1(p2[0])},${f1(p2[1])}`;
+}
+function arrowHead(at, deg, s = 11){
+  const a = PT(at, deg + 150, s), b = PT(at, deg - 150, s);
+  return `<path d="M${f1(a[0])},${f1(a[1])} L${f1(at[0])},${f1(at[1])} L${f1(b[0])},${f1(b[1])}" class="ah"/>`;
+}
+function dotLabel(p, name, away){
+  const q = PT(p, away, 17);
+  return `<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="5" class="dt"/>` + (name ? `<text x="${f1(q[0])}" y="${f1(q[1] + 6)}" class="pn" text-anchor="middle">${name}</text>` : "");
+}
+/* one angle (or several rays) at a vertex.
+   o: {V, rays:[{deg, len, name, arrow}], arcs:[{a1, a2, r, cls, lab}], vname, W, H, cls} */
+function angSVG(o){
+  const W = o.W || 360, H = o.H || 240, V = o.V || [W / 2, H - 50];
+  let g = `<svg class="ang ${o.cls || ""}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  if (o.under) g += o.under(V);
+  for (const A of o.arcs || []){
+    const sw = norm(A.a2 - A.a1);
+    if (A.fill) { const p1 = PT(V, A.a1, A.r); g += `<path d="M${f1(V[0])},${f1(V[1])} L${f1(p1[0])},${f1(p1[1])} ${arcD(V, A.a1, A.a2, A.r).replace(/^M[^A]*/, "")} Z" class="wedge ${A.cls || ""}"/>`; }
+    if (Math.abs(sw - 90) < .01 && A.sq !== false){ const r = 18, a = PT(V, A.a1, r), b = PT(V, A.a1 + 45, r * Math.SQRT2), c = PT(V, A.a2, r); g += `<path d="M${f1(a[0])},${f1(a[1])} L${f1(b[0])},${f1(b[1])} L${f1(c[0])},${f1(c[1])}" class="arc ${A.cls || ""}"/>`; }
+    else g += `<path d="${arcD(V, A.a1, A.a2, A.r)}" class="arc ${A.cls || ""}"/>`;
+    if (A.lab){ const m = PT(V, A.a1 + sw / 2, A.r + (A.lr || 18)); g += `<text x="${f1(m[0])}" y="${f1(m[1] + 6)}" class="al ${A.cls || ""}" text-anchor="middle">${A.lab}</text>`; }
+  }
+  for (const R of o.rays || []){
+    const len = R.len || 120, e = PT(V, R.deg, len);
+    g += `<line x1="${f1(V[0])}" y1="${f1(V[1])}" x2="${f1(e[0])}" y2="${f1(e[1])}" class="ry ${R.cls || ""}"/>`;
+    if (R.arrow !== false) g += arrowHead(e, R.deg);
+    if (R.name) g += dotLabel(PT(V, R.deg, len * (R.at || .72)), R.name, R.deg + 90 * (R.side || 1) * (norm(R.deg) > 90 && norm(R.deg) < 270 ? -1 : 1));
+  }
+  if (o.vname !== undefined){ let mid = 270; if ((o.rays || []).length){ const ds = o.rays.map(r => norm(r.deg)); const sx = ds.reduce((s, d) => s + Math.cos(d * D2R), 0), sy = ds.reduce((s, d) => s + Math.sin(d * D2R), 0); mid = Math.atan2(sy, sx) / D2R + 180; } g += dotLabel(V, o.vname, mid); }
+  if (o.extra) g += o.extra(V);
+  return g + `</svg>`;
+}
+/* line / ray / segment figure. kind: "line" | "ray" | "seg". p first named point (ray starts here), q second */
+function figSVG(kind, n, deg = 0, o = {}){
+  const W = 360, H = 130, C = [W / 2, H / 2], half = 82, p = PT(C, deg + 180, half), q = PT(C, deg, half);
+  let g = `<svg class="fig" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  const ext = 70, a = kind === "line" ? PT(p, deg + 180, ext) : p, b = kind === "seg" ? q : PT(q, deg, ext);
+  g += `<line x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}" class="ry"/>`;
+  if (kind !== "seg") g += arrowHead(b, deg);
+  if (kind === "line") g += arrowHead(a, deg + 180);
+  g += dotLabel(p, n[0], deg + 90) + dotLabel(q, n[1], deg + 90);
+  return g + `</svg>`;
+}
+/* notation: segment AB (bar), ray AB (arrow →), line AB (↔) */
+function nt(kind, s){
+  const bar = kind === "seg" ? `<line x1="2" y1="6" x2="38" y2="6"/>` : kind === "ray" ? `<line x1="2" y1="6" x2="36" y2="6"/><path d="M30,2 L37,6 L30,10"/>` : `<line x1="4" y1="6" x2="36" y2="6"/><path d="M30,2 L37,6 L30,10 M10,2 L3,6 L10,10"/>`;
+  return `<span class="nt"><svg viewBox="0 0 40 12" preserveAspectRatio="none">${bar}</svg>${s}</span>`;
+}
+const KNAME = {seg:"ส่วนของเส้นตรง", ray:"รังสี", line:"เส้นตรง"};
+const angType = d => d < 90 ? "มุมแหลม" : d === 90 ? "มุมฉาก" : d < 180 ? "มุมป้าน" : d === 180 ? "มุมตรง" : "มุมกลับ";
+const TYPES = ["มุมแหลม", "มุมฉาก", "มุมป้าน", "มุมตรง", "มุมกลับ"];
+/* protractor: center V, radius R, flat edge horizontal. outer scale 0 at the left, inner scale 0 at the right */
+function protSVG(V, R, o = {}){
+  let g = `<g class="prot"><path d="M${f1(V[0] - R - 8)},${f1(V[1] + 8)} L${f1(V[0] + R + 8)},${f1(V[1] + 8)} A${R + 8},${R + 8} 0 0 0 ${f1(V[0] - R - 8)},${f1(V[1] + 8)} Z" class="pbody"/>`;
+  for (let d = 0; d <= 180; d++){
+    const L = d % 10 === 0 ? 12 : d % 5 === 0 ? 8 : 4, a = PT(V, d, R), b = PT(V, d, R - L);
+    g += `<line x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}" class="tk${d % 10 ? "" : " big"}"/>`;
+    if (d % 10 === 0){ const t1 = PT(V, d, R - 22), t2 = PT(V, d, R - 40);
+      g += `<text x="${f1(t1[0])}" y="${f1(t1[1] + 4)}" class="sc out" text-anchor="middle">${180 - d}</text><text x="${f1(t2[0])}" y="${f1(t2[1] + 4)}" class="sc in" text-anchor="middle">${d}</text>`; }
+  }
+  g += `<line x1="${f1(V[0] - R)}" y1="${f1(V[1])}" x2="${f1(V[0] + R)}" y2="${f1(V[1])}" class="pbase"/><circle cx="${f1(V[0])}" cy="${f1(V[1])}" r="3.5" class="pc"/>`;
+  return g + `</g>`;
+}
+/* ---------- shared helpers ---------- */
+function nextBtn(ctx, fn, t = "ไปข้อต่อไป ▶"){ const nx = document.createElement("div"); nx.className = "mcq-next"; nx.innerHTML = `<button class="btn" type="button">${t}</button>`; ctx.stage.appendChild(nx); nx.firstChild.onclick = () => { nx.remove(); fn(); }; }
+/* two tries then reveal. o: {q, a, done, okMsg, reveal, onFail, next} -> check(ok, hint) returns "ok" | "retry" | "fail" | "locked" */
+function twoTry(ctx, o){
+  let miss = 0, lock = false;
+  const check = (ok, hint) => {
+    if (lock) return "locked";
+    if (ok){ lock = true; ctx.record({q:o.q, a:o.a, score: miss ? .5 : 1}); ctx.correct(miss ? 50 : 100, o.okMsg); ctx.after(o.wait || 1300, o.done); return "ok"; }
+    miss++;
+    if (miss < 2){ ctx.wrong((hint || "ยังไม่ถูก ลองใหม่อีกครั้ง") + " (เหลืออีก 1 ครั้ง)"); return "retry"; }
+    lock = true; ctx.wrong(null); ctx.record({q:o.q, a:o.a, score:0}); ctx.reveal("📖 เฉลย: " + (o.reveal || o.a));
+    if (o.onFail) o.onFail(); nextBtn(ctx, o.done, o.next); return "fail";
+  };
+  check.locked = () => lock;
+  return check;
+}
+const LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ".split("");
+const pickNames = k => shuffle(LETTERS.slice()).slice(0, k);
+/* ---------- circle library (ป.6 บทที่ 8 วงกลม) ---------- */
+const r2 = x => Math.round(x * 100) / 100;
+/* π choice: 22/7 when the length is a multiple of 7, otherwise 3.14 */
+const usePi = n => n % 7 === 0 ? {t:"22/7", v:22 / 7} : {t:"3.14", v:3.14};
+const fmtN = x => Number.isInteger(x) ? x.toLocaleString() : String(r2(x));
+/* circle picture. o: {W,H,C,R, segs:[{a,b,cls,lab,i}], center, dots:[{p,lab}], fill} angles in math degrees */
+function circSVG(o = {}){
+  const W = o.W || 360, H = o.H || 300, C = o.C || [W / 2, H / 2], R = o.R || 115;
+  let g = `<svg class="cir" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  if (o.under) g += o.under(C, R);
+  g += `<circle cx="${C[0]}" cy="${C[1]}" r="${R}" class="ring ${o.ring || ""}"/>`;
+  for (const s of o.segs || []){
+    const a = s.a === "C" ? C : PT(C, s.a, R), b = s.b === "C" ? C : PT(C, s.b, R);
+    g += `<line x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}" class="seg ${s.cls || ""}"/>`;
+    if (s.tap) g += `<line x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}" class="seghit hitd" data-i="${s.i}"/>`;
+    if (s.lab){ const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1; g += `<text x="${f1(m[0] - dy / L * 16)}" y="${f1(m[1] + dx / L * 16 + 6)}" class="clab" text-anchor="middle">${s.lab}</text>`; }
+    for (const p of [a, b]) if (p !== C) g += `<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="4" class="ept"/>`;
+  }
+  if (o.center !== false) g += `<circle cx="${C[0]}" cy="${C[1]}" r="5" class="ctr"/>` + (o.cname ? `<text x="${C[0] + 8}" y="${C[1] + 20}" class="clab">${o.cname}</text>` : "");
+  if (o.extra) g += o.extra(C, R);
+  return g + `</svg>`;
+}
+const N = 8;
+const PLAN = {1:["R","R","D","ORD","R","D","THRU","R"], 2:["D","THRU","ORD","DIAM","R","THRU","D","DIAM"], 3:["DIAM","TOUCH","THRU","ORD","DIAM","TOUCH","D","TOUCH"]};
+const GW2 = 12, GH2 = 8, S2 = 30;
+function stepsQ(){
+  const r = rand(2, 5), steps = ["กำหนดจุดศูนย์กลาง O", `กางวงเวียนบนไม้บรรทัด ให้ปลายเหล็กกับปลายดินสอห่างกัน ${r} ซม.`, "ปักปลายเหล็กของวงเวียนที่จุด O", "หมุนวงเวียนให้ปลายดินสอลากรอบจนครบ 1 รอบ"];
+  return {title:`เขียนวงกลมรัศมี ${r} ซม. มีจุดศูนย์กลางที่จุด O`, steps};
+}
+KIT.mount({
+  key:"c6-2-draw", title:"วงเวียนนักวาด", subtitle:"คณิตศาสตร์ ป.6 · บทที่ 8 วงกลม · 8.2 การสร้างวงกลม",
+  heroHTML:"ใช้<em>วงเวียน</em>เขียนวงกลมให้ตรงสั่ง ✏️", heroDesc:"กางวงเวียนบนไม้บรรทัดให้ยาวเท่ารัศมี แล้วเลือกจุดศูนย์กลาง ถ้าโจทย์ให้เส้นผ่านศูนย์กลาง ต้องแบ่งครึ่งก่อน!",
+  progIcon:"✏️",
+  howto:["แตะจุดบนกระดาษเพื่อปักขาวงเวียน (จุดศูนย์กลาง)","กด − / + เพื่อกางวงเวียน ดูระยะบนไม้บรรทัด","กด ✏️ หมุนวงเวียน เพื่อเขียนวงกลม (1 ช่อง = 1 ซม.)"],
+  note:"กางวงเวียนเท่ากับรัศมีเสมอ · รัศมี = เส้นผ่านศูนย์กลาง ÷ 2 · ถ้ามี AB เป็นเส้นผ่านศูนย์กลาง จุดศูนย์กลางคือจุดกึ่งกลางของ AB",
+  levels:{
+    1:{pill:N+" ภาพ", color:"var(--green)", desc:"เขียนวงกลมตามรัศมีและเส้นผ่านศูนย์กลาง"},
+    2:{pill:N+" ภาพ", color:"var(--blue)", desc:"วงกลมผ่านจุดที่กำหนด และมี AB เป็นเส้นผ่านศูนย์กลาง"},
+    3:{pill:N+" ภาพ", color:"var(--purple)", desc:"วงกลมสัมผัสเส้นพอดี และเรียงขั้นตอน"}
+  },
+  classroom:{gen: () => { if (Math.random() < .5){ const d = rand(2, 9) * 2 + (Math.random() < .3 ? 1 : 0), r = fmtN(d / 2) + " ซม.", o = uniq4(r, [d + " ซม.", fmtN(d / 4) + " ซม.", d * 2 + " ซม."]); return {html:`จะเขียนวงกลมที่มีเส้นผ่านศูนย์กลาง ${d} ซม.<br>ต้องกางวงเวียนกว้างเท่าไร`, options:o, answer:o.indexOf(r), cols:2, explain:`กางวงเวียนเท่ารัศมี = ${d} ÷ 2 = ${r}`}; }
+    const s = stepsQ(), r = s.steps[1], o = shuffle(s.steps.slice()); return {html:s.title + "<br><b>ขั้นตอนที่ 2</b> คือข้อใด", options:o, answer:o.indexOf(r), explain:s.steps.map((x, i) => `${i + 1}) ${x}`).join(" ")}; }},
+  play(level, ctx){
+    let idx = 0;
+    const done = () => { idx++; ctx.progress(idx, N); next(); };
+    const lbl = () => `ภาพที่ ${idx + 1} จาก ${N}`;
+    function next(){
+      if (idx >= N){ ctx.finish({targetSec: 260}); return; }
+      const k = PLAN[level][idx];
+      if (k === "ORD") return order();
+      const fit = (c, r) => c[0] - r >= 0 && c[0] + r <= GW2 && c[1] - r >= 0 && c[1] + r <= GH2;
+      let task, C, R, marks = [], extra = "", hint;
+      for (;;){
+        if (k === "R"){ R = level === 1 ? rand(1, 4) : rand(2, 7) / 2 + .5; R = Math.round(R * 2) / 2; C = [rand(1, GW2 - 1), rand(1, GH2 - 1)]; if (!fit(C, R)) continue; marks = [[C, "O"]]; task = `เขียนวงกลม<b>รัศมี ${fmtN(R)} ซม.</b> มีจุดศูนย์กลางที่จุด O`; hint = `กางวงเวียน ${fmtN(R)} ซม. แล้วปักที่จุด O`; }
+        else if (k === "D"){ const d = rand(2, 8); R = d / 2; C = [rand(1, GW2 - 1), rand(1, GH2 - 1)]; if (!fit(C, R)) continue; marks = [[C, "O"]]; task = `เขียนวงกลม<b>เส้นผ่านศูนย์กลาง ${d} ซม.</b> มีจุดศูนย์กลางที่จุด O`; hint = `กางวงเวียนเท่ารัศมี = ${d} ÷ 2 = ${fmtN(R)} ซม.`; }
+        else if (k === "THRU"){ const v = pick([[3, 0], [0, 2], [4, 0], [0, 3], [3, 4], [4, 3], [2, 0], [0, 4]]); C = [rand(1, GW2 - 1), rand(1, GH2 - 1)]; R = Math.hypot(...v); const A = [C[0] + v[0] * pick([1, -1]), C[1] + v[1] * pick([1, -1])]; if (!fit(C, R)) continue; marks = [[C, "O"], [A, "A"]]; task = `เขียนวงกลมที่มีจุดศูนย์กลางที่จุด O และ<b>ผ่านจุด A</b>`; hint = `รัศมีคือระยะ OA = ${R} ซม. (นับช่อง${v[0] && v[1] ? " หรือใช้ไม้บรรทัดวัด" : ""})`; extra = v[0] && v[1] ? "<br><small>(ระยะ OA = 5 ซม.)</small>" : ""; }
+        else if (k === "DIAM"){ const d = pick([2, 4, 6, 8]), vert = Math.random() < .4; C = [rand(1, GW2 - 1), rand(1, GH2 - 1)]; R = d / 2; if (!fit(C, R)) continue; const A = vert ? [C[0], C[1] - R] : [C[0] - R, C[1]], B = vert ? [C[0], C[1] + R] : [C[0] + R, C[1]]; marks = [[A, "A"], [B, "B"]]; extra = `<seg>${JSON.stringify([A, B])}</seg>`; task = `เขียนวงกลมที่มี <b>AB เป็นเส้นผ่านศูนย์กลาง</b>`; hint = `จุดศูนย์กลางคือจุดกึ่งกลางของ AB และรัศมี = ${d} ÷ 2 = ${R} ซม.`; }
+        else { R = rand(2, 4); C = [rand(R, GW2 - R), R + 1]; if (!fit(C, R)) continue; marks = [[C, "O"]]; extra = `<ground>${C[1] - R}</ground>`; task = `เขียนวงกลมจุดศูนย์กลาง O ให้<b>สัมผัสพื้นพอดี</b> (ล้อแตะถนน)`; hint = `รัศมีคือระยะจาก O ลงมาถึงพื้น = ${R} ซม.`; }
+        break;
+      }
+      const seg = (extra.match(/<seg>(.*)<\/seg>/) || [])[1], ground = (extra.match(/<ground>(.*)<\/ground>/) || [])[1];
+      extra = extra.replace(/<seg>.*<\/seg>|<ground>.*<\/ground>/, "");
+      const st = {c:null, open:1};
+      ctx.stage.innerHTML = `<div class="qcard"><div class="qlabel">${lbl()} · วงเวียน</div><div class="qtext">✏️ ${task}${extra}</div></div><div id="bd"></div><div id="ru"></div>
+        <div class="row"><button class="btn ghost" type="button" id="mn">− หุบ</button><button class="btn ghost" type="button" id="pl">กาง +</button><button class="btn" type="button" id="ok">✏️ หมุนวงเวียน</button></div>`;
+      const $ = s => ctx.stage.querySelector(s);
+      const X = p => 20 + p[0] * S2, Y = p => 20 + (GH2 - p[1]) * S2;
+      const paint = (draw, good) => {
+        let g = `<svg class="paper" viewBox="0 0 ${40 + GW2 * S2} ${40 + GH2 * S2}">`;
+        for (let x = 0; x <= GW2; x++) g += `<line x1="${X([x, 0])}" y1="${Y([x, 0])}" x2="${X([x, GH2])}" y2="${Y([x, GH2])}" class="gl"/>`;
+        for (let y = 0; y <= GH2; y++) g += `<line x1="${X([0, y])}" y1="${Y([0, y])}" x2="${X([GW2, y])}" y2="${Y([GW2, y])}" class="gl"/>`;
+        if (ground != null) g += `<rect x="${X([0, 0])}" y="${Y([0, +ground])}" width="${GW2 * S2}" height="${(+ground) * S2}" class="road"/><line x1="${X([0, +ground])}" y1="${Y([0, +ground])}" x2="${X([GW2, +ground])}" y2="${Y([0, +ground])}" class="gline"/>`;
+        if (seg){ const [A, B] = JSON.parse(seg); g += `<line x1="${X(A)}" y1="${Y(A)}" x2="${X(B)}" y2="${Y(B)}" class="ab"/>`; }
+        if (draw) g += `<circle cx="${X(draw.c)}" cy="${Y(draw.c)}" r="${draw.r * S2}" class="drawn${good ? " ok" : ""}"/>`;
+        for (const [p, n] of marks) g += `<circle cx="${X(p)}" cy="${Y(p)}" r="5" class="mk"/><text x="${X(p) + 7}" y="${Y(p) - 7}" class="clab">${n}</text>`;
+        if (st.c) g += `<circle cx="${X(st.c)}" cy="${Y(st.c)}" r="9" class="needle"/><circle cx="${X(st.c) + st.open * S2}" cy="${Y(st.c)}" r="5" class="pencil"/><line x1="${X(st.c)}" y1="${Y(st.c)}" x2="${X(st.c) + st.open * S2}" y2="${Y(st.c)}" class="leg"/>`;
+        for (let x = 0; x <= GW2 * 2; x++) for (let y = 0; y <= GH2 * 2; y++) g += `<circle cx="${X([x / 2, y / 2])}" cy="${Y([x / 2, y / 2])}" r="8" class="hitp" data-x="${x / 2}" data-y="${y / 2}"/>`;
+        $("#bd").innerHTML = g + `</svg>`;
+        const RW = 360, cm = 40; let r = `<svg class="ruler" viewBox="0 0 ${RW + 20} 96"><rect x="10" y="50" width="${RW}" height="40" rx="6" class="rb"/>`;
+        for (let i = 0; i <= 80; i++){ const x = 20 + i * cm / 10, L = i % 10 === 0 ? 16 : i % 5 === 0 ? 11 : 6; r += `<line x1="${x}" y1="50" x2="${x}" y2="${50 + L}" class="rt"/>` + (i % 10 === 0 ? `<text x="${x}" y="84" class="rn" text-anchor="middle">${i / 10}</text>` : ""); }
+        const x0 = 20, x1 = 20 + st.open * cm, top = [(x0 + x1) / 2, 6];
+        r += `<line x1="${top[0]}" y1="${top[1]}" x2="${x0}" y2="50" class="cl"/><line x1="${top[0]}" y1="${top[1]}" x2="${x1}" y2="50" class="cl pen"/><circle cx="${top[0]}" cy="${top[1]}" r="5" class="ch"/></svg>`;
+        $("#ru").innerHTML = r;
+      };
+      paint();
+      const check = twoTry(ctx, {q:task.replace(/<[^>]+>/g, ""), a:hint, done, okMsg:"เขียนวงกลมได้ตรงเป๊ะ! ✏️", onFail:() => paint({c:C, r:R}, true)});
+      $("#bd").onclick = e => { if (check.locked()) return; const c = e.target.closest(".hitp"); if (!c) return; st.c = [+c.dataset.x, +c.dataset.y]; KIT.sfx.tap(); paint(); };
+      $("#mn").onclick = () => { if (check.locked()) return; st.open = Math.max(.5, st.open - .5); KIT.sfx.tap(); paint(); };
+      $("#pl").onclick = () => { if (check.locked()) return; st.open = Math.min(8, st.open + .5); KIT.sfx.tap(); paint(); };
+      $("#ok").onclick = () => {
+        if (check.locked()) return; if (!st.c){ ctx.say("แตะจุดบนกระดาษเพื่อปักขาวงเวียนก่อนนะ"); return; }
+        const okC = st.c[0] === C[0] && st.c[1] === C[1], okR = Math.abs(st.open - R) < 1e-9;
+        paint({c:st.c, r:st.open}, okC && okR);
+        const r = check(okC && okR, !okC ? "จุดศูนย์กลางยังไม่ถูกที่ · " + hint : `กางวงเวียนยาว ${fmtN(st.open)} ซม. ยังไม่ใช่ · ${hint}`);
+        if (r === "retry") ctx.after(900, () => paint());
+      };
+    }
+    function order(){
+      const o = stepsQ(), mix = shuffle([0, 1, 2, 3]), picked = [];
+      ctx.stage.innerHTML = `<div class="qcard"><div class="qlabel">${lbl()} · เรียงขั้นตอน</div><div class="qtext">${o.title}<br><small>แตะขั้นตอนตามลำดับ 1 → 4</small></div></div><ol class="steps" id="st"></ol><div class="choices" id="pl" style="grid-template-columns:1fr"></div>
+        <div class="row"><button class="btn ghost" type="button" id="clr">ล้าง</button><button class="btn" type="button" id="ok">ตรวจ</button></div>`;
+      const $ = q => ctx.stage.querySelector(q);
+      const draw = () => { $("#st").innerHTML = picked.map(i => `<li>${o.steps[i]}</li>`).join("") || `<li class="ph">ยังไม่ได้เลือก</li>`; $("#pl").innerHTML = mix.map(i => `<button class="choice stp" type="button" data-i="${i}" ${picked.includes(i) ? "disabled" : ""}>${o.steps[i]}</button>`).join(""); };
+      draw();
+      const check = twoTry(ctx, {q:"เรียงขั้นตอน: " + o.title, a:o.steps.map((x, i) => `${i + 1}) ${x}`).join(" "), done, okMsg:"ขั้นตอนถูกต้อง! ✏️", reveal:"ลำดับที่ถูกแสดงด้านบนแล้ว", onFail:() => { picked.length = 0; picked.push(0, 1, 2, 3); draw(); }});
+      $("#pl").onclick = e => { const b = e.target.closest(".choice"); if (!b || check.locked() || b.disabled) return; picked.push(+b.dataset.i); KIT.sfx.tap(); draw(); };
+      $("#clr").onclick = () => { if (!check.locked()){ picked.length = 0; draw(); } };
+      $("#ok").onclick = () => { if (check.locked()) return; if (picked.length < 4){ ctx.say("เลือกให้ครบ 4 ขั้นตอนก่อนนะ"); return; }
+        if (check(picked.every((p, i) => p === i), "ต้องมีจุดศูนย์กลางและกางวงเวียนก่อนปักขา") === "retry"){ picked.length = 0; draw(); } };
+    }
+    ctx.progress(0, N); ctx.say("หยิบวงเวียนกับไม้บรรทัด เริ่มวาด!");
+    next();
+  }
+});
+
+})();
+</script>
+</body>
+</html>

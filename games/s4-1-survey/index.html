@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>นักสำรวจข้อมูล · เก็บรวบรวมและจำแนกข้อมูล ป.4</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css">
+<style>
+.ang,.fig{display:block;width:100%;max-width:440px;box-sizing:border-box;height:auto;margin:8px auto;background:#fff;border-radius:18px;border:3px solid var(--line,#E5E7EB)}
+.fig{max-height:150px}
+.ang .ry,.fig .ry{stroke:#1F2937;stroke-width:4;stroke-linecap:round}
+.ang .ry.hi{stroke:#2563EB;stroke-width:5}
+.ang .ry.ghost{stroke:#94A3B8;stroke-dasharray:6 6}
+.ah{fill:none;stroke:#1F2937;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.dt{fill:#E11D48;stroke:#fff;stroke-width:2}
+.pn{font:700 20px Mali,sans-serif;fill:#0F172A}
+.arc{fill:none;stroke:#F97316;stroke-width:4}
+.arc.b{stroke:#2563EB}.arc.g{stroke:#16A34A}.arc.p{stroke:#9333EA}
+.wedge{fill:rgba(249,115,22,.22)}.wedge.b{fill:rgba(37,99,235,.18)}.wedge.g{fill:rgba(22,163,74,.2)}.wedge.p{fill:rgba(147,51,234,.18)}
+.al{font:700 17px Mali,sans-serif;fill:#C2410C}
+.al.b{fill:#1D4ED8}.al.g{fill:#15803D}.al.p{fill:#7E22CE}
+.nt{display:inline-flex;flex-direction:column;align-items:stretch;line-height:1;vertical-align:-.1em;margin:0 .1em}
+.nt svg{width:100%;height:.5em;overflow:visible;margin-bottom:2px}
+.nt svg line,.nt svg path{stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.prot .pbody{fill:rgba(186,230,253,.55);stroke:#0284C7;stroke-width:2}
+.prot .tk{stroke:#0369A1;stroke-width:1}.prot .tk.big{stroke-width:2}
+.prot .sc{font:700 11px sans-serif}.prot .sc.out{fill:#0C4A6E}.prot .sc.in{fill:#DC2626;font-size:10px}
+.prot .pbase{stroke:#0284C7;stroke-width:2}.prot .pc{fill:#0284C7}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.tapdot{fill:transparent;cursor:pointer}
+.choice small{display:block;font-size:.8em;font-weight:600;color:#64748B}
+.tb{margin:6px auto 10px;border-collapse:collapse;font-size:.85em;background:#fff;min-width:240px}
+.tb th,.tb td{border:2px solid #CBD5E1;padding:4px 12px}
+.tb th{background:#E0F2FE}
+.tg5{text-decoration:line-through;text-decoration-thickness:2px;letter-spacing:1px}
+.pic{display:block;max-width:480px;margin:6px auto 10px;background:#fff;border:3px solid #E5E7EB;border-radius:16px;padding:8px 10px;text-align:left;font-size:.8em}
+.pic .pt{text-align:center;font-weight:700;margin-bottom:4px}
+.pic .pr{display:flex;gap:8px;align-items:center;border-bottom:1px dashed #E2E8F0;padding:3px 0}
+.pic .pn{min-width:92px;font-weight:700;font-size:.85em}
+.pic .pi2{font-size:1.6em;letter-spacing:2px}
+.pic .half{display:inline-block;width:.55em;overflow:hidden;vertical-align:bottom}
+.pic .pk{text-align:right;font-size:.85em;color:#475569;margin-top:4px}
+.bar{display:block;width:100%;max-width:460px;box-sizing:border-box;height:auto;margin:6px auto;background:#fff;border-radius:16px;border:3px solid #E5E7EB}
+.bar .bt{font:700 15px Mali,sans-serif;fill:#0F172A}
+.bar .bl{font:600 12px Mali,sans-serif;fill:#334155}
+.bar .bn{font:600 11px Mali,sans-serif;fill:#334155}
+.bar .bg{stroke:#E2E8F0;stroke-width:1}
+.bar .ax{stroke:#334155;stroke-width:2}
+.bar .bb{stroke:#1E293B;stroke-width:1.5}
+.bar .c0{fill:#F87171}.bar .c1{fill:#60A5FA}.bar .c2{fill:#FBBF24}.bar .c3{fill:#34D399}.bar .c4{fill:#A78BFA}
+.bar .bhit{fill:transparent;cursor:pointer}
+.bar .bhit:hover{fill:rgba(37,99,235,.08)}
+.obj{display:block;max-width:460px;margin:4px auto 10px;background:#FEF3C7;border:2px dashed #F59E0B;border-radius:14px;padding:8px 14px}
+.scene{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:520px;margin:8px auto;background:#F0FDF4;border:3px dashed #86EFAC;border-radius:18px;padding:10px;font-size:1.8rem}
+.huge{font-size:3.2rem}
+.big{font-size:1.5em}
+.tl{letter-spacing:2px;font-family:monospace}
+.shapes{font-size:1.9rem;letter-spacing:4px;max-width:440px;margin:4px auto 8px;line-height:1.4}
+.tb tr.okr td{background:#DCFCE7}.tb tr.bad td{background:#FEE2E2}
+.tb .cv{min-width:80px;font-weight:700;font-family:Mali,monospace}
+.btn.small{padding:6px 12px;font-size:.95rem}
+
+</style>
+</head>
+<body>
+<script src="kit.js"></script>
+<script>
+(function(){
+const {rand, pick, shuffle, gcd} = KIT;
+const uniq4 = (right, cands) => { const o = [right]; for (const c of cands) if (o.length < 4 && c != null && c !== "" && !o.includes(c)) o.push(c); return shuffle(o); };
+/* ---------- angle library (ป.4 บทที่ 8 มุม) ---------- */
+const D2R = Math.PI / 180;
+const f1 = n => (+n).toFixed(1);
+const PT = (V, deg, r) => [V[0] + r * Math.cos(deg * D2R), V[1] - r * Math.sin(deg * D2R)];
+const norm = d => ((d % 360) + 360) % 360;
+/* arc from a1 counter-clockwise to a2 (math degrees) */
+function arcD(V, a1, a2, r){
+  const sw = norm(a2 - a1), p1 = PT(V, a1, r), p2 = PT(V, a1 + sw, r);
+  return `M${f1(p1[0])},${f1(p1[1])} A${r},${r} 0 ${sw > 180 ? 1 : 0} 0 ${f1(p2[0])},${f1(p2[1])}`;
+}
+function arrowHead(at, deg, s = 11){
+  const a = PT(at, deg + 150, s), b = PT(at, deg - 150, s);
+  return `<path d="M${f1(a[0])},${f1(a[1])} L${f1(at[0])},${f1(at[1])} L${f1(b[0])},${f1(b[1])}" class="ah"/>`;
+}
+function dotLabel(p, name, away){
+  const q = PT(p, away, 17);
+  return `<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="5" class="dt"/>` + (name ? `<text x="${f1(q[0])}" y="${f1(q[1] + 6)}" class="pn" text-anchor="middle">${name}</text>` : "");
+}
+/* one angle (or several rays) at a vertex.
+   o: {V, rays:[{deg, len, name, arrow}], arcs:[{a1, a2, r, cls, lab}], vname, W, H, cls} */
+function angSVG(o){
+  const W = o.W || 360, H = o.H || 240, V = o.V || [W / 2, H - 50];
+  let g = `<svg class="ang ${o.cls || ""}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  if (o.under) g += o.under(V);
+  for (const A of o.arcs || []){
+    const sw = norm(A.a2 - A.a1);
+    if (A.fill) { const p1 = PT(V, A.a1, A.r); g += `<path d="M${f1(V[0])},${f1(V[1])} L${f1(p1[0])},${f1(p1[1])} ${arcD(V, A.a1, A.a2, A.r).replace(/^M[^A]*/, "")} Z" class="wedge ${A.cls || ""}"/>`; }
+    if (Math.abs(sw - 90) < .01 && A.sq !== false){ const r = 18, a = PT(V, A.a1, r), b = PT(V, A.a1 + 45, r * Math.SQRT2), c = PT(V, A.a2, r); g += `<path d="M${f1(a[0])},${f1(a[1])} L${f1(b[0])},${f1(b[1])} L${f1(c[0])},${f1(c[1])}" class="arc ${A.cls || ""}"/>`; }
+    else g += `<path d="${arcD(V, A.a1, A.a2, A.r)}" class="arc ${A.cls || ""}"/>`;
+    if (A.lab){ const m = PT(V, A.a1 + sw / 2, A.r + (A.lr || 18)); g += `<text x="${f1(m[0])}" y="${f1(m[1] + 6)}" class="al ${A.cls || ""}" text-anchor="middle">${A.lab}</text>`; }
+  }
+  for (const R of o.rays || []){
+    const len = R.len || 120, e = PT(V, R.deg, len);
+    g += `<line x1="${f1(V[0])}" y1="${f1(V[1])}" x2="${f1(e[0])}" y2="${f1(e[1])}" class="ry ${R.cls || ""}"/>`;
+    if (R.arrow !== false) g += arrowHead(e, R.deg);
+    if (R.name) g += dotLabel(PT(V, R.deg, len * (R.at || .72)), R.name, R.deg + 90 * (R.side || 1) * (norm(R.deg) > 90 && norm(R.deg) < 270 ? -1 : 1));
+  }
+  if (o.vname !== undefined){ let mid = 270; if ((o.rays || []).length){ const ds = o.rays.map(r => norm(r.deg)); const sx = ds.reduce((s, d) => s + Math.cos(d * D2R), 0), sy = ds.reduce((s, d) => s + Math.sin(d * D2R), 0); mid = Math.atan2(sy, sx) / D2R + 180; } g += dotLabel(V, o.vname, mid); }
+  if (o.extra) g += o.extra(V);
+  return g + `</svg>`;
+}
+/* line / ray / segment figure. kind: "line" | "ray" | "seg". p first named point (ray starts here), q second */
+function figSVG(kind, n, deg = 0, o = {}){
+  const W = 360, H = 130, C = [W / 2, H / 2], half = 82, p = PT(C, deg + 180, half), q = PT(C, deg, half);
+  let g = `<svg class="fig" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  const ext = 70, a = kind === "line" ? PT(p, deg + 180, ext) : p, b = kind === "seg" ? q : PT(q, deg, ext);
+  g += `<line x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}" class="ry"/>`;
+  if (kind !== "seg") g += arrowHead(b, deg);
+  if (kind === "line") g += arrowHead(a, deg + 180);
+  g += dotLabel(p, n[0], deg + 90) + dotLabel(q, n[1], deg + 90);
+  return g + `</svg>`;
+}
+/* notation: segment AB (bar), ray AB (arrow →), line AB (↔) */
+function nt(kind, s){
+  const bar = kind === "seg" ? `<line x1="2" y1="6" x2="38" y2="6"/>` : kind === "ray" ? `<line x1="2" y1="6" x2="36" y2="6"/><path d="M30,2 L37,6 L30,10"/>` : `<line x1="4" y1="6" x2="36" y2="6"/><path d="M30,2 L37,6 L30,10 M10,2 L3,6 L10,10"/>`;
+  return `<span class="nt"><svg viewBox="0 0 40 12" preserveAspectRatio="none">${bar}</svg>${s}</span>`;
+}
+const KNAME = {seg:"ส่วนของเส้นตรง", ray:"รังสี", line:"เส้นตรง"};
+const angType = d => d < 90 ? "มุมแหลม" : d === 90 ? "มุมฉาก" : d < 180 ? "มุมป้าน" : d === 180 ? "มุมตรง" : "มุมกลับ";
+const TYPES = ["มุมแหลม", "มุมฉาก", "มุมป้าน", "มุมตรง", "มุมกลับ"];
+/* protractor: center V, radius R, flat edge horizontal. outer scale 0 at the left, inner scale 0 at the right */
+function protSVG(V, R, o = {}){
+  let g = `<g class="prot"><path d="M${f1(V[0] - R - 8)},${f1(V[1] + 8)} L${f1(V[0] + R + 8)},${f1(V[1] + 8)} A${R + 8},${R + 8} 0 0 0 ${f1(V[0] - R - 8)},${f1(V[1] + 8)} Z" class="pbody"/>`;
+  for (let d = 0; d <= 180; d++){
+    const L = d % 10 === 0 ? 12 : d % 5 === 0 ? 8 : 4, a = PT(V, d, R), b = PT(V, d, R - L);
+    g += `<line x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}" class="tk${d % 10 ? "" : " big"}"/>`;
+    if (d % 10 === 0){ const t1 = PT(V, d, R - 22), t2 = PT(V, d, R - 40);
+      g += `<text x="${f1(t1[0])}" y="${f1(t1[1] + 4)}" class="sc out" text-anchor="middle">${180 - d}</text><text x="${f1(t2[0])}" y="${f1(t2[1] + 4)}" class="sc in" text-anchor="middle">${d}</text>`; }
+  }
+  g += `<line x1="${f1(V[0] - R)}" y1="${f1(V[1])}" x2="${f1(V[0] + R)}" y2="${f1(V[1])}" class="pbase"/><circle cx="${f1(V[0])}" cy="${f1(V[1])}" r="3.5" class="pc"/>`;
+  return g + `</g>`;
+}
+/* ---------- shared helpers ---------- */
+function nextBtn(ctx, fn, t = "ไปข้อต่อไป ▶"){ const nx = document.createElement("div"); nx.className = "mcq-next"; nx.innerHTML = `<button class="btn" type="button">${t}</button>`; ctx.stage.appendChild(nx); nx.firstChild.onclick = () => { nx.remove(); fn(); }; }
+/* two tries then reveal. o: {q, a, done, okMsg, reveal, onFail, next} -> check(ok, hint) returns "ok" | "retry" | "fail" | "locked" */
+function twoTry(ctx, o){
+  let miss = 0, lock = false;
+  const check = (ok, hint) => {
+    if (lock) return "locked";
+    if (ok){ lock = true; ctx.record({q:o.q, a:o.a, score: miss ? .5 : 1}); ctx.correct(miss ? 50 : 100, o.okMsg); ctx.after(o.wait || 1300, o.done); return "ok"; }
+    miss++;
+    if (miss < 2){ ctx.wrong((hint || "ยังไม่ถูก ลองใหม่อีกครั้ง") + " (เหลืออีก 1 ครั้ง)"); return "retry"; }
+    lock = true; ctx.wrong(null); ctx.record({q:o.q, a:o.a, score:0}); ctx.reveal("📖 เฉลย: " + (o.reveal || o.a));
+    if (o.onFail) o.onFail(); nextBtn(ctx, o.done, o.next); return "fail";
+  };
+  check.locked = () => lock;
+  return check;
+}
+const LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ".split("");
+const pickNames = k => shuffle(LETTERS.slice()).slice(0, k);
+/* ---------- data presentation (ป.4 บทที่ 10) ---------- */
+const THEMES = [
+  {t:"ผลไม้ที่นักเรียนชอบ", u:"คน", items:[["มะม่วง", "🥭"], ["ส้ม", "🍊"], ["แตงโม", "🍉"], ["กล้วย", "🍌"], ["องุ่น", "🍇"]]},
+  {t:"กีฬาที่นักเรียนชอบ", u:"คน", items:[["ฟุตบอล", "⚽"], ["บาสเกตบอล", "🏀"], ["วอลเลย์บอล", "🏐"], ["แบดมินตัน", "🏸"], ["ว่ายน้ำ", "🏊"]]},
+  {t:"สัตว์เลี้ยงของนักเรียน", u:"ตัว", items:[["แมว", "🐱"], ["สุนัข", "🐶"], ["ปลา", "🐟"], ["กระต่าย", "🐰"], ["นก", "🐦"]]},
+  {t:"ยานพาหนะที่ผ่านหน้าโรงเรียน", u:"คัน", items:[["รถยนต์", "🚗"], ["จักรยานยนต์", "🏍️"], ["รถบัส", "🚌"], ["จักรยาน", "🚲"], ["รถบรรทุก", "🚚"]]},
+  {t:"ขนมที่ขายได้ในโรงอาหาร", u:"ชิ้น", items:[["ขนมปัง", "🍞"], ["คุกกี้", "🍪"], ["โดนัท", "🍩"], ["เค้ก", "🍰"], ["ไอศกรีม", "🍦"]]}
+];
+function makeData(n = 4, step = 1, max = 10){ const th = pick(THEMES), it = shuffle(th.items.slice()).slice(0, n);
+  let vals; do { vals = it.map(() => rand(1, max) * step); } while (new Set(vals).size < n);
+  return {t:th.t, u:th.u, rows:it.map((x, i) => ({n:x[0], e:x[1], v:vals[i]}))}; }
+const tally = v => { let s = ""; for (let i = 0; i < Math.floor(v / 5); i++) s += `<span class="tg5">||||</span> `; return s + "|".repeat(v % 5); };
+/* pictograph: key = value per icon; half icons allowed when v % key === key/2 */
+function picHTML(D, key, o = {}){
+  return `<div class="pic"><div class="pt">${D.t}</div>${D.rows.map(r => { const full = Math.floor(r.v / key), half = r.v % key ? 1 : 0;
+    return `<div class="pr"><span class="pn">${r.n}</span><span class="pi2">${(r.e + " ").repeat(full)}${half ? `<span class="half">${r.e}</span>` : ""}</span></div>`; }).join("")}<div class="pk">กำหนดให้ ${D.rows[0].e} แทน ${key} ${D.u}${o.half ? ` · ครึ่งรูปแทน ${key / 2} ${D.u}` : ""}</div></div>`;
+}
+/* bar chart svg (vertical). step = axis step */
+function barSVG(D, step, o = {}){
+  const n = D.rows.length, max = Math.ceil(Math.max(...D.rows.map(r => r.v), ...(o.extraMax ? [o.extraMax] : [])) / step) * step + step, W = 380, H = 270, L = 46, B = 220, T = 30, bw = (W - L - 20) / n;
+  const Y = v => B - (B - T) * v / max;
+  let g = `<svg class="bar" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg"><text x="${W / 2}" y="16" class="bt" text-anchor="middle">${D.t}</text>`;
+  for (let v = 0; v <= max; v += step) g += `<line x1="${L}" y1="${f1(Y(v))}" x2="${W - 10}" y2="${f1(Y(v))}" class="bg"/><text x="${L - 6}" y="${f1(Y(v) + 4)}" class="bl" text-anchor="end">${v}</text>`;
+  D.rows.forEach((r, i) => { const x = L + i * bw + bw * .18, w = bw * .64, v = o.vals ? o.vals[i] : r.v;
+    if (v > 0) g += `<rect x="${f1(x)}" y="${f1(Y(v))}" width="${f1(w)}" height="${f1(B - Y(v))}" class="bb c${i}"/>`;
+    g += `<text x="${f1(x + w / 2)}" y="${B + 18}" class="bl" text-anchor="middle">${r.e}</text><text x="${f1(x + w / 2)}" y="${B + 36}" class="bn" text-anchor="middle">${r.n}</text>`;
+    if (o.tap) for (let v2 = step; v2 <= max; v2 += step) g += `<rect x="${f1(L + i * bw)}" y="${f1(Y(v2) - (Y(0) - Y(step)) / 2)}" width="${f1(bw)}" height="${f1(Y(0) - Y(step))}" class="bhit" data-i="${i}" data-v="${v2}"/>`; });
+  g += `<line x1="${L}" y1="${B}" x2="${W - 10}" y2="${B}" class="ax"/><line x1="${L}" y1="${T - 6}" x2="${L}" y2="${B}" class="ax"/><text x="${L + 6}" y="${T - 2}" class="bl">(${D.u})</text>`;
+  return g + `</svg>`;
+}
+const tableHTML = (D, o = {}) => `<table class="tb"><tr><th>${o.h1 || "รายการ"}</th><th>จำนวน (${D.u})</th></tr>${D.rows.map(r => `<tr><td>${r.e} ${r.n}</td><td>${o.tally ? tally(r.v) : r.v}</td></tr>`).join("")}</table>`;
+const N = 8;
+const PLAN = {1:["COUNT","TREAD","SORT","METHOD","COUNT","QREAD","SORT","TREAD"], 2:["COUNT","ATTR","METHOD","QREAD","SORT","COUNT","ATTR","QREAD"], 3:["COUNTT","ATTR","QREAD","SORT","COUNTT","METHOD","ATTR","QREAD"]};
+const METHODS = [["อยากรู้ว่าเพื่อนในห้องชอบผลไม้อะไร", "สอบถาม"], ["อยากรู้ว่ามีรถผ่านหน้าโรงเรียนกี่คันใน 10 นาที", "สังเกตและนับ"], ["อยากรู้ส่วนสูงของเพื่อนในห้อง", "วัด"], ["อยากรู้ว่าต้นถั่วงอกโตวันละกี่เซนติเมตร", "วัด"], ["อยากรู้ว่านกมาเกาะต้นไม้หน้าห้องกี่ตัว", "สังเกตและนับ"], ["อยากรู้ว่าผู้ปกครองมารับนักเรียนด้วยวิธีใด", "สอบถาม"], ["อยากรู้น้ำหนักของนักเรียนแต่ละคน", "ชั่ง"]];
+function methodQ(){ const [s, m] = pick(METHODS), o = uniq4(m, ["สอบถาม", "สังเกตและนับ", "วัด", "ชั่ง"]); return {tag:"เก็บข้อมูลวิธีไหน", html:`<div class="obj">🔍 ${s}</div>ควรเก็บรวบรวมข้อมูลด้วยวิธีใด`, options:o, answer:o.indexOf(m), cols:2, explain:`ข้อมูลเรื่องนี้ได้มาจากการ${m}`}; }
+function treadQ(){ const v = rand(3, 23), r = String(v), o = uniq4(r, [v + 1, v - 1, v + 5, Math.max(1, v - 5)].map(String));
+  return {tag:"อ่านรอยขีด", html:`<span class="big tl">${tally(v)}</span><br>รอยขีดนี้แทนจำนวนเท่าใด<br><small>(ขีดทับ 1 กลุ่ม = 5)</small>`, options:o, answer:o.indexOf(r), cols:2, explain:`${Math.floor(v / 5)} กลุ่ม × 5 = ${Math.floor(v / 5) * 5} และเศษอีก ${v % 5} → ${v}`}; }
+function qreadQ(lv){ const D = makeData(lv === 1 ? 3 : 4, 1, 12), k = rand(0, lv === 1 ? 1 : 3), vs = D.rows.map(r => r.v), mx = D.rows.find(r => r.v === Math.max(...vs)), mn = D.rows.find(r => r.v === Math.min(...vs));
+  const qs = [[`${mx.n}`, `ข้อใดมีจำนวน<b>มากที่สุด</b>`, D.rows.map(r => r.n), `${mx.n} มี ${mx.v} ${D.u} มากที่สุด`], [`${mn.n}`, `ข้อใดมีจำนวน<b>น้อยที่สุด</b>`, D.rows.map(r => r.n), `${mn.n} มี ${mn.v} ${D.u} น้อยที่สุด`],
+    [`${mx.v - mn.v} ${D.u}`, `${mx.n}มากกว่า${mn.n}กี่${D.u}`, [mx.v + mn.v, mx.v - mn.v + 1, mx.v, mx.v - mn.v - 1].map(x => x + " " + D.u), `${mx.v} − ${mn.v} = ${mx.v - mn.v} ${D.u}`], [`${vs.reduce((a, b) => a + b, 0)} ${D.u}`, `รวมทั้งหมดกี่${D.u}`, [vs.reduce((a, b) => a + b, 0) + 1, vs.reduce((a, b) => a + b, 0) - 2, vs.reduce((a, b) => a + b, 0) + 5].map(x => x + " " + D.u), `${vs.join(" + ")} = ${vs.reduce((a, b) => a + b, 0)} ${D.u}`]][k];
+  const o = uniq4(qs[0], qs[2]);
+  return {tag:"อ่านตารางรอยขีด", html:`<b>${D.t}</b>` + tableHTML(D, {tally:true}) + qs[1], options:o, answer:o.indexOf(qs[0]), cols:2, explain:qs[3]}; }
+const SHAPES = [["วงกลม", "●"], ["สี่เหลี่ยม", "■"], ["สามเหลี่ยม", "▲"]], COLS = [["แดง", "#EF4444"], ["น้ำเงิน", "#2563EB"], ["เขียว", "#16A34A"]];
+function attrQ(){ const items = []; const n = rand(8, 12); for (let i = 0; i < n; i++) items.push([rand(0, 2), rand(0, 2)]);
+  const by = pick(["สี", "รูปร่าง"]), kind = rand(0, 1);
+  if (kind === 0){ const g = new Set(items.map(x => by === "สี" ? x[1] : x[0])).size, r = g + " กลุ่ม", o = uniq4(r, ["1 กลุ่ม", "2 กลุ่ม", "3 กลุ่ม", n + " กลุ่ม"]);
+    return {tag:"จำแนกข้อมูล", html:`<div class="shapes">${items.map(x => `<span style="color:${COLS[x[1]][1]}">${SHAPES[x[0]][1]}</span>`).join(" ")}</div>ถ้าจำแนกตาม<b>${by}</b> จะได้กี่กลุ่ม`, options:o, answer:o.indexOf(r), cols:2, explain:`จำแนกตาม${by} มีทั้งหมด ${g} แบบ จึงได้ ${g} กลุ่ม`}; }
+  const c = rand(0, 2), s = rand(0, 2), cnt = items.filter(x => x[1] === c && x[0] === s).length, r = cnt + " ชิ้น", o = uniq4(r, [cnt + 1, cnt + 2, Math.max(0, cnt - 1), items.filter(x => x[1] === c).length].map(x => x + " ชิ้น"));
+  return {tag:"จำแนกสองลักษณะ", html:`<div class="shapes">${items.map(x => `<span style="color:${COLS[x[1]][1]}">${SHAPES[x[0]][1]}</span>`).join(" ")}</div><b>${SHAPES[s][0]}สี${COLS[c][0]}</b> มีกี่ชิ้น`, options:o, answer:o.indexOf(r), cols:2, explain:`นับเฉพาะที่เป็นทั้ง${SHAPES[s][0]}และสี${COLS[c][0]} ได้ ${cnt} ชิ้น`};
+}
+const SORTS = [{t:"ผลไม้หรือผัก", bins:["ผลไม้", "ผัก"], items:[["🍎", 0], ["🍌", 0], ["🍇", 0], ["🍊", 0], ["🥭", 0], ["🍉", 0], ["🥕", 1], ["🥦", 1], ["🌽", 1], ["🥬", 1], ["🍆", 1], ["🥒", 1]]},
+  {t:"สัตว์บก สัตว์น้ำ หรือสัตว์ปีก", bins:["สัตว์บก", "สัตว์น้ำ", "สัตว์ปีก"], items:[["🐘", 0], ["🐄", 0], ["🐒", 0], ["🐟", 1], ["🐙", 1], ["🦈", 1], ["🐦", 2], ["🦉", 2], ["🦅", 2], ["🐅", 0], ["🐬", 1], ["🦜", 2]]},
+  {t:"ใช้ไฟฟ้าหรือไม่ใช้ไฟฟ้า", bins:["ใช้ไฟฟ้า", "ไม่ใช้ไฟฟ้า"], items:[["💡", 0], ["📺", 0], ["🖥️", 0], ["🔦", 0], ["📱", 0], ["✏️", 1], ["📏", 1], ["🪑", 1], ["📚", 1], ["✂️", 1]]}];
+KIT.mount({
+  key:"st4-1-collect", title:"นักสำรวจข้อมูล", subtitle:"คณิตศาสตร์ ป.4 · บทที่ 10 การนำเสนอข้อมูล · 10.1 การเก็บรวบรวมข้อมูลและการจำแนกข้อมูล",
+  heroHTML:"เก็บข้อมูล <em>นับ ขีด จำแนก</em> 🔍", heroDesc:"เลือกวิธีเก็บข้อมูล (สอบถาม สังเกต วัด) นับสิ่งของแล้วบันทึกเป็นรอยขีด จำแนกตามลักษณะ และอ่านข้อมูลจากตาราง",
+  progIcon:"🔍",
+  howto:["นับของในภาพแต่ละชนิด กด − / + ในตารางให้ตรง แล้วกด ตรวจ","คัดแยก: แตะกลุ่มที่ภาพแต่ละใบควรอยู่","รอยขีด: ขีดทับ 1 กลุ่ม (||||) = 5"],
+  note:"เก็บข้อมูลได้โดยการสอบถาม สังเกตและนับ วัด ชั่ง · บันทึกด้วยรอยขีด กลุ่มละ 5 · จำแนกข้อมูลตามลักษณะที่เหมือนกัน เช่น สี รูปร่าง ชนิด",
+  levels:{
+    1:{pill:N+" ภารกิจ", color:"var(--green)", desc:"นับและบันทึก อ่านรอยขีด คัดแยก"},
+    2:{pill:N+" ภารกิจ", color:"var(--blue)", desc:"จำแนกตามลักษณะ และอ่านข้อมูลจากตาราง"},
+    3:{pill:N+" ภารกิจ", color:"var(--purple)", desc:"บันทึกเป็นรอยขีด และจำแนกสองลักษณะ"}
+  },
+  classroom:{gen: lv => pick([methodQ, treadQ, qreadQ, attrQ])(lv)},
+  play(level, ctx){
+    let idx = 0;
+    const done = () => { idx++; ctx.progress(idx, N); next(); };
+    const lbl = () => `ภารกิจที่ ${idx + 1} จาก ${N}`;
+    function next(){
+      if (idx >= N){ ctx.finish({targetSec: 260}); return; }
+      const k = PLAN[level][idx];
+      if (k === "COUNT" || k === "COUNTT") return count(k === "COUNTT");
+      if (k === "SORT") return sortRound();
+      const q = (k === "METHOD" ? methodQ : k === "TREAD" ? treadQ : k === "QREAD" ? qreadQ : attrQ)(level);
+      KIT.mcq(ctx, ctx.stage, {label:lbl() + " · " + q.tag, html:q.html, options:q.options, answer:q.answer, cols:q.cols || 1, explain:q.explain, onNext:done});
+    }
+    function count(asTally){
+      const D = makeData(level === 1 ? 3 : 4, 1, level === 1 ? 7 : 9), scene = shuffle(D.rows.flatMap(r => Array(r.v).fill(r.e))), cur = D.rows.map(() => 0);
+      ctx.stage.innerHTML = `<div class="qcard"><div class="qlabel">${lbl()} · นับและบันทึก</div><div class="qtext">นับ<b>${D.t}</b> แล้วบันทึก${asTally ? "เป็นรอยขีด" : "ลงตาราง"}</div></div><div class="scene">${scene.map(e => `<span>${e}</span>`).join("")}</div><table class="tb" id="tb"></table><div class="row"><button class="btn" type="button" id="ok">ตรวจ</button></div>`;
+      const $ = q => ctx.stage.querySelector(q);
+      const paint = show => { $("#tb").innerHTML = `<tr><th>รายการ</th><th>${asTally ? "รอยขีด" : "จำนวน"}</th><th></th></tr>` + D.rows.map((r, i) => `<tr${show ? ` class="${cur[i] === r.v ? "okr" : "bad"}"` : ""}><td>${r.e} ${r.n}</td><td class="cv">${asTally ? (tally(show ? r.v : cur[i]) || "–") : (show ? r.v : cur[i])}</td><td><button class="btn small ghost" type="button" data-i="${i}" data-d="-1">−</button> <button class="btn small" type="button" data-i="${i}" data-d="1">+</button></td></tr>`).join(""); };
+      paint();
+      const check = twoTry(ctx, {q:"นับ" + D.t, a:D.rows.map(r => `${r.n} ${r.v}`).join(", "), done, okMsg:"บันทึกถูกทุกช่อง! 🔍", onFail:() => paint(true)});
+      $("#tb").onclick = e => { const b = e.target.closest("[data-i]"); if (!b || check.locked()) return; const i = +b.dataset.i; cur[i] = Math.max(0, cur[i] + +b.dataset.d); KIT.sfx.tap(); paint(); };
+      $("#ok").onclick = () => { if (check.locked()) return; const bad = D.rows.filter((r, i) => cur[i] !== r.v).map(r => r.n);
+        const r = check(!bad.length, `ยังไม่ตรง: ${bad.join(", ")} · ลองแตะนับทีละชนิด`); if (r === "ok") paint(true); };
+    }
+    function sortRound(){
+      const S = pick(SORTS), cards = shuffle(S.items.slice()).slice(0, 6); let i = 0, ok = 0;
+      const show = () => {
+        if (i >= cards.length){ const sc = ok === 6 ? 1 : ok >= 4 ? .5 : 0; ctx.record({q:"คัดแยก: " + S.t, a:`ถูก ${ok}/6`, score:sc}); if (sc) ctx.correct(sc === 1 ? 100 : 50, `คัดแยกถูก ${ok} จาก 6`); else ctx.wrong(`คัดแยกถูก ${ok} จาก 6`); ctx.after(1200, done); return; }
+        ctx.stage.innerHTML = `<div class="qcard"><div class="qlabel">${lbl()} · คัดแยก (${i + 1}/6)</div><div class="qtext">จำแนก: ${S.t}<br><span class="huge">${cards[i][0]}</span></div></div><div class="choices" style="grid-template-columns:repeat(${S.bins.length},1fr)">${S.bins.map((b, j) => `<button class="choice" type="button" data-j="${j}">${b}</button>`).join("")}</div>`;
+        ctx.stage.querySelector(".choices").onclick = e => { const b = e.target.closest(".choice"); if (!b) return; ctx.stage.querySelectorAll(".choice").forEach(x => x.disabled = true);
+          const right = +b.dataset.j === cards[i][1]; b.classList.add(right ? "right" : "wrong"); if (!right) ctx.stage.querySelector(`[data-j="${cards[i][1]}"]`).classList.add("show");
+          if (right){ ok++; KIT.sfx.good(); } else KIT.sfx.bad(); i++; ctx.after(right ? 550 : 1300, show); };
+      };
+      show();
+    }
+    ctx.progress(0, N); ctx.say("หยิบสมุดจด ออกสำรวจกัน!");
+    next();
+  }
+});
+
+})();
+</script>
+</body>
+</html>
