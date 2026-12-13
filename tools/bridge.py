@@ -10,6 +10,10 @@
 - บันทึก sha256 (8 ตัวแรก) ของไฟล์ต้นฉบับไว้ใน games.json ช่อง "upstream" ตอนซิงก์จึงเทียบกับต้นฉบับบน claude.ai ได้ถูก
 - รันซ้ำได้ (ไฟล์ที่ใส่แล้ว จะไม่ถูกแตะซ้ำ)
 
+3) เกมนอกโฟลเดอร์ games/ (ตาราง EXTRA): lib/kit.js (kit กลางของเกมขยับร่างกาย p4-bubbles-cam, p5-runner-tilt) และ media/m3-times-game
+4) เขียนแผนที่ "points" ใน games.json: { "games/<โฟลเดอร์>/": 1|0, "p4-bubbles-cam/": 1, "media/<โฟลเดอร์>/": 0 ... }
+   1 = เกมนี้ส่งแต้มให้ KruAu ได้ — หลังบ้าน KruAu ใช้แสดง 🪙 ส่งแต้มได้ / ⚪ ไม่ส่งแต้ม ทุกเกม
+
 ใช้: python3 tools/bridge.py            (ทุกเกม)
      python3 tools/bridge.py f4-        (เฉพาะโฟลเดอร์ที่ขึ้นต้นด้วย)
 """
@@ -22,7 +26,11 @@ SHIM_TAG = '<script src="kruau-shim.js"></script>'
 
 # ดาวตามร้อยละ: KRUAU_BRIDGE.stars(p) = 3 (>=90) / 2 (>=70) / 1 • sig ต้องไม่ซ้ำกันในแต่ละรอบ
 R = 'try { KRUAU_BRIDGE.report(%s); } catch (e) {}'
+# โฟลเดอร์เกมนอก games/ ที่ใส่ bridge ด้วย (path จากรากของ repo)
+EXTRA = ['lib', 'media/m3-times-game']
 NONKIT = [
+    ('m3-times-game', 'index.html', "      var st = p.score >= ST.t / 2 ? 3 : p.score >= ST.t / 4 ? 2 : p.score > 0 ? 1 : 0;\n", 'after',
+     '      if (st) ' + R % '{level: 1, stars: st, acc: acc, sig: "times:" + Date.now()}' + '\n'),
     # (โฟลเดอร์ หรือ คำขึ้นต้น + '*', ไฟล์, anchor, 'after'|'before', โค้ดที่แทรก)
     ('hu-*', 'headsup.js', '  $("#app").className = "result";\n', 'after',
      '  ' + R % '{level: 1, stars: G.got.length >= 8 ? 3 : G.got.length >= 5 ? 2 : 1, acc: null, sig: C.key + ":" + Date.now()}' + '\n'),
@@ -59,6 +67,31 @@ def note_upstream(g, name, raw, text):
         up[name] = hashlib.sha256(raw).hexdigest()[:8]
 
 
+def has_bridge(d):
+    for n in os.listdir(d):
+        if n.endswith(('.js', '.html')):
+            t = open(os.path.join(d, n), encoding='utf-8', errors='ignore').read()
+            if 'KRUAU_BRIDGE' in t:
+                return True
+            if n == 'index.html' and '../lib/kit.js' in t and 'KRUAU_BRIDGE' in open(os.path.join(ROOT, 'lib', 'kit.js'), encoding='utf-8').read():
+                return True
+    return False
+
+
+def points_map():
+    """ทุกโฟลเดอร์ที่เปิดเป็นหน้าได้ (มี index.html): games/*, media/*, และโฟลเดอร์ระดับบน (เช่น p4-bubbles-cam) → 1/0"""
+    out = {}
+    for base in ('games', 'media', ''):
+        root = os.path.join(ROOT, base)
+        for f in sorted(os.listdir(root)):
+            d = os.path.join(root, f)
+            if base == '' and f in ('games', 'media', 'lib', 'tools') or f.startswith('.'):
+                continue
+            if os.path.isfile(os.path.join(d, 'index.html')):
+                out[(base + '/' if base else '') + f + '/'] = 1 if has_bridge(d) else 0
+    return out
+
+
 def match(pat, folder):
     return folder.startswith(pat[:-1]) if pat.endswith('*') else folder == pat
 
@@ -69,8 +102,9 @@ def main(prefix=''):
     book = json.load(open(path, encoding='utf-8'))
     by_folder = {v['folder']: v for v in book['games'].values()}
     changed, skipped, nonkit, warn = [], [], [], []
-    for folder in sorted(os.listdir(os.path.join(ROOT, 'games'))):
-        gdir = os.path.join(ROOT, 'games', folder)
+    dirs = [('games/' + f, f) for f in sorted(os.listdir(os.path.join(ROOT, 'games')))] + [(e, os.path.basename(e)) for e in EXTRA]
+    for rel, folder in dirs:
+        gdir = os.path.join(ROOT, rel)
         if not folder.startswith(prefix) or not os.path.isdir(gdir):
             continue
         g = by_folder.get(folder)
@@ -85,7 +119,7 @@ def main(prefix=''):
                 if new != text:
                     if MARK not in text:
                         note_upstream(g, 'kit.js', raw, text)
-                    if g is None:
+                    if g is None and rel.startswith('games/'):
                         skipped.append(folder)
                     open(fp, 'w', encoding='utf-8', newline='').write(new)
                     changed.append(folder)
@@ -133,8 +167,12 @@ def main(prefix=''):
                 did.append(name)
         if did:
             nonkit.append('%s (%s)' % (folder, ', '.join(did)))
-    if changed or nonkit:
+    pts = points_map()
+    if changed or nonkit or book.get('points') != pts:
+        book['points'] = pts
         open(path, 'w', encoding='utf-8').write(json.dumps(book, ensure_ascii=False, indent=1) + '\n')
+    print('แผนที่ points: ส่งแต้มได้ %d / ไม่ส่ง %d โฟลเดอร์ (ไม่ส่ง: %s)' % (sum(pts.values()), len(pts) - sum(pts.values()),
+          ', '.join(k for k, v in pts.items() if not v and not k.startswith('media/')) or '-'))
     print('ใส่ bridge ใน kit.js แล้ว %d เกม' % len(changed) + (': ' + ', '.join(changed) if 0 < len(changed) <= 10 else ''))
     print('เกมนอกชุด kit แก้ %d เกม' % len(nonkit) + (':\n  ' + '\n  '.join(nonkit) if nonkit else ''))
     if skipped:

@@ -98,7 +98,7 @@ body{background:radial-gradient(circle at 20% 0,#FFE9B8,transparent 50%),radial-
 </section>
 <div class="ready" id="ready">3</div>
 
-<script>
+<script src="kruau-bridge.js"></script><script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
   var ST = { m: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], t: 60, mode: 'S', sound: true };
@@ -205,6 +205,7 @@ body{background:radial-gradient(circle at 20% 0,#FFE9B8,transparent 50%),radial-
       var p = G.P[0], b = getBest(), nb = p.score > b; if (nb) setBest(p.score);
       var tot = p.score + p.miss.length, acc = tot ? Math.round(p.score * 100 / tot) : 0;
       var st = p.score >= ST.t / 2 ? 3 : p.score >= ST.t / 4 ? 2 : p.score > 0 ? 1 : 0;
+      if (st) try { KRUAU_BRIDGE.report({level: 1, stars: st, acc: acc, sig: "times:" + Date.now()}); } catch (e) {}
       h = '<div class="box" style="text-align:center"><h2>⏱️ หมดเวลา! · ' + label() + ' · ' + ST.t + ' วินาที</h2><div class="big">' + p.score + ' ข้อ</div><div class="stars">' + '⭐'.repeat(st) + '☆'.repeat(3 - st) + '</div>' +
         '<p>' + (nb ? (b ? '🏆 <b>ทำลายสถิติใหม่!</b> (เดิม ' + b + ' ข้อ)' : '🏆 <b>สถิติแรกของหนู!</b> ครั้งหน้าลองทำให้ได้มากกว่านี้นะ') : '🏆 สถิติดีที่สุด: ' + b + ' ข้อ') + ' · ถูก ' + acc + '%</p></div><div class="box">' + missHTML(p) + '</div>';
     } else {
