@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ตารางเลขซ่อนหา · ฝึกสมาธิ Schulte</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css">
+<style>
+.arena{position:relative;width:100%;max-width:820px;height:min(460px,58vh);min-height:300px;margin:6px auto;border-radius:20px;overflow:hidden;background:linear-gradient(#E0F2FE,#F0F9FF);border:3px solid #CBD5E1;touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair}
+.atop,.abot{text-align:center;font-weight:700;margin:4px 0;color:#334155}
+.cd{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:rgba(15,23,42,.35);z-index:20;color:#fff;pointer-events:none}
+.cd b{font-size:5rem;line-height:1;text-shadow:0 4px 0 rgba(0,0,0,.25)}.cd small{font-size:1.2rem;font-weight:700}
+.cd.msg{font-size:1.5rem;font-weight:800;padding:0 20px}
+.hud{position:absolute;top:8px;left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;z-index:10;font-weight:800;pointer-events:none}
+.hud span{background:rgba(255,255,255,.88);border-radius:999px;padding:4px 12px;box-shadow:0 2px 0 rgba(0,0,0,.08)}
+.spr{position:absolute;transform:translate(-50%,-50%);line-height:1;cursor:pointer;user-select:none}
+.sch{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:8px;width:min(92vw,520px,62vh);aspect-ratio:1;margin:8px auto;user-select:none}
+.sc{border:0;border-radius:14px;background:#fff;box-shadow:0 4px 0 #CBD5E1;font-size:clamp(1.3rem,5vw,2.2rem);font-weight:800;color:#1E293B;cursor:pointer;touch-action:manipulation}
+.sc span{display:inline-block;transform:rotate(var(--rot,0deg))}.sc:hover{outline:3px solid #93C5FD}
+.sc.done{background:#DCFCE7!important;color:#86EFAC;box-shadow:none}.sc.no{animation:shk .3s;background:#FECACA!important}
+.nx{display:inline-block;min-width:44px;background:#1E293B;color:#FDE047;border-radius:10px;padding:2px 10px;font-size:1.3rem}
+@keyframes shk{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+</style>
+</head>
+<body>
+<script src="kit.js"></script>
+<script>
+(function(){
+const {rand, pick, shuffle, gcd} = KIT;
+const uniq4 = (right, cands) => { const o = [right]; for (const c of cands) if (o.length < 4 && c != null && c !== "" && !o.includes(c)) o.push(c); return shuffle(o); };
+/* ---------- focus & mouse helpers ---------- */
+function arena(ctx, o){ o = o || {}; ctx.stage.innerHTML = `${o.top ? `<div class="atop">${o.top}</div>` : ""}<div class="arena ${o.cls || ""}" id="arena" style="${o.bg ? "background:" + o.bg : ""}"></div>${o.bottom ? `<div class="abot">${o.bottom}</div>` : ""}`; const el = ctx.stage.querySelector("#arena"); return el; }
+const AW = el => el.clientWidth, AH = el => el.clientHeight;
+function ppos(e, el){ const r = el.getBoundingClientRect(); return {x:e.clientX - r.left, y:e.clientY - r.top}; }
+function loop(ctx, fn){ let on = true, last = performance.now(); const f = t => { if (!on || !ctx.alive()) return; const dt = Math.min(.05, (t - last) / 1000); last = t; fn(dt, t); requestAnimationFrame(f); }; requestAnimationFrame(f); const stop = () => { on = false; }; ctx.cleanup(stop); return stop; }
+function countdown(ctx, el, cb, msg){ const d = document.createElement("div"); d.className = "cd"; el.appendChild(d); let n = 3; const tick = () => { if (!ctx.alive()) return; if (n === 0){ d.remove(); cb(); return; } d.innerHTML = `<b>${n}</b>${msg ? `<small>${msg}</small>` : ""}`; KIT.sfx.tap(); n--; ctx.after(700, tick); }; tick(); }
+function banner(el, html, ms, ctx, cb){ const d = document.createElement("div"); d.className = "cd msg"; d.innerHTML = html; el.appendChild(d); ctx.after(ms || 1200, () => { d.remove(); cb && cb(); }); }
+function hudSet(el, html){ let h = el.querySelector(".hud"); if (!h){ h = document.createElement("div"); h.className = "hud"; el.appendChild(h); } h.innerHTML = html; }
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+const scoreBy = (mist, ok1, ok2) => mist <= (ok1 || 0) ? 1 : mist <= (ok2 || 2) ? .5 : 0;
+const LV = {1:{n:3, boards:3}, 2:{n:4, boards:3}, 3:{n:5, boards:3, mix:1}};
+const COLS = ["#FDE68A", "#BFDBFE", "#FBCFE8", "#BBF7D0", "#DDD6FE", "#FED7AA"];
+KIT.mount({
+  key:"fc-5-schulte", title:"ตารางเลขซ่อนหา", subtitle:"เกมฝึกสมาธิและการใช้เมาส์ · ตาราง Schulte ทุกระดับชั้น",
+  heroHTML:"คลิกเลข<em>เรียงจากน้อยไปมาก</em>ให้เร็วที่สุด 🔢", heroDesc:"ตาราง Schulte ฝึกสมาธิและการกวาดสายตา หาตัวเลขเรียง 1, 2, 3, … แล้วคลิกให้ครบทั้งตาราง",
+  progIcon:"🔢",
+  howto:["หาเลข 1 แล้วคลิก ต่อด้วย 2, 3, … จนครบ","คลิกผิดเลข = เสียคะแนน (ตารางจะสั่นเตือน)","ด่านยาก ตัวเลขหมุนเอียงและสีต่างกัน เพื่อฝึกการจดจ่อ"],
+  note:"ฝึก: การกวาดสายตา สมาธิจดจ่อ และการคลิกให้ตรงเป้า · ลองจ้องที่กลางตาราง แล้วใช้หางตาหาตัวเลข",
+  levels:{1:{pill:"3 ตาราง", color:"var(--green)", desc:"ตาราง 3×3 (1–9)"}, 2:{pill:"3 ตาราง", color:"var(--blue)", desc:"ตาราง 4×4 (1–16)"}, 3:{pill:"3 ตาราง", color:"var(--purple)", desc:"ตาราง 5×5 (1–25)"}},
+  play(level, ctx){
+    const C = LV[level], M = C.n * C.n; let b = 0, next = 1, mist = 0, t0 = 0;
+    const draw = () => { const nums = shuffle(Array.from({length:M}, (_, i) => i + 1)); next = 1; mist = 0; t0 = performance.now();
+      ctx.stage.innerHTML = `<div class="atop">ตารางที่ ${b + 1}/${C.boards} · หาเลข <b class="nx" id="nx">1</b></div><div class="sch" id="sch" style="--n:${C.n}">${nums.map(v => `<button type="button" class="sc" data-v="${v}" style="${C.mix ? `background:${pick(COLS)};--rot:${rand(-25, 25)}deg;font-size:${rand(80, 120) / 100}em` : ""}"><span>${v}</span></button>`).join("")}</div>`;
+      ctx.stage.querySelector("#sch").onpointerdown = e => { const c = e.target.closest(".sc"); if (!c || c.classList.contains("done")) return; const v = +c.dataset.v;
+        if (v !== next){ mist++; KIT.sfx.bad(); c.classList.add("no"); setTimeout(() => c.classList.remove("no"), 300); ctx.say(`ยังไม่ใช่ ต้องหาเลข ${next}`, "bad"); return; }
+        c.classList.add("done"); KIT.sfx.tap(); next++; const nx = ctx.stage.querySelector("#nx"); if (nx) nx.textContent = next <= M ? next : "✓";
+        if (next > M){ const sec = (performance.now() - t0) / 1000, sc = scoreBy(mist, 0, 2); ctx.record({q:`ตารางที่ ${b + 1}`, a:`${sec.toFixed(1)} วินาที ผิด ${mist}`, score:sc}); ctx.correct(Math.max(40, Math.round(M * 12 - sec * 2)), `ครบแล้ว! ${sec.toFixed(1)} วินาที${mist ? ` (ผิด ${mist})` : " ไม่ผิดเลย 🎯"}`); b++; ctx.progress(b, C.boards); if (b >= C.boards) ctx.after(1000, () => ctx.finish({targetSec:[0, 40, 90, 160][level]})); else ctx.after(1200, draw); } };
+    };
+    ctx.progress(0, C.boards); draw();
+  }
+});
+
+})();
+</script>
+</body>
+</html>

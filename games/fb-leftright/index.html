@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ซ้าย-ขวา สมองไว · เกมขยับร่างกายฝึกสมาธิ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css">
+<style>
+.bm{width:100%;box-sizing:border-box;min-height:min(520px,64vh);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;background:#fff;border-radius:24px;border:3px solid #E2E8F0;padding:16px;margin:6px auto;max-width:900px;position:relative;overflow:hidden}
+.bm .lab{font-weight:800;color:#64748B}.bm .big{font-size:clamp(2.2rem,7vw,4.2rem);font-weight:800;line-height:1.15}.bm .ic{font-size:clamp(4rem,14vw,8rem);line-height:1}
+.bm .q{font-size:1.3rem;font-weight:800}.bm .sub{font-size:1.2rem;color:#475569;font-weight:700}
+.tbar{width:min(100%,640px);height:14px;background:#E2E8F0;border-radius:999px;overflow:hidden}.tbar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#22C55E,#FACC15,#EF4444)}
+.sc3{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}.sc3 .btn{font-size:1.1rem}.btn.ok{background:#22C55E}.btn.mid{background:#F59E0B}.btn.no{background:#EF4444}
+.legend{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.legend span{border-radius:14px;padding:6px 12px;font-weight:800;font-size:1.1rem;color:#fff}
+.go{animation:pulse .5s}@keyframes pulse{0%{transform:scale(.7);opacity:.3}100%{transform:scale(1);opacity:1}}
+.lr{display:flex;width:100%;padding:0 6%}.arr{font-size:clamp(5rem,16vw,9rem);line-height:1;display:flex;flex-direction:column;align-items:center}.arr span{font-size:clamp(2rem,6vw,3.4rem);font-weight:800;color:#7C3AED}
+.hands{display:flex;gap:16px}.hb{font-size:1.4rem;padding:14px 26px}.bm.opp{border:10px solid #F97316;background:#FFF7ED}
+
+</style>
+</head>
+<body>
+<script src="kit.js"></script>
+<script>
+(function(){
+const {rand, pick, shuffle, gcd} = KIT;
+const uniq4 = (right, cands) => { const o = [right]; for (const c of cands) if (o.length < 4 && c != null && c !== "" && !o.includes(c)) o.push(c); return shuffle(o); };
+/* ---------- body-move helpers (เล่นทั้งห้องบนจอโปรเจกเตอร์) ---------- */
+const MOVES = {
+  lh:{ic:"🙋", t:"ยกมือซ้าย"}, rh:{ic:"🙋‍♂️", t:"ยกมือขวา"}, both:{ic:"🙌", t:"ชูสองมือ"}, clap:{ic:"👏", t:"ตบมือ"}, jump:{ic:"🦘", t:"กระโดด"}, squat:{ic:"🏋️", t:"ย่อตัว"},
+  head:{ic:"🙆", t:"แตะหัว"}, knee:{ic:"🦵", t:"แตะเข่า"}, stomp:{ic:"🦶", t:"กระทืบเท้า"}, spin:{ic:"🔄", t:"หมุนตัว"}, run:{ic:"🏃", t:"วิ่งอยู่กับที่"}, freeze:{ic:"🧊", t:"หยุดนิ่ง"},
+  nose:{ic:"👃", t:"แตะจมูก"}, shoulder:{ic:"🤷", t:"แตะไหล่"}, wave:{ic:"👋", t:"โบกมือ"}, star:{ic:"⭐", t:"กางแขนขา"}};
+const mv = k => MOVES[k];
+function show(ctx, html, cls){ ctx.stage.innerHTML = `<div class="bm ${cls || ""}">${html}</div>`; return ctx.stage.querySelector(".bm"); }
+function bar(ctx, el, sec, cb){ const b = document.createElement("div"); b.className = "tbar"; b.innerHTML = "<i></i>"; el.appendChild(b); const i = b.querySelector("i"); i.style.transition = `width ${sec}s linear`; requestAnimationFrame(() => requestAnimationFrame(() => { i.style.width = "0%"; })); ctx.after(sec * 1000, cb); }
+function beat(ctx, n, ms, each, cb){ let k = 0; const f = () => { if (!ctx.alive()) return; if (k >= n) return cb && cb(); each && each(k); KIT.sfx.tap(); k++; ctx.after(ms, f); }; f(); }
+/* self-check by class: ✅ / 🤏 / ❌ */
+function selfCheck(ctx, o){ const el = show(ctx, `<div class="lab">${o.label}</div>${o.html}<div class="q">ทั้งห้องทำได้ถูกต้องไหม?</div><div class="sc3"><button type="button" class="btn ok" data-s="1">✅ ถูกเกือบทุกคน</button><button type="button" class="btn mid" data-s=".5">🤏 ถูกบางคน</button><button type="button" class="btn no" data-s="0">❌ พลาดเยอะ</button></div>`, "rev");
+  let used = false; el.querySelector(".sc3").onclick = e => { const b = e.target.closest("button"); if (!b || used) return; used = true; el.querySelectorAll(".sc3 button").forEach(x => x.disabled = true); const s = +b.dataset.s; ctx.record({q:o.q, a:o.a, score:s}); if (s === 1) ctx.correct(100, "เยี่ยมมาก! สมาธิดีทั้งห้อง 🎉"); else if (s) ctx.correct(50, "ดีขึ้นอีกนิด ตั้งใจฟังให้ดีนะ"); else ctx.wrong("ไม่เป็นไร รอบหน้าตั้งใจใหม่!", 0); ctx.after(900, o.done); }; }
+const LV = {1:{n:12, sec:3}, 2:{n:14, sec:2.6}, 3:{n:16, sec:2.4}};
+KIT.mount({
+  key:"bm-4-leftright", title:"ซ้าย-ขวา สมองไว", subtitle:"เกมขยับร่างกายฝึกสมาธิ · ยกมือให้ถูกข้าง ทุกระดับชั้น",
+  heroHTML:"ยกมือ<em>ซ้ายหรือขวา</em>? อย่าให้สมองหลอก! 🧠", heroDesc:"ดูลูกศรและกติกาแล้วยกมือให้ถูกข้าง ด่านยากต้องเลือกระหว่างทำตามลูกศรหรือทำตามคำ ซึ่งอาจขัดกัน!",
+  progIcon:"🧠",
+  howto:["ทุกคนยกมือข้างที่ถูกต้องให้ทันเวลา","แล้วกดปุ่ม ✋ซ้าย / ขวา✋ บนจอ (ตัวแทนหรือครูกด)","ด่านกลาง: กรอบสีส้ม = ทำตรงข้าม · ด่านยาก: ดูว่าให้ทำตาม “ลูกศร” หรือ “คำ”"],
+  note:"ฝึก: การแยกซ้าย-ขวา และการยับยั้งความเคยชิน (คล้ายแบบทดสอบ Stroop)",
+  levels:{1:{pill:"12 ข้อ", color:"var(--green)", desc:"ทำตามลูกศร"}, 2:{pill:"14 ข้อ", color:"var(--blue)", desc:"กรอบส้ม = ตรงข้าม"}, 3:{pill:"16 ข้อ", color:"var(--purple)", desc:"ลูกศร vs คำ"}},
+  play(level, ctx){
+    const C = LV[level]; let i = 0;
+    const next = () => { if (i >= C.n) return ctx.finish({targetSec:0}); const dir = pick(["L", "R"]), arrow = dir === "L" ? "⬅️" : "➡️";
+      let rule = "ทำตามลูกศร", ans = dir, word = "", frame = "";
+      if (level === 2 && Math.random() < .45){ frame = "opp"; rule = "กรอบส้ม: ทำตรงข้าม!"; ans = dir === "L" ? "R" : "L"; }
+      if (level === 3){ const w = pick(["L", "R"]); word = w === "L" ? "ซ้าย" : "ขวา"; const byWord = Math.random() < .5; rule = byWord ? "ทำตาม “คำ”" : "ทำตาม “ลูกศร”"; ans = byWord ? w : dir; }
+      const side = level >= 2 ? pick(["flex-start", "flex-end", "center"]) : "center";
+      KIT.sfx.tap(); KIT.speak(level === 3 ? rule.replace(/[“”]/g, "") : "");
+      ctx.stage.innerHTML = `<div class="bm ${frame}"><div class="lab">ข้อ ${i + 1}/${C.n} · <b>${rule}</b></div><div class="lr" style="justify-content:${side}"><div class="arr go">${arrow}${word ? `<span>${word}</span>` : ""}</div></div><div class="hands"><button type="button" class="btn hb" data-a="L">✋ ซ้าย</button><button type="button" class="btn hb" data-a="R">ขวา ✋</button></div></div>`;
+      ctx.progress(i, C.n); let done = false; const el = ctx.stage.querySelector(".bm");
+      const fin = got => { if (done) return; done = true; i++; ctx.progress(i, C.n); const ok = got === ans, t = ans === "L" ? "มือซ้าย ✋" : "มือขวา ✋"; ctx.record({q:`${rule} ${arrow}${word}`, a:t, score:ok ? 1 : 0}); if (ok) ctx.correct(60, `ถูกต้อง! ${t}`); else ctx.wrong(got ? `ต้องยก${t}` : `ช้าไป! ต้องยก${t}`, 0); ctx.after(1100, next); };
+      el.querySelector(".hands").onclick = e => { const b = e.target.closest(".hb"); if (b) fin(b.dataset.a); };
+      bar(ctx, el, C.sec + 1.2, () => fin(null)); };
+    const el = show(ctx, `<div class="ic">✋🧠✋</div><div class="big">เตรียมยกมือ!</div><div class="sub">${level === 1 ? "ยกมือข้างเดียวกับลูกศร" : level === 2 ? "กรอบสีส้ม = ยกมือข้างตรงข้าม" : "อ่านกติกาด้านบนทุกข้อ: ตาม “ลูกศร” หรือ “คำ”"}</div>`); KIT.speak("เตรียมยกมือ"); bar(ctx, el, 4, next);
+  }
+});
+
+})();
+</script>
+</body>
+</html>

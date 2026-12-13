@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>นับเลขตบมือ · เกมขยับร่างกายฝึกสมาธิ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css">
+<style>
+.bm{width:100%;box-sizing:border-box;min-height:min(520px,64vh);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;background:#fff;border-radius:24px;border:3px solid #E2E8F0;padding:16px;margin:6px auto;max-width:900px;position:relative;overflow:hidden}
+.bm .lab{font-weight:800;color:#64748B}.bm .big{font-size:clamp(2.2rem,7vw,4.2rem);font-weight:800;line-height:1.15}.bm .ic{font-size:clamp(4rem,14vw,8rem);line-height:1}
+.bm .q{font-size:1.3rem;font-weight:800}.bm .sub{font-size:1.2rem;color:#475569;font-weight:700}
+.tbar{width:min(100%,640px);height:14px;background:#E2E8F0;border-radius:999px;overflow:hidden}.tbar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#22C55E,#FACC15,#EF4444)}
+.sc3{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}.sc3 .btn{font-size:1.1rem}.btn.ok{background:#22C55E}.btn.mid{background:#F59E0B}.btn.no{background:#EF4444}
+.legend{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.legend span{border-radius:14px;padding:6px 12px;font-weight:800;font-size:1.1rem;color:#fff}
+.go{animation:pulse .5s}@keyframes pulse{0%{transform:scale(.7);opacity:.3}100%{transform:scale(1);opacity:1}}
+.num{font-size:clamp(6rem,22vw,12rem);font-weight:800;line-height:1;color:#1E293B}.hint{font-size:4rem;min-height:4.4rem}
+
+</style>
+</head>
+<body>
+<script src="kit.js"></script>
+<script>
+(function(){
+const {rand, pick, shuffle, gcd} = KIT;
+const uniq4 = (right, cands) => { const o = [right]; for (const c of cands) if (o.length < 4 && c != null && c !== "" && !o.includes(c)) o.push(c); return shuffle(o); };
+/* ---------- body-move helpers (เล่นทั้งห้องบนจอโปรเจกเตอร์) ---------- */
+const MOVES = {
+  lh:{ic:"🙋", t:"ยกมือซ้าย"}, rh:{ic:"🙋‍♂️", t:"ยกมือขวา"}, both:{ic:"🙌", t:"ชูสองมือ"}, clap:{ic:"👏", t:"ตบมือ"}, jump:{ic:"🦘", t:"กระโดด"}, squat:{ic:"🏋️", t:"ย่อตัว"},
+  head:{ic:"🙆", t:"แตะหัว"}, knee:{ic:"🦵", t:"แตะเข่า"}, stomp:{ic:"🦶", t:"กระทืบเท้า"}, spin:{ic:"🔄", t:"หมุนตัว"}, run:{ic:"🏃", t:"วิ่งอยู่กับที่"}, freeze:{ic:"🧊", t:"หยุดนิ่ง"},
+  nose:{ic:"👃", t:"แตะจมูก"}, shoulder:{ic:"🤷", t:"แตะไหล่"}, wave:{ic:"👋", t:"โบกมือ"}, star:{ic:"⭐", t:"กางแขนขา"}};
+const mv = k => MOVES[k];
+function show(ctx, html, cls){ ctx.stage.innerHTML = `<div class="bm ${cls || ""}">${html}</div>`; return ctx.stage.querySelector(".bm"); }
+function bar(ctx, el, sec, cb){ const b = document.createElement("div"); b.className = "tbar"; b.innerHTML = "<i></i>"; el.appendChild(b); const i = b.querySelector("i"); i.style.transition = `width ${sec}s linear`; requestAnimationFrame(() => requestAnimationFrame(() => { i.style.width = "0%"; })); ctx.after(sec * 1000, cb); }
+function beat(ctx, n, ms, each, cb){ let k = 0; const f = () => { if (!ctx.alive()) return; if (k >= n) return cb && cb(); each && each(k); KIT.sfx.tap(); k++; ctx.after(ms, f); }; f(); }
+/* self-check by class: ✅ / 🤏 / ❌ */
+function selfCheck(ctx, o){ const el = show(ctx, `<div class="lab">${o.label}</div>${o.html}<div class="q">ทั้งห้องทำได้ถูกต้องไหม?</div><div class="sc3"><button type="button" class="btn ok" data-s="1">✅ ถูกเกือบทุกคน</button><button type="button" class="btn mid" data-s=".5">🤏 ถูกบางคน</button><button type="button" class="btn no" data-s="0">❌ พลาดเยอะ</button></div>`, "rev");
+  let used = false; el.querySelector(".sc3").onclick = e => { const b = e.target.closest("button"); if (!b || used) return; used = true; el.querySelectorAll(".sc3 button").forEach(x => x.disabled = true); const s = +b.dataset.s; ctx.record({q:o.q, a:o.a, score:s}); if (s === 1) ctx.correct(100, "เยี่ยมมาก! สมาธิดีทั้งห้อง 🎉"); else if (s) ctx.correct(50, "ดีขึ้นอีกนิด ตั้งใจฟังให้ดีนะ"); else ctx.wrong("ไม่เป็นไร รอบหน้าตั้งใจใหม่!", 0); ctx.after(900, o.done); }; }
+const LV = {1:{to:30, ms:1700, rules:["3"]}, 2:{to:36, ms:1400, rules:["3", "5"]}, 3:{to:40, ms:1200, rules:["3", "5", "7"]}};
+function actOf(n, rules){ const m3 = rules.includes("3") && n % 3 === 0, m5 = rules.includes("5") && n % 5 === 0, d7 = rules.includes("7") && String(n).includes("7");
+  if (d7) return {k:"head", txt:"แตะหัว (มีเลข 7)"}; if (m3 && m5) return {k:"jump", txt:"กระโดด (หาร 3 และ 5 ลงตัว)"}; if (m3) return {k:"clap", txt:"ตบมือ (หาร 3 ลงตัว)"}; if (m5) return {k:"stomp", txt:"กระทืบเท้า (หาร 5 ลงตัว)"}; return {k:null, txt:"พูดตัวเลข"}; }
+KIT.mount({
+  key:"bm-5-clap", title:"นับเลขตบมือ", subtitle:"เกมขยับร่างกายฝึกสมาธิ · นับเลขพร้อมท่าทาง ทุกระดับชั้น",
+  heroHTML:"นับไปพร้อมกัน เจอเลขพิเศษ<em>ทำท่าแทนการพูด</em> 👏", heroDesc:"ทั้งห้องนับเลขออกเสียงตามจังหวะ แต่เลขที่หาร 3 ลงตัวให้ตบมือแทนการพูด! ด่านยากเพิ่มกติกาเลข 5 และเลข 7 ฝึกสมาธิและคณิตคิดเร็ว",
+  progIcon:"👏",
+  howto:["นับเลขออกเสียงพร้อมกันตามจังหวะ","เลขหาร 3 ลงตัว → 👏 ตบมือ (ไม่พูด)","ด่านกลาง: หาร 5 ลงตัว → 🦶 กระทืบเท้า · ทั้งคู่ → 🦘 กระโดด · ด่านยาก: มีเลข 7 → 🙆 แตะหัว"],
+  note:"ทุก 10 จังหวะมีคำถามตรวจกติกา · ฝึกสมาธิ การยับยั้ง และพหุคูณ",
+  levels:{1:{pill:"1–30", color:"var(--green)", desc:"กติกาเลข 3"}, 2:{pill:"1–36", color:"var(--blue)", desc:"เลข 3 และ 5"}, 3:{pill:"1–40", color:"var(--purple)", desc:"3, 5 และมีเลข 7"}},
+  play(level, ctx){
+    const C = LV[level]; let n = 1;
+    const legend = () => `<div class="legend"><span style="background:#F59E0B">÷3 = 👏 ตบมือ</span>${C.rules.includes("5") ? `<span style="background:#3B82F6">÷5 = 🦶 กระทืบเท้า</span><span style="background:#22C55E">÷3 และ ÷5 = 🦘 กระโดด</span>` : ""}${C.rules.includes("7") ? `<span style="background:#A855F7">มีเลข 7 = 🙆 แตะหัว (สำคัญสุด)</span>` : ""}</div>`;
+    const quiz = () => { const pool = []; for (let x = n; x < n + 20; x++) pool.push(x); let q = pick(pool.filter(x => actOf(x, C.rules).k) .concat(pool.slice(0, 2))); const a = actOf(q, C.rules), all = ["พูดตัวเลข", "ตบมือ", ...(C.rules.includes("5") ? ["กระทืบเท้า", "กระโดด"] : []), ...(C.rules.includes("7") ? ["แตะหัว"] : [])], r = a.txt.split(" (")[0], o = shuffle(all).slice(0, 4); if (!o.includes(r)) o[0] = r;
+      KIT.mcq(ctx, ctx.stage, {label:"ตรวจกติกาก่อนนับต่อ", html:`ถ้านับถึงเลข <b class="big">${q}</b> ต้องทำอะไร?${legend()}`, options:o, answer:o.indexOf(r), cols:2, explain:`${q} → ${a.txt}`, onNext:run}); };
+    const run = () => { let k = 0; const step = () => { if (!ctx.alive()) return; if (n > C.to) return ctx.finish({targetSec:0}); if (k === 10) return quiz(); const a = actOf(n, C.rules);
+      ctx.stage.innerHTML = `<div class="bm"><div class="lab">นับพร้อมกัน · จังหวะละ 1 ตัว</div><div class="num go">${n}</div><div class="hint" id="hn"></div><div class="tick"></div></div>`; KIT.sfx.tap(); ctx.progress(n - 1, C.to);
+      const cur = n; ctx.after(C.ms * .55, () => { const h = ctx.stage.querySelector("#hn"); if (h && level === 1 && a.k) h.innerHTML = `${mv(a.k).ic}`; }); n++; k++; ctx.after(C.ms, step); }; step(); };
+    const el = show(ctx, `<div class="ic">👏🦶🦘</div><div class="big">กติกา</div>${legend()}<div class="sub">${level === 1 ? "จอจะใบ้ท่าให้หลังขึ้นตัวเลขเล็กน้อย" : "ไม่มีใบ้! ต้องคิดเอง"}</div>`); KIT.speak("นับเลขพร้อมกัน เลขที่หารสามลงตัวให้ตบมือ"); bar(ctx, el, 8, run);
+  }
+});
+
+})();
+</script>
+</body>
+</html>

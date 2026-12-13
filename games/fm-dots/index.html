@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ลากเส้นต่อจุดปริศนา · ฝึกกดค้างลากเส้น</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css">
+<style>
+.arena{position:relative;width:100%;max-width:820px;height:min(460px,58vh);min-height:300px;margin:6px auto;border-radius:20px;overflow:hidden;background:linear-gradient(#E0F2FE,#F0F9FF);border:3px solid #CBD5E1;touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair}
+.atop,.abot{text-align:center;font-weight:700;margin:4px 0;color:#334155}
+.cd{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:rgba(15,23,42,.35);z-index:20;color:#fff;pointer-events:none}
+.cd b{font-size:5rem;line-height:1;text-shadow:0 4px 0 rgba(0,0,0,.25)}.cd small{font-size:1.2rem;font-weight:700}
+.cd.msg{font-size:1.5rem;font-weight:800;padding:0 20px}
+.hud{position:absolute;top:8px;left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;z-index:10;font-weight:800;pointer-events:none}
+.hud span{background:rgba(255,255,255,.88);border-radius:999px;padding:4px 12px;box-shadow:0 2px 0 rgba(0,0,0,.08)}
+.spr{position:absolute;transform:translate(-50%,-50%);line-height:1;cursor:pointer;user-select:none}
+.arena canvas{position:absolute;inset:0}#arena{cursor:default}
+
+</style>
+</head>
+<body>
+<script src="kit.js"></script>
+<script>
+(function(){
+const {rand, pick, shuffle, gcd} = KIT;
+const uniq4 = (right, cands) => { const o = [right]; for (const c of cands) if (o.length < 4 && c != null && c !== "" && !o.includes(c)) o.push(c); return shuffle(o); };
+/* ---------- focus & mouse helpers ---------- */
+function arena(ctx, o){ o = o || {}; ctx.stage.innerHTML = `${o.top ? `<div class="atop">${o.top}</div>` : ""}<div class="arena ${o.cls || ""}" id="arena" style="${o.bg ? "background:" + o.bg : ""}"></div>${o.bottom ? `<div class="abot">${o.bottom}</div>` : ""}`; const el = ctx.stage.querySelector("#arena"); return el; }
+const AW = el => el.clientWidth, AH = el => el.clientHeight;
+function ppos(e, el){ const r = el.getBoundingClientRect(); return {x:e.clientX - r.left, y:e.clientY - r.top}; }
+function loop(ctx, fn){ let on = true, last = performance.now(); const f = t => { if (!on || !ctx.alive()) return; const dt = Math.min(.05, (t - last) / 1000); last = t; fn(dt, t); requestAnimationFrame(f); }; requestAnimationFrame(f); const stop = () => { on = false; }; ctx.cleanup(stop); return stop; }
+function countdown(ctx, el, cb, msg){ const d = document.createElement("div"); d.className = "cd"; el.appendChild(d); let n = 3; const tick = () => { if (!ctx.alive()) return; if (n === 0){ d.remove(); cb(); return; } d.innerHTML = `<b>${n}</b>${msg ? `<small>${msg}</small>` : ""}`; KIT.sfx.tap(); n--; ctx.after(700, tick); }; tick(); }
+function banner(el, html, ms, ctx, cb){ const d = document.createElement("div"); d.className = "cd msg"; d.innerHTML = html; el.appendChild(d); ctx.after(ms || 1200, () => { d.remove(); cb && cb(); }); }
+function hudSet(el, html){ let h = el.querySelector(".hud"); if (!h){ h = document.createElement("div"); h.className = "hud"; el.appendChild(h); } h.innerHTML = html; }
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+const scoreBy = (mist, ok1, ok2) => mist <= (ok1 || 0) ? 1 : mist <= (ok2 || 2) ? .5 : 0;
+const LV = {1:{k:[7, 9], lab:"n"}, 2:{k:[11, 14], lab:"n"}, 3:{k:[14, 18], lab:"skip"}};
+const PICS = 3;
+const SHAPES = [
+  {n:"ดาว", ic:"⭐", c:"#FACC15", f:k => { const m = 5, p = []; for (let i = 0; i < 2 * m; i++){ const a = -Math.PI / 2 + i * Math.PI / m, r = i % 2 ? .19 : .45; p.push([.5 + r * Math.cos(a), .52 + r * Math.sin(a)]); } return p; }, fixed:10},
+  {n:"หัวใจ", ic:"❤️", c:"#F43F5E", f:k => Array.from({length:k}, (_, i) => { const t = Math.PI * 2 * i / k; return [.5 + .028 * 16 * Math.sin(t) ** 3, .45 - .028 * (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t))]; })},
+  {n:"บ้าน", ic:"🏠", c:"#F97316", poly:[[.2, .9], [.2, .45], [.5, .12], [.8, .45], [.8, .9], [.58, .9], [.58, .65], [.42, .65], [.42, .9]]},
+  {n:"ปลา", ic:"🐟", c:"#38BDF8", poly:[[.12, .5], [.3, .28], [.55, .25], [.72, .42], [.9, .25], [.88, .5], [.9, .75], [.72, .58], [.55, .75], [.3, .72]]},
+  {n:"จรวด", ic:"🚀", c:"#A78BFA", poly:[[.5, .08], [.62, .3], [.62, .62], [.76, .78], [.62, .76], [.56, .9], [.44, .9], [.38, .76], [.24, .78], [.38, .62], [.38, .3]]},
+  {n:"เรือ", ic:"⛵", c:"#14B8A6", poly:[[.15, .65], [.85, .65], [.72, .85], [.28, .85], [.15, .65], [.48, .65], [.48, .12], [.78, .55], [.52, .55], [.52, .65]].slice(0, 9)},
+  {n:"เพชร", ic:"💎", c:"#06B6D4", poly:[[.3, .2], [.7, .2], [.88, .4], [.5, .88], [.12, .4]]},
+  {n:"ใบไม้", ic:"🍃", c:"#22C55E", f:k => Array.from({length:k}, (_, i) => { const t = Math.PI * 2 * i / k; return [.5 + .36 * Math.sin(t), .5 - .4 * Math.cos(t) * (1 - .25 * Math.abs(Math.sin(t)))]; })}];
+function subdiv(poly, k){ let p = poly.map(x => x.slice()); while (p.length < k){ let bi = 0, bl = 0; for (let i = 0; i < p.length; i++){ const a = p[i], b = p[(i + 1) % p.length], L = Math.hypot(a[0] - b[0], a[1] - b[1]); if (L > bl){ bl = L; bi = i; } } const a = p[bi], b = p[(bi + 1) % p.length]; p.splice(bi + 1, 0, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]); } return p; }
+function ptsOf(S, k){ return S.fixed ? S.f() : S.f ? S.f(k) : subdiv(S.poly, Math.max(k, S.poly.length)); }
+KIT.mount({
+  key:"fc-8-dots", title:"ลากเส้นต่อจุดปริศนา", subtitle:"เกมฝึกสมาธิและการใช้เมาส์ · กดค้างแล้วลากเส้น ทุกระดับชั้น",
+  heroHTML:"<em>กดค้างแล้วลาก</em>ต่อจุดตามลำดับ ภาพอะไรนะ? ✏️", heroDesc:"ฝึกการกดค้างแล้วลากเมาส์ผ่านจุดตามลำดับตัวเลข เมื่อต่อครบภาพปริศนาจะปรากฏ",
+  progIcon:"✏️",
+  howto:["กดเมาส์ค้างที่จุดแรก แล้วลากผ่านจุดถัดไปตามลำดับ","ถ้าปล่อยเมาส์ ให้กดค้างที่จุดสุดท้ายที่ต่อแล้วลากต่อ","ด่านยาก: ตัวเลขนับเพิ่มทีละ 2 หรือ 5 ต้องตั้งใจดู!"],
+  note:"ฝึก: การกดค้างและลาก (click & drag) อย่างต่อเนื่อง และสมาธิในการเรียงลำดับ",
+  levels:{1:{pill:PICS + " ภาพ", color:"var(--green)", desc:"7–9 จุด"}, 2:{pill:PICS + " ภาพ", color:"var(--blue)", desc:"11–14 จุด"}, 3:{pill:PICS + " ภาพ", color:"var(--purple)", desc:"นับทีละ 2 / 5"}},
+  play(level, ctx){
+    const C = LV[level], el = arena(ctx, {bg:"#fff"}), cv = document.createElement("canvas"); el.appendChild(cv); el.style.backgroundImage = "radial-gradient(#E2E8F0 1px,transparent 1px)"; el.style.backgroundSize = "18px 18px";
+    const g = cv.getContext("2d"), shapes = shuffle(SHAPES.slice()).slice(0, PICS); let pi = 0, P = [], L = [], got = 0, drag = false, me = null, mist = 0, wrongSet = new Set(), S, fin = false;
+    const size = () => { const dpr = window.devicePixelRatio || 1; cv.width = AW(el) * dpr; cv.height = AH(el) * dpr; cv.style.width = AW(el) + "px"; cv.style.height = AH(el) + "px"; g.setTransform(dpr, 0, 0, dpr, 0, 0); };
+    const R = () => Math.max(16, Math.min(24, AW(el) / 30));
+    const draw = () => { const W = AW(el), H = AH(el); g.clearRect(0, 0, W, H);
+      if (fin){ g.beginPath(); P.forEach((p, i) => i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y)); g.closePath(); g.fillStyle = S.c; g.globalAlpha = .55; g.fill(); g.globalAlpha = 1; }
+      g.lineWidth = 5; g.lineCap = g.lineJoin = "round"; g.strokeStyle = "#1E293B"; g.beginPath(); for (let i = 0; i < got; i++){ const p = P[i]; i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y); } if (fin) g.closePath(); g.stroke();
+      if (drag && me && got){ g.setLineDash([6, 6]); g.strokeStyle = "#3B82F6"; g.beginPath(); g.moveTo(P[got - 1].x, P[got - 1].y); g.lineTo(me.x, me.y); g.stroke(); g.setLineDash([]); }
+      if (!fin) P.forEach((p, i) => { const r = R() * .45, done = i < got, nx = i === got; g.beginPath(); g.arc(p.x, p.y, nx ? r * 1.35 : r, 0, 7); g.fillStyle = done ? "#22C55E" : nx ? "#F59E0B" : "#334155"; g.fill(); g.font = `800 ${Math.round(R() * .8)}px sans-serif`; g.textAlign = "center"; g.textBaseline = "bottom"; g.fillStyle = done ? "#16A34A" : "#0F172A"; const dx = p.x < W / 2 ? -1 : 1; g.fillText(L[i], p.x + dx * R() * .55, p.y - R() * .35); }); };
+    const hud = () => hudSet(el, `<span>ภาพที่ ${pi + 1}/${PICS}</span><span>ถัดไป: <b>${fin ? "✓" : got === P.length ? L[0] : L[got]}</b></span>`);
+    const newPic = () => { size(); S = shapes[pi]; const k = rand(...C.k), raw = ptsOf(S, k), W = AW(el), H = AH(el), s = Math.min(W, H) * .92, ox = (W - s) / 2, oy = (H - s) / 2 + 10; P = raw.map(([x, y]) => ({x:ox + x * s, y:oy + y * s})); el._P = P; const st = C.lab === "skip" ? pick([2, 5]) : 1; L = P.map((_, i) => String((i + 1) * st)); got = 0; mist = 0; fin = false; wrongSet.clear(); draw(); hud(); if (st > 1) ctx.say(`ภาพนี้นับเพิ่มทีละ ${st}`); };
+    const hitIdx = q => P.findIndex(p => dist(p, q) < R());
+    el.addEventListener("pointerdown", e => { if (fin) return; const q = ppos(e, el), i = hitIdx(q); const start = got === 0 ? 0 : got - 1; if (i === start){ drag = true; if (!got) got = 1; me = q; el.setPointerCapture(e.pointerId); KIT.sfx.tap(); draw(); hud(); } else ctx.say(got ? `กดค้างที่จุด ${L[got - 1]} แล้วลากต่อ` : `เริ่มกดค้างที่จุด ${L[0]}`, "bad"); });
+    el.addEventListener("pointermove", e => { if (!drag) return; me = ppos(e, el); const i = hitIdx(me);
+      if (got === P.length && i === 0){ fin = true; drag = false; draw(); const sc = scoreBy(mist, 0, 2); ctx.record({q:S.n, a:`ผิด ${mist}`, score:sc}); ctx.correct(sc === 1 ? 120 : 60, `ได้ภาพ${S.n} ${S.ic}!`); pi++; ctx.progress(pi, PICS); hudSet(el, `<span class="big">${S.ic} ${S.n}!</span>`); if (pi >= PICS) ctx.after(1600, () => ctx.finish({targetSec:[0, 60, 90, 120][level]})); else ctx.after(1800, newPic); return; }
+      if (i === got && got < P.length){ got++; KIT.sfx.tap(); hud(); }
+      else if (i >= 0 && i !== got - 1 && !(i < got) && !wrongSet.has(i)){ wrongSet.add(i); mist++; KIT.sfx.bad(); ctx.say(`ยังไม่ใช่จุด ${L[i]} ต้องไปจุด ${L[got] || L[0]} ก่อน`, "bad"); }
+      if (i === got - 1) wrongSet.clear(); draw(); });
+    const up = () => { if (!drag) return; drag = false; me = null; draw(); }; el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up);
+    ctx.progress(0, PICS); newPic();
+  }
+});
+
+})();
+</script>
+</body>
+</html>

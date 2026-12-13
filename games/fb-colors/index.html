@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ไฟสีสั่งท่า · เกมขยับร่างกายฝึกสมาธิ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css">
+<style>
+.bm{width:100%;box-sizing:border-box;min-height:min(520px,64vh);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;background:#fff;border-radius:24px;border:3px solid #E2E8F0;padding:16px;margin:6px auto;max-width:900px;position:relative;overflow:hidden}
+.bm .lab{font-weight:800;color:#64748B}.bm .big{font-size:clamp(2.2rem,7vw,4.2rem);font-weight:800;line-height:1.15}.bm .ic{font-size:clamp(4rem,14vw,8rem);line-height:1}
+.bm .q{font-size:1.3rem;font-weight:800}.bm .sub{font-size:1.2rem;color:#475569;font-weight:700}
+.tbar{width:min(100%,640px);height:14px;background:#E2E8F0;border-radius:999px;overflow:hidden}.tbar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#22C55E,#FACC15,#EF4444)}
+.sc3{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}.sc3 .btn{font-size:1.1rem}.btn.ok{background:#22C55E}.btn.mid{background:#F59E0B}.btn.no{background:#EF4444}
+.legend{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.legend span{border-radius:14px;padding:6px 12px;font-weight:800;font-size:1.1rem;color:#fff}
+.go{animation:pulse .5s}@keyframes pulse{0%{transform:scale(.7);opacity:.3}100%{transform:scale(1);opacity:1}}
+.bm.flash{border:0;transition:background .1s}.bm.flash .ic{opacity:.9}
+
+</style>
+</head>
+<body>
+<script src="kit.js"></script>
+<script>
+(function(){
+const {rand, pick, shuffle, gcd} = KIT;
+const uniq4 = (right, cands) => { const o = [right]; for (const c of cands) if (o.length < 4 && c != null && c !== "" && !o.includes(c)) o.push(c); return shuffle(o); };
+/* ---------- body-move helpers (เล่นทั้งห้องบนจอโปรเจกเตอร์) ---------- */
+const MOVES = {
+  lh:{ic:"🙋", t:"ยกมือซ้าย"}, rh:{ic:"🙋‍♂️", t:"ยกมือขวา"}, both:{ic:"🙌", t:"ชูสองมือ"}, clap:{ic:"👏", t:"ตบมือ"}, jump:{ic:"🦘", t:"กระโดด"}, squat:{ic:"🏋️", t:"ย่อตัว"},
+  head:{ic:"🙆", t:"แตะหัว"}, knee:{ic:"🦵", t:"แตะเข่า"}, stomp:{ic:"🦶", t:"กระทืบเท้า"}, spin:{ic:"🔄", t:"หมุนตัว"}, run:{ic:"🏃", t:"วิ่งอยู่กับที่"}, freeze:{ic:"🧊", t:"หยุดนิ่ง"},
+  nose:{ic:"👃", t:"แตะจมูก"}, shoulder:{ic:"🤷", t:"แตะไหล่"}, wave:{ic:"👋", t:"โบกมือ"}, star:{ic:"⭐", t:"กางแขนขา"}};
+const mv = k => MOVES[k];
+function show(ctx, html, cls){ ctx.stage.innerHTML = `<div class="bm ${cls || ""}">${html}</div>`; return ctx.stage.querySelector(".bm"); }
+function bar(ctx, el, sec, cb){ const b = document.createElement("div"); b.className = "tbar"; b.innerHTML = "<i></i>"; el.appendChild(b); const i = b.querySelector("i"); i.style.transition = `width ${sec}s linear`; requestAnimationFrame(() => requestAnimationFrame(() => { i.style.width = "0%"; })); ctx.after(sec * 1000, cb); }
+function beat(ctx, n, ms, each, cb){ let k = 0; const f = () => { if (!ctx.alive()) return; if (k >= n) return cb && cb(); each && each(k); KIT.sfx.tap(); k++; ctx.after(ms, f); }; f(); }
+/* self-check by class: ✅ / 🤏 / ❌ */
+function selfCheck(ctx, o){ const el = show(ctx, `<div class="lab">${o.label}</div>${o.html}<div class="q">ทั้งห้องทำได้ถูกต้องไหม?</div><div class="sc3"><button type="button" class="btn ok" data-s="1">✅ ถูกเกือบทุกคน</button><button type="button" class="btn mid" data-s=".5">🤏 ถูกบางคน</button><button type="button" class="btn no" data-s="0">❌ พลาดเยอะ</button></div>`, "rev");
+  let used = false; el.querySelector(".sc3").onclick = e => { const b = e.target.closest("button"); if (!b || used) return; used = true; el.querySelectorAll(".sc3 button").forEach(x => x.disabled = true); const s = +b.dataset.s; ctx.record({q:o.q, a:o.a, score:s}); if (s === 1) ctx.correct(100, "เยี่ยมมาก! สมาธิดีทั้งห้อง 🎉"); else if (s) ctx.correct(50, "ดีขึ้นอีกนิด ตั้งใจฟังให้ดีนะ"); else ctx.wrong("ไม่เป็นไร รอบหน้าตั้งใจใหม่!", 0); ctx.after(900, o.done); }; }
+const LV = {1:{ms:2600, n:16, cols:3}, 2:{ms:1900, n:20, cols:4}, 3:{ms:1500, n:20, cols:4, flip:1}};
+const COL = [{c:"#22C55E", n:"เขียว", k:"run"}, {c:"#EF4444", n:"แดง", k:"freeze"}, {c:"#FACC15", n:"เหลือง", k:"squat"}, {c:"#3B82F6", n:"น้ำเงิน", k:"jump"}];
+const FLIP = {run:"jump", jump:"run", freeze:"squat", squat:"freeze"};
+KIT.mount({
+  key:"bm-2-color", title:"ไฟสีสั่งท่า", subtitle:"เกมขยับร่างกายฝึกสมาธิ · ดูสีแล้วทำท่า ทุกระดับชั้น",
+  heroHTML:"เห็น<em>สีอะไร</em> ทำท่านั้นทันที! 🚥", heroDesc:"จอจะเปลี่ยนสีเรื่อย ๆ แต่ละสีมีท่าประจำ ทุกคนต้องจดจ่อและเปลี่ยนท่าให้ทัน ทุก ๆ 5 สีจะมีคำถามทดสอบความจำ",
+  progIcon:"🚥",
+  howto:["จำท่าประจำแต่ละสีก่อนเริ่ม","จอเปลี่ยนสี → เปลี่ยนท่าทันที","ทุก 5 สี ตอบคำถาม “สีล่าสุดคือสีอะไร?” (ด่านยาก: กลางเกมจะสลับท่า!)"],
+  note:"ฝึก: การจดจ่อ การตอบสนองไว และความจำขณะทำงาน (working memory)",
+  levels:{1:{pill:"3 สี", color:"var(--green)", desc:"ช้า"}, 2:{pill:"4 สี", color:"var(--blue)", desc:"เร็วขึ้น"}, 3:{pill:"4 สี", color:"var(--purple)", desc:"สลับท่ากลางเกม"}},
+  play(level, ctx){
+    const C = LV[level], cols = COL.slice(0, C.cols); let i = 0, flipped = false, last = [];
+    const act = c => mv(flipped ? FLIP[c.k] : c.k);
+    const legend = () => `<div class="legend">${cols.map(c => `<span style="background:${c.c}">${c.n} = ${act(c).ic} ${act(c).t}</span>`).join("")}</div>`;
+    const quiz = () => { const back = rand(0, Math.min(2, last.length - 1)), tgt = last[last.length - 1 - back], o = shuffle(cols.map(c => c.n)), ask = ["สีล่าสุด", "สีก่อนหน้าสีล่าสุด", "สีที่ 3 นับจากล่าสุด"][back];
+      KIT.mcq(ctx, ctx.stage, {label:`ทดสอบความจำ`, html:`<div class="ic">🧠</div>${ask}คือสีอะไร?`, options:o, answer:o.indexOf(tgt.n), cols:2, explain:`ลำดับล่าสุด: ${last.slice(-3).map(c => c.n).join(" → ")}`, onNext:() => { i < C.n ? (C.flip && i === C.n / 2 && !flipped ? doFlip() : run()) : ctx.finish({targetSec:0}); }}); };
+    const doFlip = () => { flipped = true; const el = show(ctx, `<div class="ic">🔄</div><div class="big">สลับท่า!</div>${legend()}`); KIT.speak("สลับท่า ดูให้ดี"); bar(ctx, el, 5, run); };
+    const run = () => { let k = 0; const step = () => { if (!ctx.alive()) return; if (k >= 5){ return quiz(); } let c; do c = pick(cols); while (last.length && c === last[last.length - 1] && Math.random() < .7); last.push(c); i++; k++; ctx.progress(i, C.n);
+      ctx.stage.innerHTML = `<div class="bm flash" style="background:${c.c}"><div class="ic go">${act(c).ic}</div><div class="big go" style="color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.25)">${c.n}</div></div>`; KIT.sfx.tap(); if (level === 1) KIT.speak(c.n); ctx.after(C.ms, step); }; step(); };
+    const el = show(ctx, `<div class="lab">จำท่าประจำสีให้ได้</div>${legend()}<div class="sub">${level === 1 ? "จอจะบอกท่าให้ด้วย" : "จอแสดงท่าให้ดูเล็กน้อย ต้องจำเอง!"}</div>`); KIT.speak("จำท่าประจำสีให้ได้"); bar(ctx, el, 7, run);
+  }
+});
+
+})();
+</script>
+</body>
+</html>

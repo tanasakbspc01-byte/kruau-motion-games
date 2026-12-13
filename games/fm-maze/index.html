@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ทางลับห้ามแตะขอบ · ฝึกบังคับเมาส์</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css">
+<style>
+.arena{position:relative;width:100%;max-width:820px;height:min(460px,58vh);min-height:300px;margin:6px auto;border-radius:20px;overflow:hidden;background:linear-gradient(#E0F2FE,#F0F9FF);border:3px solid #CBD5E1;touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair}
+.atop,.abot{text-align:center;font-weight:700;margin:4px 0;color:#334155}
+.cd{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:rgba(15,23,42,.35);z-index:20;color:#fff;pointer-events:none}
+.cd b{font-size:5rem;line-height:1;text-shadow:0 4px 0 rgba(0,0,0,.25)}.cd small{font-size:1.2rem;font-weight:700}
+.cd.msg{font-size:1.5rem;font-weight:800;padding:0 20px}
+.hud{position:absolute;top:8px;left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;z-index:10;font-weight:800;pointer-events:none}
+.hud span{background:rgba(255,255,255,.88);border-radius:999px;padding:4px 12px;box-shadow:0 2px 0 rgba(0,0,0,.08)}
+.spr{position:absolute;transform:translate(-50%,-50%);line-height:1;cursor:pointer;user-select:none}
+.arena canvas{position:absolute;inset:0}
+
+</style>
+</head>
+<body>
+<script src="kit.js"></script>
+<script>
+(function(){
+const {rand, pick, shuffle, gcd} = KIT;
+const uniq4 = (right, cands) => { const o = [right]; for (const c of cands) if (o.length < 4 && c != null && c !== "" && !o.includes(c)) o.push(c); return shuffle(o); };
+/* ---------- focus & mouse helpers ---------- */
+function arena(ctx, o){ o = o || {}; ctx.stage.innerHTML = `${o.top ? `<div class="atop">${o.top}</div>` : ""}<div class="arena ${o.cls || ""}" id="arena" style="${o.bg ? "background:" + o.bg : ""}"></div>${o.bottom ? `<div class="abot">${o.bottom}</div>` : ""}`; const el = ctx.stage.querySelector("#arena"); return el; }
+const AW = el => el.clientWidth, AH = el => el.clientHeight;
+function ppos(e, el){ const r = el.getBoundingClientRect(); return {x:e.clientX - r.left, y:e.clientY - r.top}; }
+function loop(ctx, fn){ let on = true, last = performance.now(); const f = t => { if (!on || !ctx.alive()) return; const dt = Math.min(.05, (t - last) / 1000); last = t; fn(dt, t); requestAnimationFrame(f); }; requestAnimationFrame(f); const stop = () => { on = false; }; ctx.cleanup(stop); return stop; }
+function countdown(ctx, el, cb, msg){ const d = document.createElement("div"); d.className = "cd"; el.appendChild(d); let n = 3; const tick = () => { if (!ctx.alive()) return; if (n === 0){ d.remove(); cb(); return; } d.innerHTML = `<b>${n}</b>${msg ? `<small>${msg}</small>` : ""}`; KIT.sfx.tap(); n--; ctx.after(700, tick); }; tick(); }
+function banner(el, html, ms, ctx, cb){ const d = document.createElement("div"); d.className = "cd msg"; d.innerHTML = html; el.appendChild(d); ctx.after(ms || 1200, () => { d.remove(); cb && cb(); }); }
+function hudSet(el, html){ let h = el.querySelector(".hud"); if (!h){ h = document.createElement("div"); h.className = "hud"; el.appendChild(h); } h.innerHTML = html; }
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+const scoreBy = (mist, ok1, ok2) => mist <= (ok1 || 0) ? 1 : mist <= (ok2 || 2) ? .5 : 0;
+const LV = {1:{w:74, pts:5}, 2:{w:52, pts:7}, 3:{w:36, pts:9}};
+const TRACKS = 3;
+function mkPath(W, H, n){ const p = [{x:50, y:H / 2}]; for (let i = 1; i < n - 1; i++) p.push({x:50 + (W - 100) * i / (n - 1), y:rand(H * .2, H * .8)}); p.push({x:W - 50, y:rand(H * .25, H * .75)}); return p; }
+function proj(P, q){ let best = {d:1e9, s:0}, acc = 0; for (let i = 0; i < P.length - 1; i++){ const a = P[i], b = P[i + 1], vx = b.x - a.x, vy = b.y - a.y, L = Math.hypot(vx, vy), t = Math.max(0, Math.min(1, ((q.x - a.x) * vx + (q.y - a.y) * vy) / (L * L))), x = a.x + vx * t, y = a.y + vy * t, d = Math.hypot(q.x - x, q.y - y); if (d < best.d) best = {d, s:acc + t * L}; acc += L; } best.total = acc; return best; }
+KIT.mount({
+  key:"fc-3-maze", title:"ทางลับห้ามแตะขอบ", subtitle:"เกมฝึกสมาธิและการใช้เมาส์ · บังคับมือให้นิ่ง ทุกระดับชั้น",
+  heroHTML:"พาลูกบอลไปถึงธง <em>ห้ามแตะขอบ!</em> 🏁", heroDesc:"ฝึกบังคับเมาส์ให้นิ่งและแม่นยำ เลื่อนไปตามทางคดเคี้ยวจากจุดเริ่มถึงเส้นชัย ถ้าออกนอกทางต้องกลับไปเริ่มใหม่",
+  progIcon:"🏁",
+  howto:["คลิก (หรือแตะค้าง) ที่วงกลมสีเขียว 🟢 เพื่อเริ่ม","เลื่อนเมาส์ (หรือลากนิ้ว) ไปตามทางจนถึงธง 🏁","ออกนอกทาง = กลับไปเริ่มที่ 🟢 ใหม่"],
+  note:"ฝึก: การควบคุมมือให้มั่นคง (steady hand) และสมาธิต่อเนื่อง",
+  levels:{1:{pill:TRACKS + " เส้นทาง", color:"var(--green)", desc:"ทางกว้าง"}, 2:{pill:TRACKS + " เส้นทาง", color:"var(--blue)", desc:"ทางแคบลง"}, 3:{pill:TRACKS + " เส้นทาง", color:"var(--purple)", desc:"ทางแคบ คดเคี้ยว"}},
+  play(level, ctx){
+    const C = LV[level], el = arena(ctx, {bg:"#1E293B"}), cv = document.createElement("canvas"); el.appendChild(cv); let k = 0, P, armed = false, prog = 0, touch = 0, ball = null, lockT = 0;
+    const g = cv.getContext("2d");
+    const size = () => { const dpr = window.devicePixelRatio || 1; cv.width = AW(el) * dpr; cv.height = AH(el) * dpr; cv.style.width = AW(el) + "px"; cv.style.height = AH(el) + "px"; g.setTransform(dpr, 0, 0, dpr, 0, 0); };
+    const draw = flash => { const W = AW(el), H = AH(el); g.clearRect(0, 0, W, H); g.lineCap = g.lineJoin = "round";
+      const path = () => { g.beginPath(); g.moveTo(P[0].x, P[0].y); P.slice(1).forEach(p => g.lineTo(p.x, p.y)); };
+      path(); g.strokeStyle = flash ? "#F87171" : "#FDE68A"; g.lineWidth = C.w + 8; g.stroke(); path(); g.strokeStyle = "#FEF9C3"; g.lineWidth = C.w; g.stroke();
+      if (armed && ball){ g.beginPath(); const pr = progPoint(); g.moveTo(P[0].x, P[0].y); let acc = 0; for (let i = 0; i < P.length - 1; i++){ const L = dist(P[i], P[i + 1]); if (acc + L >= prog){ const t = (prog - acc) / L; g.lineTo(P[i].x + (P[i + 1].x - P[i].x) * t, P[i].y + (P[i + 1].y - P[i].y) * t); break; } g.lineTo(P[i + 1].x, P[i + 1].y); acc += L; } g.strokeStyle = "rgba(34,197,94,.45)"; g.lineWidth = C.w * .45; g.stroke(); }
+      const s = P[0], f = P[P.length - 1]; g.fillStyle = "#22C55E"; g.beginPath(); g.arc(s.x, s.y, Math.max(18, C.w * .42), 0, 7); g.fill(); g.font = "30px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("🏁", f.x, f.y);
+      if (ball){ g.fillStyle = "#3B82F6"; g.strokeStyle = "#fff"; g.lineWidth = 3; g.beginPath(); g.arc(ball.x, ball.y, 10, 0, 7); g.fill(); g.stroke(); } };
+    const progPoint = () => null;
+    const hud = () => hudSet(el, `<span>🏁 เส้นทาง ${k + 1}/${TRACKS}</span><span>${armed ? "🟢 กำลังเดิน…" : "คลิกวงกลมสีเขียวเพื่อเริ่ม"}</span><span>⚠️ ชนขอบ ${touch}</span>`);
+    const newTrack = () => { size(); P = mkPath(AW(el), AH(el), C.pts); el._P = P; armed = false; prog = 0; touch = 0; ball = null; draw(); hud(); };
+    const fail = () => { armed = false; touch++; ball = null; KIT.sfx.bad(); ctx.say("ออกนอกทาง! กลับไปเริ่มที่ 🟢 ใหม่", "bad"); draw(true); lockT = performance.now() + 500; setTimeout(() => draw(), 350); hud(); };
+    const move = e => { const q = ppos(e, el); if (!armed){ return; } const pj = proj(P, q); if (pj.d > C.w / 2){ fail(); return; } if (pj.s > prog + 70) { ball = q; draw(); return; } prog = Math.max(prog, pj.s); ball = q; draw();
+      if (dist(q, P[P.length - 1]) < Math.max(20, C.w * .45) && prog > pj.total - 80){ armed = false; const sc = scoreBy(touch, 0, 2); ctx.record({q:`เส้นทาง ${k + 1}`, a:`ชนขอบ ${touch} ครั้ง`, score:sc}); ctx.correct(sc === 1 ? 150 : sc ? 80 : 30, touch ? `ถึงเส้นชัย! (ชนขอบ ${touch} ครั้ง)` : "ถึงเส้นชัยแบบไม่แตะขอบเลย! 🏆"); k++; ctx.progress(k, TRACKS);
+        if (k >= TRACKS) ctx.after(900, () => ctx.finish({targetSec:90})); else banner(el, `เส้นทางที่ ${k + 1}`, 900, ctx, newTrack); } };
+    el.addEventListener("pointerdown", e => { const q = ppos(e, el); if (performance.now() < lockT) return; if (!armed && dist(q, P[0]) < Math.max(24, C.w * .5)){ armed = true; prog = 0; ball = q; KIT.sfx.tap(); ctx.say("ค่อย ๆ เลื่อนไปตามทาง…"); hud(); draw(); if (e.pointerType !== "mouse") el.setPointerCapture(e.pointerId); } });
+    el.addEventListener("pointermove", move);
+    el.addEventListener("pointerup", e => { if (armed && e.pointerType !== "mouse") fail(); });
+    el.addEventListener("pointerleave", e => { if (armed && e.pointerType === "mouse") fail(); });
+    ctx.progress(0, TRACKS); newTrack();
+    const rs = () => { if (!ctx.alive()) return; const old = P; size(); draw(); }; window.addEventListener("resize", rs); ctx.cleanup(() => window.removeEventListener("resize", rs));
+  }
+});
+
+})();
+</script>
+</body>
+</html>
