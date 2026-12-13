@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>รถเมล์มาพร้อมกันเมื่อไร · ค.ร.น. ป.6</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css">
+<style>
+.ang,.fig{display:block;width:100%;max-width:440px;box-sizing:border-box;height:auto;margin:8px auto;background:#fff;border-radius:18px;border:3px solid var(--line,#E5E7EB)}
+.fig{max-height:150px}
+.ang .ry,.fig .ry{stroke:#1F2937;stroke-width:4;stroke-linecap:round}
+.ang .ry.hi{stroke:#2563EB;stroke-width:5}
+.ang .ry.ghost{stroke:#94A3B8;stroke-dasharray:6 6}
+.ah{fill:none;stroke:#1F2937;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.dt{fill:#E11D48;stroke:#fff;stroke-width:2}
+.pn{font:700 20px Mali,sans-serif;fill:#0F172A}
+.arc{fill:none;stroke:#F97316;stroke-width:4}
+.arc.b{stroke:#2563EB}.arc.g{stroke:#16A34A}.arc.p{stroke:#9333EA}
+.wedge{fill:rgba(249,115,22,.22)}.wedge.b{fill:rgba(37,99,235,.18)}.wedge.g{fill:rgba(22,163,74,.2)}.wedge.p{fill:rgba(147,51,234,.18)}
+.al{font:700 17px Mali,sans-serif;fill:#C2410C}
+.al.b{fill:#1D4ED8}.al.g{fill:#15803D}.al.p{fill:#7E22CE}
+.nt{display:inline-flex;flex-direction:column;align-items:stretch;line-height:1;vertical-align:-.1em;margin:0 .1em}
+.nt svg{width:100%;height:.5em;overflow:visible;margin-bottom:2px}
+.nt svg line,.nt svg path{stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.prot .pbody{fill:rgba(186,230,253,.55);stroke:#0284C7;stroke-width:2}
+.prot .tk{stroke:#0369A1;stroke-width:1}.prot .tk.big{stroke-width:2}
+.prot .sc{font:700 11px sans-serif}.prot .sc.out{fill:#0C4A6E}.prot .sc.in{fill:#DC2626;font-size:10px}
+.prot .pbase{stroke:#0284C7;stroke-width:2}.prot .pc{fill:#0284C7}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.tapdot{fill:transparent;cursor:pointer}
+.choice small{display:block;font-size:.8em;font-weight:600;color:#64748B}
+.tg{display:grid;gap:8px;max-width:560px;margin:8px auto}
+.tgi{border:3px solid #E2E8F0;background:#fff;border-radius:12px;padding:10px 0;font-size:1.25rem;font-weight:800;cursor:pointer}
+.tgi.on{background:#DBEAFE;border-color:#3B82F6}.tgi.ans{background:#DCFCE7;border-color:#22C55E}
+.lad{display:inline-flex;flex-direction:column;align-items:flex-start;background:#fff;border-radius:14px;padding:10px 18px;margin:8px auto;font-size:1.5rem;font-weight:800}
+.qtext .lad{display:inline-flex}
+.lr{display:flex;align-items:center;gap:6px}.ld{width:40px;text-align:right;color:#DC2626}
+.lnums{display:flex;gap:18px;padding:2px 8px;border-left:3px solid transparent}.lnums.ul{border-left-color:#334155;border-bottom:3px solid #334155}
+.lnums b{min-width:44px;text-align:center}
+.lbtn{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px}.btn.sm{padding:8px 14px;font-size:1.05rem}.btn.stop{background:#64748B}
+.ladwrap{text-align:center}
+.obj{display:block;max-width:560px;margin:4px auto 10px;background:#FEF3C7;border:2px dashed #F59E0B;border-radius:14px;padding:8px 14px}
+.tree{display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:800;font-size:1.3rem}
+.tree .tn{display:flex;gap:28px;justify-content:center}.tree .p{color:#16A34A;border:2px solid #22C55E;border-radius:50%;width:44px;height:44px;display:grid;place-items:center}
+.tree .c{border:2px solid #94A3B8;border-radius:10px;padding:2px 10px}
+.tls{background:#fff;border-radius:14px;padding:8px;width:100%;max-width:760px;margin:6px auto;box-sizing:border-box}
+.tl{display:flex;align-items:center;gap:6px;margin:6px 0}.tlh{min-width:92px;font-weight:800;font-size:.85rem}
+.tlr{display:flex;gap:2px;flex:1;min-width:0}
+.tk{flex:1 1 0;min-width:0;height:34px;border-radius:4px;background:#F1F5F9;font-size:.6rem;display:grid;place-items:center;font-weight:800;overflow:visible;white-space:nowrap}
+.tk.hit{cursor:pointer;font-size:.68rem}.tk.ok{background:#22C55E!important;color:#fff}
+
+</style>
+</head>
+<body>
+<script src="kit.js"></script>
+<script>
+(function(){
+const {rand, pick, shuffle, gcd} = KIT;
+const uniq4 = (right, cands) => { const o = [right]; for (const c of cands) if (o.length < 4 && c != null && c !== "" && !o.includes(c)) o.push(c); return shuffle(o); };
+/* ---------- angle library (ป.4 บทที่ 8 มุม) ---------- */
+const D2R = Math.PI / 180;
+const f1 = n => (+n).toFixed(1);
+const PT = (V, deg, r) => [V[0] + r * Math.cos(deg * D2R), V[1] - r * Math.sin(deg * D2R)];
+const norm = d => ((d % 360) + 360) % 360;
+/* arc from a1 counter-clockwise to a2 (math degrees) */
+function arcD(V, a1, a2, r){
+  const sw = norm(a2 - a1), p1 = PT(V, a1, r), p2 = PT(V, a1 + sw, r);
+  return `M${f1(p1[0])},${f1(p1[1])} A${r},${r} 0 ${sw > 180 ? 1 : 0} 0 ${f1(p2[0])},${f1(p2[1])}`;
+}
+function arrowHead(at, deg, s = 11){
+  const a = PT(at, deg + 150, s), b = PT(at, deg - 150, s);
+  return `<path d="M${f1(a[0])},${f1(a[1])} L${f1(at[0])},${f1(at[1])} L${f1(b[0])},${f1(b[1])}" class="ah"/>`;
+}
+function dotLabel(p, name, away){
+  const q = PT(p, away, 17);
+  return `<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="5" class="dt"/>` + (name ? `<text x="${f1(q[0])}" y="${f1(q[1] + 6)}" class="pn" text-anchor="middle">${name}</text>` : "");
+}
+/* one angle (or several rays) at a vertex.
+   o: {V, rays:[{deg, len, name, arrow}], arcs:[{a1, a2, r, cls, lab}], vname, W, H, cls} */
+function angSVG(o){
+  const W = o.W || 360, H = o.H || 240, V = o.V || [W / 2, H - 50];
+  let g = `<svg class="ang ${o.cls || ""}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  if (o.under) g += o.under(V);
+  for (const A of o.arcs || []){
+    const sw = norm(A.a2 - A.a1);
+    if (A.fill) { const p1 = PT(V, A.a1, A.r); g += `<path d="M${f1(V[0])},${f1(V[1])} L${f1(p1[0])},${f1(p1[1])} ${arcD(V, A.a1, A.a2, A.r).replace(/^M[^A]*/, "")} Z" class="wedge ${A.cls || ""}"/>`; }
+    if (Math.abs(sw - 90) < .01 && A.sq !== false){ const r = 18, a = PT(V, A.a1, r), b = PT(V, A.a1 + 45, r * Math.SQRT2), c = PT(V, A.a2, r); g += `<path d="M${f1(a[0])},${f1(a[1])} L${f1(b[0])},${f1(b[1])} L${f1(c[0])},${f1(c[1])}" class="arc ${A.cls || ""}"/>`; }
+    else g += `<path d="${arcD(V, A.a1, A.a2, A.r)}" class="arc ${A.cls || ""}"/>`;
+    if (A.lab){ const m = PT(V, A.a1 + sw / 2, A.r + (A.lr || 18)); g += `<text x="${f1(m[0])}" y="${f1(m[1] + 6)}" class="al ${A.cls || ""}" text-anchor="middle">${A.lab}</text>`; }
+  }
+  for (const R of o.rays || []){
+    const len = R.len || 120, e = PT(V, R.deg, len);
+    g += `<line x1="${f1(V[0])}" y1="${f1(V[1])}" x2="${f1(e[0])}" y2="${f1(e[1])}" class="ry ${R.cls || ""}"/>`;
+    if (R.arrow !== false) g += arrowHead(e, R.deg);
+    if (R.name) g += dotLabel(PT(V, R.deg, len * (R.at || .72)), R.name, R.deg + 90 * (R.side || 1) * (norm(R.deg) > 90 && norm(R.deg) < 270 ? -1 : 1));
+  }
+  if (o.vname !== undefined){ let mid = 270; if ((o.rays || []).length){ const ds = o.rays.map(r => norm(r.deg)); const sx = ds.reduce((s, d) => s + Math.cos(d * D2R), 0), sy = ds.reduce((s, d) => s + Math.sin(d * D2R), 0); mid = Math.atan2(sy, sx) / D2R + 180; } g += dotLabel(V, o.vname, mid); }
+  if (o.extra) g += o.extra(V);
+  return g + `</svg>`;
+}
+/* line / ray / segment figure. kind: "line" | "ray" | "seg". p first named point (ray starts here), q second */
+function figSVG(kind, n, deg = 0, o = {}){
+  const W = 360, H = 130, C = [W / 2, H / 2], half = 82, p = PT(C, deg + 180, half), q = PT(C, deg, half);
+  let g = `<svg class="fig" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  const ext = 70, a = kind === "line" ? PT(p, deg + 180, ext) : p, b = kind === "seg" ? q : PT(q, deg, ext);
+  g += `<line x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}" class="ry"/>`;
+  if (kind !== "seg") g += arrowHead(b, deg);
+  if (kind === "line") g += arrowHead(a, deg + 180);
+  g += dotLabel(p, n[0], deg + 90) + dotLabel(q, n[1], deg + 90);
+  return g + `</svg>`;
+}
+/* notation: segment AB (bar), ray AB (arrow →), line AB (↔) */
+function nt(kind, s){
+  const bar = kind === "seg" ? `<line x1="2" y1="6" x2="38" y2="6"/>` : kind === "ray" ? `<line x1="2" y1="6" x2="36" y2="6"/><path d="M30,2 L37,6 L30,10"/>` : `<line x1="4" y1="6" x2="36" y2="6"/><path d="M30,2 L37,6 L30,10 M10,2 L3,6 L10,10"/>`;
+  return `<span class="nt"><svg viewBox="0 0 40 12" preserveAspectRatio="none">${bar}</svg>${s}</span>`;
+}
+const KNAME = {seg:"ส่วนของเส้นตรง", ray:"รังสี", line:"เส้นตรง"};
+const angType = d => d < 90 ? "มุมแหลม" : d === 90 ? "มุมฉาก" : d < 180 ? "มุมป้าน" : d === 180 ? "มุมตรง" : "มุมกลับ";
+const TYPES = ["มุมแหลม", "มุมฉาก", "มุมป้าน", "มุมตรง", "มุมกลับ"];
+/* protractor: center V, radius R, flat edge horizontal. outer scale 0 at the left, inner scale 0 at the right */
+function protSVG(V, R, o = {}){
+  let g = `<g class="prot"><path d="M${f1(V[0] - R - 8)},${f1(V[1] + 8)} L${f1(V[0] + R + 8)},${f1(V[1] + 8)} A${R + 8},${R + 8} 0 0 0 ${f1(V[0] - R - 8)},${f1(V[1] + 8)} Z" class="pbody"/>`;
+  for (let d = 0; d <= 180; d++){
+    const L = d % 10 === 0 ? 12 : d % 5 === 0 ? 8 : 4, a = PT(V, d, R), b = PT(V, d, R - L);
+    g += `<line x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}" class="tk${d % 10 ? "" : " big"}"/>`;
+    if (d % 10 === 0){ const t1 = PT(V, d, R - 22), t2 = PT(V, d, R - 40);
+      g += `<text x="${f1(t1[0])}" y="${f1(t1[1] + 4)}" class="sc out" text-anchor="middle">${180 - d}</text><text x="${f1(t2[0])}" y="${f1(t2[1] + 4)}" class="sc in" text-anchor="middle">${d}</text>`; }
+  }
+  g += `<line x1="${f1(V[0] - R)}" y1="${f1(V[1])}" x2="${f1(V[0] + R)}" y2="${f1(V[1])}" class="pbase"/><circle cx="${f1(V[0])}" cy="${f1(V[1])}" r="3.5" class="pc"/>`;
+  return g + `</g>`;
+}
+/* ---------- shared helpers ---------- */
+function nextBtn(ctx, fn, t = "ไปข้อต่อไป ▶"){ const nx = document.createElement("div"); nx.className = "mcq-next"; nx.innerHTML = `<button class="btn" type="button">${t}</button>`; ctx.stage.appendChild(nx); nx.firstChild.onclick = () => { nx.remove(); fn(); }; }
+/* two tries then reveal. o: {q, a, done, okMsg, reveal, onFail, next} -> check(ok, hint) returns "ok" | "retry" | "fail" | "locked" */
+function twoTry(ctx, o){
+  let miss = 0, lock = false;
+  const check = (ok, hint) => {
+    if (lock) return "locked";
+    if (ok){ lock = true; ctx.record({q:o.q, a:o.a, score: miss ? .5 : 1}); ctx.correct(miss ? 50 : 100, o.okMsg); ctx.after(o.wait || 1300, o.done); return "ok"; }
+    miss++;
+    if (miss < 2){ ctx.wrong((hint || "ยังไม่ถูก ลองใหม่อีกครั้ง") + " (เหลืออีก 1 ครั้ง)"); return "retry"; }
+    lock = true; ctx.wrong(null); ctx.record({q:o.q, a:o.a, score:0}); ctx.reveal("📖 เฉลย: " + (o.reveal || o.a));
+    if (o.onFail) o.onFail(); nextBtn(ctx, o.done, o.next); return "fail";
+  };
+  check.locked = () => lock;
+  return check;
+}
+const LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ".split("");
+const pickNames = k => shuffle(LETTERS.slice()).slice(0, k);
+const comma = n => Number(n).toLocaleString("en-US");
+const kidNames = k => shuffle(["ต้น", "ฟ้า", "มิว", "บีม", "ใบเตย", "ภูมิ", "น้ำใส", "เจได", "พลอย", "ไอซ์", "ข้าวหอม", "ธันวา"]).slice(0, k);
+const isPrime = n => { if (n < 2) return false; for (let i = 2; i * i <= n; i++) if (n % i === 0) return false; return true; };
+const factors = n => { const f = []; for (let i = 1; i <= n; i++) if (n % i === 0) f.push(i); return f; };
+const pf = n => { const r = []; let m = n; for (let p = 2; p * p <= m; p++) while (m % p === 0){ r.push(p); m /= p; } if (m > 1) r.push(m); return r; };
+const pfTxt = n => pf(n).join(" × ");
+const G = (...a) => a.reduce((x, y) => gcd(x, y)), L = (...a) => a.reduce((x, y) => x / gcd(x, y) * y);
+/* tapGrid: select all items satisfying pred. o:{label, html, items:[{v,txt}], ok:Set of v, done, explain} */
+function tapGrid(ctx, o){ const sel = new Set(); let tries = 0, fin = false;
+  const paint = () => { ctx.stage.innerHTML = `<div class="qcard"><div class="qlabel">${o.label}</div><div class="qtext">${o.html}</div></div><div class="tg" style="grid-template-columns:repeat(${o.cols || 6},1fr)">${o.items.map(it => `<button type="button" class="tgi ${sel.has(it.v) ? "on" : ""} ${it.st || ""}" data-v="${it.v}">${it.txt || it.v}</button>`).join("")}</div><div style="text-align:center;margin-top:10px"><button type="button" class="btn" id="tgok">ตรวจคำตอบ ✓ (เลือกแล้ว ${sel.size})</button></div>`;
+    ctx.stage.querySelector(".tg").onclick = e => { const b = e.target.closest(".tgi"); if (!b || fin) return; const v = +b.dataset.v; sel.has(v) ? sel.delete(v) : sel.add(v); KIT.sfx.tap(); paint(); };
+    ctx.stage.querySelector("#tgok").onclick = () => { if (fin) return; const miss = [...o.ok].filter(v => !sel.has(v)), extra = [...sel].filter(v => !o.ok.has(v));
+      if (!miss.length && !extra.length){ fin = true; ctx.record({q:o.q || o.label, a:[...o.ok].sort((a, b) => a - b).join(", "), score:tries ? .5 : 1}); ctx.correct(tries ? 50 : 100, o.okMsg || "ครบถ้วนถูกต้อง!"); ctx.after(1500, o.done); return; }
+      tries++; KIT.sfx.bad(); if (tries >= 2){ fin = true; o.items.forEach(it => { it.st = o.ok.has(it.v) ? "ans" : ""; }); paint(); fin = true; ctx.record({q:o.q || o.label, a:[...o.ok].sort((a, b) => a - b).join(", "), score:0}); ctx.wrong(`คำตอบ: ${[...o.ok].sort((a, b) => a - b).join(", ")}${o.explain ? " · " + o.explain : ""}`); ctx.after(3000, o.done); return; }
+      ctx.say(`❌ ${miss.length ? `ยังขาดอีก ${miss.length} ตัว` : ""}${miss.length && extra.length ? " และ " : ""}${extra.length ? `เลือกเกิน ${extra.length} ตัว` : ""} (เหลืออีก 1 ครั้ง)`, "bad"); }; };
+  paint(); }
+/* ladder: short division. o:{label, nums, mode:"gcd"|"lcm", done} → after finishing, asks result via keypad */
+function ladder(ctx, o){ const rows = [o.nums.slice()], divs = []; let errs = 0, fin = false; const P = [2, 3, 5, 7, 11, 13];
+  const cur = () => rows[rows.length - 1], can = p => { const c = cur().filter(x => x % p === 0).length; return o.mode === "gcd" ? c === cur().length : c >= 2; }, anyCan = () => P.some(can);
+  const paint = () => { ctx.stage.innerHTML = `<div class="qcard"><div class="qlabel">${o.label}</div><div class="qtext">✂️ ตั้งหารสั้นหา<b>${o.mode === "gcd" ? "ห.ร.ม." : "ค.ร.น."}</b> ของ ${o.nums.join(", ")}<br><small>${o.mode === "gcd" ? "เลือกจำนวนเฉพาะที่หาร<b>ทุกจำนวน</b>ลงตัว" : "เลือกจำนวนเฉพาะที่หารลงตัว<b>อย่างน้อย 2 จำนวน</b> (ตัวที่หารไม่ลงตัวให้ดึงลงมา)"}</small></div></div>
+    <div class="lad">${rows.map((r, i) => `<div class="lr">${i < divs.length ? `<span class="ld">${divs[i]}</span>` : `<span class="ld"></span>`}<span class="lnums ${i < divs.length ? "ul" : ""}">${r.map(x => `<b>${x}</b>`).join("")}</span></div>`).join("")}</div>
+    <div class="lbtn">${P.map(p => `<button type="button" class="btn sm" data-p="${p}">÷ ${p}</button>`).join("")}<button type="button" class="btn sm stop" data-p="0">หารต่อไม่ได้แล้ว ✋</button></div>`;
+    ctx.stage.querySelector(".lbtn").onclick = e => { const b = e.target.closest("button"); if (!b || fin) return; const p = +b.dataset.p;
+      if (!p){ if (anyCan()){ errs++; KIT.sfx.bad(); ctx.say(`ยังหารต่อได้อีก! ลอง ${P.find(can)}`, "bad"); return; } fin = true; return finish(); }
+      if (!can(p)){ errs++; KIT.sfx.bad(); ctx.say(o.mode === "gcd" ? `${p} หารไม่ลงตัวทุกจำนวน` : `${p} ต้องหารลงตัวอย่างน้อย 2 จำนวน`, "bad"); return; }
+      KIT.sfx.good(); divs.push(p); rows.push(cur().map(x => x % p === 0 ? x / p : x)); paint(); };
+  };
+  const finish = () => { const ans = o.mode === "gcd" ? divs.reduce((a, b) => a * b, 1) : divs.reduce((a, b) => a * b, 1) * cur().reduce((a, b) => a * b, 1), ex = o.mode === "gcd" ? `ห.ร.ม. = ตัวหารทั้งหมดคูณกัน = ${divs.join(" × ") || "1"} = ${ans}` : `ค.ร.น. = ตัวหาร × เศษที่เหลือ = ${divs.concat(cur()).join(" × ")} = ${ans}`;
+    const html = ctx.stage.querySelector(".lad").outerHTML + `<div>ดังนั้น ${o.mode === "gcd" ? "ห.ร.ม." : "ค.ร.น."} = ?</div>`;
+    KIT.keypad(ctx, ctx.stage, {label:o.label + " · สรุปคำตอบ", html, answer:ans, explain:ex, hint:o.mode === "gcd" ? "คูณตัวหารด้านซ้ายทั้งหมด" : "คูณตัวหารด้านซ้าย กับตัวเลขแถวล่างสุดทั้งหมด", onNext:o.done}); };
+  paint(); }
+const N = 7;
+function pair(lv){ for (;;){ const a = rand(2, lv === 1 ? 9 : 15), b = rand(2, lv === 1 ? 9 : 18); if (a === b || a % b === 0 || b % a === 0 && lv > 1) continue; if (lv === 3){ const c = rand(3, 12); if (L(a, b, c) <= 360 && new Set([a, b, c]).size === 3) return [a, b, c]; continue; } if (L(a, b) <= (lv === 1 ? 60 : 180)) return [a, b]; } }
+function busB(ctx, lbl, lv, done){ let a, b; do { [a, b] = pair(1); } while (L(a, b) > 36 || L(a, b) === Math.max(a, b)); const l = L(a, b), lim = Math.min(44, Math.max(l + Math.min(a, b) * 2, 30)); let tries = 0, fin = false;
+  const row = (n, ic, col) => `<div class="tl"><span class="tlh">${ic} ทุก ${n} นาที</span><div class="tlr">${Array.from({length:lim}, (_, i) => `<span class="tk ${(i + 1) % n === 0 ? "hit" : ""}" style="${(i + 1) % n === 0 ? "background:" + col : ""}">${(i + 1) % n === 0 ? i + 1 : ""}</span>`).join("")}</div></div>`;
+  ctx.stage.innerHTML = `<div class="qcard"><div class="qlabel">${lbl} · รถเมล์มาพร้อมกัน</div><div class="qtext">🚌 สาย A ออกทุก ${a} นาที สาย B ออกทุก ${b} นาที ออกพร้อมกันที่นาทีที่ 0<br>แตะ<b>นาทีแรก</b>ที่ทั้งสองสายออกพร้อมกันอีกครั้ง</div></div><div class="tls">${row(a, "🚌A", "#93C5FD")}${row(b, "🚌B", "#FDBA74")}</div>`;
+  ctx.stage.querySelector(".tls").onclick = e => { const t = e.target.closest(".tk.hit"); if (!t || fin) return; const v = +t.textContent;
+    if (v === l){ fin = true; ctx.stage.querySelectorAll(".tk.hit").forEach(x => { if (+x.textContent === l) x.classList.add("ok"); }); ctx.record({q:`ค.ร.น. ${a}, ${b}`, a:l, score:tries ? .5 : 1}); ctx.correct(tries ? 50 : 100, `ค.ร.น. ของ ${a} และ ${b} = ${l}`); ctx.after(1600, done); return; }
+    tries++; KIT.sfx.bad(); if (tries >= 2){ fin = true; ctx.stage.querySelectorAll(".tk.hit").forEach(x => { if (+x.textContent === l) x.classList.add("ok"); }); ctx.record({q:`ค.ร.น. ${a}, ${b}`, a:l, score:0}); ctx.wrong(`นาทีที่ ${l} คือพหุคูณร่วมตัวแรก (ค.ร.น.)`); ctx.after(2400, done); return; }
+    ctx.say(v % a === 0 && v % b === 0 ? `${v} เป็นพหุคูณร่วม แต่ยังไม่ใช่ตัวแรก` : `${v} เป็นพหุคูณของ ${v % a === 0 ? a : b} เท่านั้น`, "bad"); }; }
+function ladB(ctx, lbl, lv, done){ ladder(ctx, {label:lbl, nums:pair(lv), mode:"lcm", done}); }
+function pfQ(lv){ const ns = pair(2), l = L(...ns), r = String(l), o = uniq4(r, [String(ns[0] * ns[1] === l ? l * 2 : ns[0] * ns[1]), String(G(...ns)), String(l / 2 | 0 || 1)]);
+  return {html:`${ns.map(n => `${n} = ${pfTxt(n)}`).join("<br>")}<br>ค.ร.น. ของ ${ns.join(" และ ")} คือ`, options:o, answer:o.indexOf(r), cols:2, explain:`ใช้ตัวประกอบเฉพาะทุกตัว ตัวที่ซ้ำใช้จำนวนครั้งที่มากที่สุด → ${pfTxt(l)} = ${l}`}; }
+function relQ(){ const g = rand(2, 6), a = g * rand(2, 5), b = g * rand(2, 5); if (a === b || G(a, b) !== g) return relQ(); const l = L(a, b), r = String(l), o = uniq4(r, [String(a * b), String(g), String(a + b)]); return {html:`ห.ร.ม. ของ ${a} และ ${b} คือ ${g}<br>ใช้ความสัมพันธ์ ห.ร.ม. × ค.ร.น. = ผลคูณของสองจำนวน หา ค.ร.น.`, options:o, answer:o.indexOf(r), cols:2, explain:`${a} × ${b} ÷ ${g} = ${l}`}; }
+const PLAN = {1:["B", "L", "B", "P", "L", "B", "L"], 2:["B", "L", "P", "L", "R", "L", "P"], 3:["L", "P", "L", "R", "B", "L", "L"]};
+KIT.mount({
+  key:"gl6-3-lcm", title:"รถเมล์มาพร้อมกันเมื่อไร", subtitle:"คณิตศาสตร์ ป.6 · บทที่ 1 ห.ร.ม. และ ค.ร.น. · 1.3 ค.ร.น.",
+  heroHTML:"<em>ตัวคูณร่วมน้อย</em> เจอกันครั้งแรกเมื่อไร 🚌", heroDesc:"หา ค.ร.น. จากพหุคูณร่วมบนไทม์ไลน์ การแยกตัวประกอบ การหารสั้น และความสัมพันธ์ ห.ร.ม. × ค.ร.น.",
+  progIcon:"🚌",
+  howto:["ค.ร.น. = พหุคูณร่วมที่น้อยที่สุด","หารสั้น: เลือกจำนวนเฉพาะที่หารลงตัวอย่างน้อย 2 จำนวน ตัวที่หารไม่ได้ดึงลงมา","ค.ร.น. = ตัวหารทางซ้ายทั้งหมด × เลขแถวล่างสุด"],
+  note:"ค.ร.น. ใช้กับโจทย์ 'จะพบกัน/ตรงกันอีกครั้งเมื่อไร' หรือ 'น้อยที่สุดที่แบ่งได้พอดี'",
+  levels:{1:{pill:N+" สาย", color:"var(--green)", desc:"ไทม์ไลน์"}, 2:{pill:N+" สาย", color:"var(--blue)", desc:"หารสั้นสองจำนวน"}, 3:{pill:N+" สาย", color:"var(--purple)", desc:"สามจำนวน"}},
+  classroom:{gen: lv => pick([pfQ, relQ])(lv)},
+  play(level, ctx){
+    let idx = 0;
+    const done = () => { idx++; ctx.progress(idx, N); next(); };
+    function next(){
+      if (idx >= N){ ctx.finish({targetSec: 420}); return; }
+      const lbl = `สายที่ ${idx + 1} จาก ${N}`, k = PLAN[level][idx];
+      if (k === "B") return busB(ctx, lbl, level, done);
+      if (k === "L") return ladB(ctx, lbl, level, done);
+      const q = (k === "P" ? pfQ : relQ)(level); KIT.mcq(ctx, ctx.stage, {label:lbl, html:q.html, options:q.options, answer:q.answer, cols:2, explain:q.explain, onNext:done});
+    }
+    ctx.progress(0, N); ctx.say("รถเมล์ออกแล้ว!");
+    next();
+  }
+});
+
+})();
+</script>
+</body>
+</html>

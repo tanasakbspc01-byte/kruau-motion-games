@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>แล็บคูณเศษส่วน · การคูณเศษส่วน ป.5</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css">
+<style>
+.ang,.fig{display:block;width:100%;max-width:440px;box-sizing:border-box;height:auto;margin:8px auto;background:#fff;border-radius:18px;border:3px solid var(--line,#E5E7EB)}
+.fig{max-height:150px}
+.ang .ry,.fig .ry{stroke:#1F2937;stroke-width:4;stroke-linecap:round}
+.ang .ry.hi{stroke:#2563EB;stroke-width:5}
+.ang .ry.ghost{stroke:#94A3B8;stroke-dasharray:6 6}
+.ah{fill:none;stroke:#1F2937;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.dt{fill:#E11D48;stroke:#fff;stroke-width:2}
+.pn{font:700 20px Mali,sans-serif;fill:#0F172A}
+.arc{fill:none;stroke:#F97316;stroke-width:4}
+.arc.b{stroke:#2563EB}.arc.g{stroke:#16A34A}.arc.p{stroke:#9333EA}
+.wedge{fill:rgba(249,115,22,.22)}.wedge.b{fill:rgba(37,99,235,.18)}.wedge.g{fill:rgba(22,163,74,.2)}.wedge.p{fill:rgba(147,51,234,.18)}
+.al{font:700 17px Mali,sans-serif;fill:#C2410C}
+.al.b{fill:#1D4ED8}.al.g{fill:#15803D}.al.p{fill:#7E22CE}
+.nt{display:inline-flex;flex-direction:column;align-items:stretch;line-height:1;vertical-align:-.1em;margin:0 .1em}
+.nt svg{width:100%;height:.5em;overflow:visible;margin-bottom:2px}
+.nt svg line,.nt svg path{stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.prot .pbody{fill:rgba(186,230,253,.55);stroke:#0284C7;stroke-width:2}
+.prot .tk{stroke:#0369A1;stroke-width:1}.prot .tk.big{stroke-width:2}
+.prot .sc{font:700 11px sans-serif}.prot .sc.out{fill:#0C4A6E}.prot .sc.in{fill:#DC2626;font-size:10px}
+.prot .pbase{stroke:#0284C7;stroke-width:2}.prot .pc{fill:#0284C7}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.tapdot{fill:transparent;cursor:pointer}
+.choice small{display:block;font-size:.8em;font-weight:600;color:#64748B}
+.frx{display:inline-flex;align-items:center;gap:3px;vertical-align:middle;margin:0 3px}
+.frx .fw{font-size:1.15em;font-weight:800}
+.fs{display:inline-flex;flex-direction:column;align-items:center;line-height:1.05;font-weight:800}
+.fs span:first-child{border-bottom:2.5px solid currentColor;padding:0 3px}
+.fs span{font-size:.9em}
+.big .fs span{font-size:.8em}
+.fin{display:flex;align-items:center;justify-content:center;gap:10px;margin:6px auto 10px}
+.fst{display:flex;flex-direction:column;align-items:center;gap:4px}
+.fln{width:90px;height:4px;background:#334155;border-radius:2px}
+.fbx{min-width:90px;min-height:50px;background:#2F3843;color:#7FE3A0;border-radius:12px;display:grid;place-items:center;font-size:1.7rem;font-weight:800;border:4px solid transparent;cursor:pointer;padding:0 8px}
+.fbx.w{min-height:70px;min-width:76px}
+.fbx small{font-size:.78rem;color:#94A3B8;font-weight:600}
+.fbx.on{border-color:#FBBF24}
+.fnote{text-align:center;font-size:.82rem;color:#64748B;margin-top:6px}
+.fbars{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:6px 0}
+.fbar{display:flex;width:200px;height:28px;border:2.5px solid #334155;border-radius:6px;overflow:hidden;background:#fff}
+.fbar i{flex:1;border-right:1.5px solid #334155}.fbar i:last-child{border-right:0}
+.obj{display:block;max-width:540px;margin:4px auto 10px;background:#FEF3C7;border:2px dashed #F59E0B;border-radius:14px;padding:8px 14px}
+.choice .frx{font-size:1.15em}
+.vs{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:8px 0}
+.vs .side{background:#fff;border:3px solid #CBD5E1;border-radius:14px;padding:10px 16px;font-size:1.5rem}
+.vs .mid{width:52px;height:52px;border-radius:50%;background:#FBBF24;display:grid;place-items:center;font-size:1.6rem;font-weight:800}
+.dots{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0}
+.dots .grp{border:2px solid #CBD5E1;border-radius:10px;padding:2px 6px;color:#94A3B8;letter-spacing:1px}
+.dots .grp.on{border-color:#A855F7;color:#A855F7;background:#F3E8FF}
+
+</style>
+</head>
+<body>
+<script src="kit.js"></script>
+<script>
+(function(){
+const {rand, pick, shuffle, gcd} = KIT;
+const uniq4 = (right, cands) => { const o = [right]; for (const c of cands) if (o.length < 4 && c != null && c !== "" && !o.includes(c)) o.push(c); return shuffle(o); };
+/* ---------- angle library (ป.4 บทที่ 8 มุม) ---------- */
+const D2R = Math.PI / 180;
+const f1 = n => (+n).toFixed(1);
+const PT = (V, deg, r) => [V[0] + r * Math.cos(deg * D2R), V[1] - r * Math.sin(deg * D2R)];
+const norm = d => ((d % 360) + 360) % 360;
+/* arc from a1 counter-clockwise to a2 (math degrees) */
+function arcD(V, a1, a2, r){
+  const sw = norm(a2 - a1), p1 = PT(V, a1, r), p2 = PT(V, a1 + sw, r);
+  return `M${f1(p1[0])},${f1(p1[1])} A${r},${r} 0 ${sw > 180 ? 1 : 0} 0 ${f1(p2[0])},${f1(p2[1])}`;
+}
+function arrowHead(at, deg, s = 11){
+  const a = PT(at, deg + 150, s), b = PT(at, deg - 150, s);
+  return `<path d="M${f1(a[0])},${f1(a[1])} L${f1(at[0])},${f1(at[1])} L${f1(b[0])},${f1(b[1])}" class="ah"/>`;
+}
+function dotLabel(p, name, away){
+  const q = PT(p, away, 17);
+  return `<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="5" class="dt"/>` + (name ? `<text x="${f1(q[0])}" y="${f1(q[1] + 6)}" class="pn" text-anchor="middle">${name}</text>` : "");
+}
+/* one angle (or several rays) at a vertex.
+   o: {V, rays:[{deg, len, name, arrow}], arcs:[{a1, a2, r, cls, lab}], vname, W, H, cls} */
+function angSVG(o){
+  const W = o.W || 360, H = o.H || 240, V = o.V || [W / 2, H - 50];
+  let g = `<svg class="ang ${o.cls || ""}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  if (o.under) g += o.under(V);
+  for (const A of o.arcs || []){
+    const sw = norm(A.a2 - A.a1);
+    if (A.fill) { const p1 = PT(V, A.a1, A.r); g += `<path d="M${f1(V[0])},${f1(V[1])} L${f1(p1[0])},${f1(p1[1])} ${arcD(V, A.a1, A.a2, A.r).replace(/^M[^A]*/, "")} Z" class="wedge ${A.cls || ""}"/>`; }
+    if (Math.abs(sw - 90) < .01 && A.sq !== false){ const r = 18, a = PT(V, A.a1, r), b = PT(V, A.a1 + 45, r * Math.SQRT2), c = PT(V, A.a2, r); g += `<path d="M${f1(a[0])},${f1(a[1])} L${f1(b[0])},${f1(b[1])} L${f1(c[0])},${f1(c[1])}" class="arc ${A.cls || ""}"/>`; }
+    else g += `<path d="${arcD(V, A.a1, A.a2, A.r)}" class="arc ${A.cls || ""}"/>`;
+    if (A.lab){ const m = PT(V, A.a1 + sw / 2, A.r + (A.lr || 18)); g += `<text x="${f1(m[0])}" y="${f1(m[1] + 6)}" class="al ${A.cls || ""}" text-anchor="middle">${A.lab}</text>`; }
+  }
+  for (const R of o.rays || []){
+    const len = R.len || 120, e = PT(V, R.deg, len);
+    g += `<line x1="${f1(V[0])}" y1="${f1(V[1])}" x2="${f1(e[0])}" y2="${f1(e[1])}" class="ry ${R.cls || ""}"/>`;
+    if (R.arrow !== false) g += arrowHead(e, R.deg);
+    if (R.name) g += dotLabel(PT(V, R.deg, len * (R.at || .72)), R.name, R.deg + 90 * (R.side || 1) * (norm(R.deg) > 90 && norm(R.deg) < 270 ? -1 : 1));
+  }
+  if (o.vname !== undefined){ let mid = 270; if ((o.rays || []).length){ const ds = o.rays.map(r => norm(r.deg)); const sx = ds.reduce((s, d) => s + Math.cos(d * D2R), 0), sy = ds.reduce((s, d) => s + Math.sin(d * D2R), 0); mid = Math.atan2(sy, sx) / D2R + 180; } g += dotLabel(V, o.vname, mid); }
+  if (o.extra) g += o.extra(V);
+  return g + `</svg>`;
+}
+/* line / ray / segment figure. kind: "line" | "ray" | "seg". p first named point (ray starts here), q second */
+function figSVG(kind, n, deg = 0, o = {}){
+  const W = 360, H = 130, C = [W / 2, H / 2], half = 82, p = PT(C, deg + 180, half), q = PT(C, deg, half);
+  let g = `<svg class="fig" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  const ext = 70, a = kind === "line" ? PT(p, deg + 180, ext) : p, b = kind === "seg" ? q : PT(q, deg, ext);
+  g += `<line x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}" class="ry"/>`;
+  if (kind !== "seg") g += arrowHead(b, deg);
+  if (kind === "line") g += arrowHead(a, deg + 180);
+  g += dotLabel(p, n[0], deg + 90) + dotLabel(q, n[1], deg + 90);
+  return g + `</svg>`;
+}
+/* notation: segment AB (bar), ray AB (arrow →), line AB (↔) */
+function nt(kind, s){
+  const bar = kind === "seg" ? `<line x1="2" y1="6" x2="38" y2="6"/>` : kind === "ray" ? `<line x1="2" y1="6" x2="36" y2="6"/><path d="M30,2 L37,6 L30,10"/>` : `<line x1="4" y1="6" x2="36" y2="6"/><path d="M30,2 L37,6 L30,10 M10,2 L3,6 L10,10"/>`;
+  return `<span class="nt"><svg viewBox="0 0 40 12" preserveAspectRatio="none">${bar}</svg>${s}</span>`;
+}
+const KNAME = {seg:"ส่วนของเส้นตรง", ray:"รังสี", line:"เส้นตรง"};
+const angType = d => d < 90 ? "มุมแหลม" : d === 90 ? "มุมฉาก" : d < 180 ? "มุมป้าน" : d === 180 ? "มุมตรง" : "มุมกลับ";
+const TYPES = ["มุมแหลม", "มุมฉาก", "มุมป้าน", "มุมตรง", "มุมกลับ"];
+/* protractor: center V, radius R, flat edge horizontal. outer scale 0 at the left, inner scale 0 at the right */
+function protSVG(V, R, o = {}){
+  let g = `<g class="prot"><path d="M${f1(V[0] - R - 8)},${f1(V[1] + 8)} L${f1(V[0] + R + 8)},${f1(V[1] + 8)} A${R + 8},${R + 8} 0 0 0 ${f1(V[0] - R - 8)},${f1(V[1] + 8)} Z" class="pbody"/>`;
+  for (let d = 0; d <= 180; d++){
+    const L = d % 10 === 0 ? 12 : d % 5 === 0 ? 8 : 4, a = PT(V, d, R), b = PT(V, d, R - L);
+    g += `<line x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}" class="tk${d % 10 ? "" : " big"}"/>`;
+    if (d % 10 === 0){ const t1 = PT(V, d, R - 22), t2 = PT(V, d, R - 40);
+      g += `<text x="${f1(t1[0])}" y="${f1(t1[1] + 4)}" class="sc out" text-anchor="middle">${180 - d}</text><text x="${f1(t2[0])}" y="${f1(t2[1] + 4)}" class="sc in" text-anchor="middle">${d}</text>`; }
+  }
+  g += `<line x1="${f1(V[0] - R)}" y1="${f1(V[1])}" x2="${f1(V[0] + R)}" y2="${f1(V[1])}" class="pbase"/><circle cx="${f1(V[0])}" cy="${f1(V[1])}" r="3.5" class="pc"/>`;
+  return g + `</g>`;
+}
+/* ---------- shared helpers ---------- */
+function nextBtn(ctx, fn, t = "ไปข้อต่อไป ▶"){ const nx = document.createElement("div"); nx.className = "mcq-next"; nx.innerHTML = `<button class="btn" type="button">${t}</button>`; ctx.stage.appendChild(nx); nx.firstChild.onclick = () => { nx.remove(); fn(); }; }
+/* two tries then reveal. o: {q, a, done, okMsg, reveal, onFail, next} -> check(ok, hint) returns "ok" | "retry" | "fail" | "locked" */
+function twoTry(ctx, o){
+  let miss = 0, lock = false;
+  const check = (ok, hint) => {
+    if (lock) return "locked";
+    if (ok){ lock = true; ctx.record({q:o.q, a:o.a, score: miss ? .5 : 1}); ctx.correct(miss ? 50 : 100, o.okMsg); ctx.after(o.wait || 1300, o.done); return "ok"; }
+    miss++;
+    if (miss < 2){ ctx.wrong((hint || "ยังไม่ถูก ลองใหม่อีกครั้ง") + " (เหลืออีก 1 ครั้ง)"); return "retry"; }
+    lock = true; ctx.wrong(null); ctx.record({q:o.q, a:o.a, score:0}); ctx.reveal("📖 เฉลย: " + (o.reveal || o.a));
+    if (o.onFail) o.onFail(); nextBtn(ctx, o.done, o.next); return "fail";
+  };
+  check.locked = () => lock;
+  return check;
+}
+const LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ".split("");
+const pickNames = k => shuffle(LETTERS.slice()).slice(0, k);
+/* ---------- fractions ---------- */
+const comma = n => Number(n).toLocaleString("en-US");
+const kidNames = k => shuffle(["ต้น", "ฟ้า", "มิว", "บีม", "ใบเตย", "ภูมิ", "น้ำใส", "เจได", "พลอย", "ไอซ์", "ข้าวหอม", "ธันวา"]).slice(0, k);
+const lcm = (a, b) => a / gcd(a, b) * b;
+function F(n, d){ d = d === undefined ? 1 : d; if (d < 0){ n = -n; d = -d; } const g = gcd(Math.abs(n), d) || 1; return {n:n / g, d:d / g}; }
+const fadd = (a, b) => F(a.n * b.d + b.n * a.d, a.d * b.d), fsub = (a, b) => F(a.n * b.d - b.n * a.d, a.d * b.d), fmul = (a, b) => F(a.n * b.n, a.d * b.d), fdiv = (a, b) => F(a.n * b.d, a.d * b.n);
+const feq = (a, b) => a.n * b.d === b.n * a.d, fval = a => a.n / a.d;
+const FOP = {"+":fadd, "−":fsub, "×":fmul, "÷":fdiv};
+/* html: raw (not simplified) numerator/denominator, w = whole part */
+const fr = (n, d, w) => `<span class="frx">${w ? `<span class="fw">${w}</span>` : ""}<span class="fs"><span>${n}</span><span>${d}</span></span></span>`;
+function fh(a, mixed){ if (a.d === 1) return `<span class="frx"><span class="fw">${a.n}</span></span>`; if (mixed !== false && a.n > a.d) return fr(a.n % a.d, a.d, Math.floor(a.n / a.d)); return fr(a.n, a.d); }
+function ftxt(a, mixed){ if (a.d === 1) return String(a.n); if (mixed !== false && a.n > a.d) return `${Math.floor(a.n / a.d)} ${a.n % a.d}/${a.d}`; return `${a.n}/${a.d}`; }
+function rfrac(dmax, proper){ for (;;){ const d = rand(2, dmax || 12), n = proper === false ? rand(d + 1, d * 3) : rand(1, d - 1); if (gcd(n, d) === 1) return {n, d}; } }
+function rmixed(dmax){ for (;;){ const d = rand(2, dmax || 9), w = rand(1, 4), n = rand(1, d - 1); if (gcd(n, d) === 1) return {n:w * d + n, d}; } }
+function fbar(a, color, unit){ /* bar model of a (raw n/d may be > 1) */ const wholes = Math.max(1, Math.ceil(a.n / a.d)); let h = ""; for (let k = 0; k < wholes; k++){ h += `<div class="fbar">${Array.from({length:a.d}, (_, i) => `<i class="${k * a.d + i < a.n ? "on" : ""}" style="${k * a.d + i < a.n ? "background:" + (color || "#F97316") : ""}"></i>`).join("")}</div>`; } return `<div class="fbars">${h}</div>`; }
+/* frBoard: answer fraction in lowest terms (mixed or improper both ok). o:{label, html, ans:F, traps:[{v:F,msg}], done, explain, needMixed} */
+function frBoard(ctx, o){
+  let v = ["", "", ""], f = 1, tries = 0, fin = false; const host = ctx.stage;
+  const paint = () => { host.innerHTML = `<div class="qcard"><div class="qlabel">${o.label}</div><div class="qtext">${o.html}</div></div><div class="fin"><div class="fbx w ${f === 0 ? "on" : ""}" data-f="0">${v[0] || "<small>จำนวนเต็ม</small>"}</div><div class="fst"><div class="fbx ${f === 1 ? "on" : ""}" data-f="1">${v[1] || "<small>เศษ</small>"}</div><div class="fln"></div><div class="fbx ${f === 2 ? "on" : ""}" data-f="2">${v[2] || "<small>ส่วน</small>"}</div></div></div><div class="kp" id="frk">${[7, 8, 9, 4, 5, 6, 1, 2, 3, "⌫", 0, "➜"].map(d => `<button type="button" data-d="${d}">${d}</button>`).join("")}<button type="button" class="kp-ok" id="frok">ตรวจคำตอบ ✓</button></div><div class="fnote">ตอบเป็นเศษส่วนอย่างต่ำ · จำนวนคละใส่ช่องจำนวนเต็ม · จำนวนเต็มล้วนใส่แค่ช่องจำนวนเต็ม</div>`;
+    host.querySelector(".fin").onclick = e => { const b = e.target.closest(".fbx"); if (b){ f = +b.dataset.f; paint(); } };
+    host.querySelector("#frk").onclick = e => { const b = e.target.closest("button"); if (!b || fin) return; if (b.id === "frok") return check(); const d = b.dataset.d; KIT.sfx.tap();
+      if (d === "⌫") v[f] = v[f].slice(0, -1); else if (d === "➜") f = (f + 1) % 3; else if (v[f].length < 4) v[f] += d; paint(); };
+  };
+  const finish = sc => { fin = true; ctx.record({q:o.q || o.label, a:ftxt(o.ans), score:sc}); };
+  const check = () => { const W = +(v[0] || 0), N = +(v[1] || 0), D = v[2] === "" ? (v[1] === "" ? 1 : 0) : +v[2];
+    if (v.every(x => x === "")){ ctx.say("ใส่คำตอบก่อนนะ", "bad"); return; }
+    if (!D){ ctx.say("ใส่ตัวส่วนด้วยนะ (ตัวส่วนห้ามเป็น 0)", "bad"); return; }
+    const raw = {n:W * D + N, d:D}, got = F(raw.n, raw.d);
+    if (feq(got, o.ans)){ if (gcd(N, D) > 1 && N){ ctx.say(`ค่าถูกแล้ว! แต่ ${N}/${D} ยังทอนได้ (หารด้วย ${gcd(N, D)}) — ทำเป็นอย่างต่ำ`, "bad"); KIT.sfx.bad(); return; }
+      if (o.needMixed && N >= D){ ctx.say("ค่าถูกแล้ว! แต่ข้อนี้ให้ตอบเป็นจำนวนคละ", "bad"); KIT.sfx.bad(); return; }
+      finish(tries ? .5 : 1); ctx.correct(tries ? 50 : 100, o.okMsg || `ถูกต้อง! = ${ftxt(o.ans)}`); ctx.after(1500, o.done); return; }
+    tries++; KIT.sfx.bad(); const trap = (o.traps || []).find(t => feq(t.v, got)); const why = trap ? trap.msg : "ยังไม่ถูก ลองตรวจอีกครั้ง";
+    if (tries >= 2){ finish(0); ctx.wrong(`${why} · คำตอบ ${ftxt(o.ans)}${o.explain ? " · " + o.explain : ""}`); ctx.after(2800, o.done); return; }
+    ctx.say("❌ " + why + " (เหลืออีก 1 ครั้ง)", "bad"); };
+  paint();
+}
+/* mcq option set of fractions */
+function fopts(ans, wr){ const seen = new Set([ftxt(ans)]), o = [ans]; for (const w of wr){ if (!w || w.n <= 0) continue; const t = ftxt(w); if (!seen.has(t)){ seen.add(t); o.push(w); } if (o.length === 4) break; } let k = 2; while (o.length < 4){ const w = F(ans.n + k, ans.d); if (!seen.has(ftxt(w))){ seen.add(ftxt(w)); o.push(w); } k++; } const s = shuffle(o); return {options:s.map(x => fh(x)), answer:s.indexOf(ans)}; }
+const N = 8;
+function areaSVG(a, b){ const W = 220, H = 220; let s = `<svg viewBox="0 0 ${W + 20} ${H + 20}" width="220" height="220"><g transform="translate(10,10)">`;
+  for (let i = 0; i < b.d; i++) for (let j = 0; j < a.d; j++){ const x = j * W / a.d, y = i * H / b.d, inA = j < a.n, inB = i < b.n; s += `<rect x="${x}" y="${y}" width="${W / a.d}" height="${H / b.d}" fill="${inA && inB ? "#A855F7" : inA ? "#FDBA74" : inB ? "#93C5FD" : "#fff"}" stroke="#334155" stroke-width="1.5"/>`; }
+  return s + `<rect width="${W}" height="${H}" fill="none" stroke="#1E293B" stroke-width="3"/></g></svg>`; }
+function ofQ(lv){ const f = rfrac(lv === 1 ? 6 : 10), k = rand(2, lv === 1 ? 5 : 12), W = f.d * k, ans = f.n * k, nm = pick(["สติกเกอร์", "ลูกแก้ว", "การ์ดเกม", "คุกกี้"]);
+  const dots = W <= 40 ? `<div class="dots">${Array.from({length:f.d}, (_, g) => `<span class="grp ${g < f.n ? "on" : ""}">${"●".repeat(k)}</span>`).join("")}</div>` : "";
+  return {html:`<div class="obj">🎁 มี${nm} ${W} ชิ้น ให้เพื่อน ${fh(f)} ของทั้งหมด</div>${dots}ให้เพื่อนไปกี่ชิ้น`, answer:ans, unit:"ชิ้น", explain:`แบ่ง ${W} เป็น ${f.d} ส่วน ส่วนละ ${k} → เอา ${f.n} ส่วน = ${ans} (หรือ ${fh(f)} × ${W} = ${ans})`, hint:"แบ่งเป็นส่วนเท่า ๆ กันตามตัวส่วน แล้วเอาตามตัวเศษ"}; }
+function wfBoard(ctx, lbl, lv, done){ const w = rand(2, 9), f = rfrac(9), r = fmul(F(w), f);
+  frBoard(ctx, {label:lbl + " · จำนวนนับ × เศษส่วน", html:`<span class="big">${w} × ${fh(f)} = ?</span>`, ans:r, traps:[{v:F(w * f.n, w * f.d), msg:"คูณจำนวนนับกับตัวเศษเท่านั้น ตัวส่วนคงเดิม"}, {v:F(f.n, w * f.d), msg:"คูณกับตัวเศษ ไม่ใช่ตัวส่วน"}], explain:`${w} × ${f.n}/${f.d} = ${w * f.n}/${f.d} = ${ftxt(r)}`, done}); }
+function ffBoard(ctx, lbl, lv, done){ const a = rfrac(lv === 1 ? 5 : 8), b = rfrac(lv === 1 ? 5 : 8), r = fmul(a, b);
+  frBoard(ctx, {label:lbl + " · เศษส่วน × เศษส่วน", html:`<span class="big">${fh(a)} × ${fh(b)} = ?</span>${lv === 1 ? `<div style="display:flex;justify-content:center">${areaSVG(a, b)}</div><small>ส่วนสีม่วง = ส่วนที่ซ้อนกัน</small>` : ""}`, ans:r, traps:[{v:F(a.n * b.d, a.d * b.n), msg:"นั่นคือการคูณไขว้ (ใช้กับการหาร) — การคูณให้ เศษ×เศษ ส่วน×ส่วน"}, {v:F(a.n + b.n, a.d + b.d), msg:"ห้ามบวก! เศษ×เศษ และ ส่วน×ส่วน"}], explain:`${a.n}×${b.n} / ${a.d}×${b.d} = ${a.n * b.n}/${a.d * b.d} = ${ftxt(r)}`, done}); }
+function mixBoard(ctx, lbl, lv, done){ const a = rmixed(6), b = Math.random() < .5 ? rmixed(5) : rfrac(8), r = fmul(a, b), wa = Math.floor(a.n / a.d), wb = Math.floor(b.n / b.d), ra = F(a.n % a.d, a.d), rb = F(b.n % b.d, b.d);
+  frBoard(ctx, {label:lbl + " · จำนวนคละ", html:`<span class="big">${fh(a)} × ${fh(b)} = ?</span><br><small>💡 เปลี่ยนจำนวนคละเป็นเศษเกินก่อน</small>`, ans:r, traps:[{v:fadd(F(wa * wb), fmul(ra, rb)), msg:"ห้ามคูณจำนวนเต็มกับเศษส่วนแยกกัน! เปลี่ยนเป็นเศษเกินก่อน"}], explain:`${a.n}/${a.d} × ${b.n}/${b.d} = ${a.n * b.n}/${a.d * b.d} = ${ftxt(r)}`, done}); }
+function cancelQ(){ const p = rand(2, 5), q = rand(2, 7), x = rand(2, 9), y = rand(2, 9); if (gcd(p, y) > 1 || gcd(x, q) > 1) return cancelQ(); const a = {n:p, d:q * x}, b = {n:x, d:y}; const r = fmul(a, b), o = fopts(r, [F(a.n * b.n + 1, a.d * b.d), F(p, y), F(p * x, q)]);
+  return {html:`<span class="big">${fr(a.n, a.d)} × ${fr(b.n, b.d)} = ?</span><br><small>💡 ตัดทอนก่อนคูณ: ${x} หารได้ทั้งบนและล่าง</small>`, options:o.options, answer:o.answer, cols:2, explain:`ตัด ${x} ออก → ${p}/${q} × 1/${y} = ${ftxt(r)}`}; }
+const PLAN = {1:["O", "W", "F", "O", "F", "W", "C", "F"], 2:["W", "F", "O", "M", "F", "C", "W", "M"], 3:["F", "M", "C", "M", "O", "F", "M", "W"]};
+KIT.mount({
+  key:"fr5-3-mult", title:"แล็บคูณเศษส่วน", subtitle:"คณิตศาสตร์ ป.5 · บทที่ 1 เศษส่วน · 1.3 การคูณ",
+  heroHTML:"<em>เศษ × เศษ · ส่วน × ส่วน</em> 🧪", heroDesc:"หาเศษส่วนของจำนวนนับ คูณจำนวนนับกับเศษส่วน เศษส่วนกับเศษส่วน (ภาพพื้นที่ซ้อนกัน) และจำนวนคละ",
+  progIcon:"🧪",
+  howto:["เศษส่วนของจำนวนนับ: แบ่งตามตัวส่วน เอาตามตัวเศษ","จำนวนนับ × เศษส่วน: คูณกับตัวเศษเท่านั้น","จำนวนคละ: เปลี่ยนเป็นเศษเกินก่อนคูณ · ตัดทอนก่อนคูณได้"],
+  note:"การคูณเศษส่วน ไม่ต้องทำตัวส่วนให้เท่ากัน · ตอบเป็นเศษส่วนอย่างต่ำ",
+  levels:{1:{pill:N+" การทดลอง", color:"var(--green)", desc:"มีภาพพื้นที่ช่วย"}, 2:{pill:N+" การทดลอง", color:"var(--blue)", desc:"ตัดทอน + จำนวนคละ"}, 3:{pill:N+" การทดลอง", color:"var(--purple)", desc:"จำนวนคละหลายข้อ"}},
+  classroom:{gen: lv => { if (Math.random() < .4) return cancelQ(); const a = rfrac(8), b = rfrac(8), r = fmul(a, b), o = fopts(r, [F(a.n * b.d, a.d * b.n), F(a.n + b.n, a.d + b.d)]); return {html:`<span class="big">${fh(a)} × ${fh(b)} = ?</span>`, options:o.options, answer:o.answer, cols:2, explain:`= ${ftxt(r)}`}; }},
+  play(level, ctx){
+    let idx = 0;
+    const done = () => { idx++; ctx.progress(idx, N); next(); };
+    function next(){
+      if (idx >= N){ ctx.finish({targetSec: 400}); return; }
+      const lbl = `การทดลอง ${idx + 1} จาก ${N}`, k = PLAN[level][idx];
+      if (k === "W") return wfBoard(ctx, lbl, level, done);
+      if (k === "F") return ffBoard(ctx, lbl, level, done);
+      if (k === "M") return mixBoard(ctx, lbl, level, done);
+      if (k === "O"){ const q = ofQ(level); return KIT.keypad(ctx, ctx.stage, {label:lbl + " · เศษส่วนของจำนวนนับ", html:q.html, answer:q.answer, unit:q.unit, explain:q.explain, hint:q.hint, onNext:done}); }
+      const q = cancelQ(); KIT.mcq(ctx, ctx.stage, {label:lbl + " · ตัดทอนก่อนคูณ", html:q.html, options:q.options, answer:q.answer, cols:2, explain:q.explain, onNext:done});
+    }
+    ctx.progress(0, N); ctx.say("สวมแว่นแล็บ เริ่มทดลอง!");
+    next();
+  }
+});
+
+})();
+</script>
+</body>
+</html>

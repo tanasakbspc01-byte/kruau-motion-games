@@ -18,6 +18,7 @@ let tone = (f, d = .1) => { try { const A = tone.ac || (tone.ac = new (window.Au
 function toast(msg, ms = 2200) { let t = $("#toast"); if (!t) { t = document.createElement("div"); t.id = "toast"; document.body.appendChild(t); } t.textContent = msg; t.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("on"), ms); }
 function modal(html) { const m = document.createElement("div"); m.className = "modal"; m.innerHTML = `<div class="sheet">${html}</div>`; document.body.appendChild(m); m.addEventListener("click", e => { if (e.target === m) m.remove(); }); return m; }
 
+const exRem = ex => ex.dur - ((ex.paused || Date.now()) - ex.start - (ex.pm || 0)) / 1000;
 let timer = null; const stopTimer = () => { if (timer) clearInterval(timer); timer = null; };
 let B = null;   /* active board: {p, cur, notes, sel, undo, pencil, mode, ...} */
 
@@ -25,14 +26,14 @@ let B = null;   /* active board: {p, cur, notes, sel, undo, pencil, mode, ...} *
 function home() {
   stopTimer(); B = null; window.scrollTo(0, 0);
   const cur = LS.get("cur", null), ex = LS.get("exam", null), stats = LS.get("stats", {}), hist = LS.get("hist", []);
-  const exLeft = ex && !ex.done ? ex.dur - (Date.now() - ex.start) / 1000 : 0;
+  const exLeft = ex && !ex.done ? exRem(ex) : 0;
   const card = T => { const s = stats[T.id] || {}; const n = (s.easy || 0) + (s.exam || 0) + (s.hard || 0);
     return `<button type="button" class="tcard" data-t="${T.id}"><span class="ic ic-${T.id}">${icon(T)}</span><b>${T.name}</b><small>${T.th}</small>${n ? `<em>✓ ${n}</em>` : ""}</button>`; };
   app.className = "home";
   app.innerHTML = `
   <header class="top"><div class="logo">${mini()}</div><div><h1>ซูโดกุ สนามแข่ง</h1><p>ฝึกซ้อมแข่งศิลปหัตถกรรม ระดับประถม · ครบ 10 แบบ · โจทย์ใหม่ไม่ซ้ำทุกครั้ง</p></div></header>
   ${cur && !cur.done ? `<div class="rrow"><button type="button" class="resume" id="resume">▶ ทำต่อ: <b>${T_(cur.p.type).name}</b> · ${LV[cur.p.level]} · ${fmt(cur.elapsed)}</button><button type="button" class="rx" id="cancelCur">✕<span>ยกเลิก</span></button></div>` : ""}
-  ${ex && !ex.done && exLeft > 0 ? `<div class="rrow"><button type="button" class="resume exam" id="resumeEx">⏱️ ทำข้อสอบต่อ · เหลือเวลา ${fmt(exLeft)}</button><button type="button" class="rx" id="cancelEx">✕<span>ยกเลิก</span></button></div>` : ""}
+  ${ex && !ex.done && exLeft > 0 ? `<div class="rrow"><button type="button" class="resume exam" id="resumeEx">${ex && ex.paused ? "⏸️ ข้อสอบที่หยุดพักไว้ · ทำต่อ" : "⏱️ ทำข้อสอบต่อ"} · เหลือเวลา ${fmt(exLeft)}</button><button type="button" class="rx" id="cancelEx">✕<span>ยกเลิก</span></button></div>` : ""}
   <section class="card">
     <div class="tabs"><button type="button" class="tab on" data-tab="pr">🎯 ฝึกรายแบบ</button><button type="button" class="tab" data-tab="ex">⏱️ จำลองสอบ</button></div>
     <div id="tab-pr">
@@ -110,7 +111,7 @@ function startClock() {
   timer = setInterval(() => {
     if (!B) return;
     if (B.mode === "practice") { if (document.hidden || B.st.done) return; B.st.elapsed++; const t = $("#clock"); if (t) t.textContent = fmt(B.st.elapsed); if (B.st.elapsed % 5 === 0) persist(); }
-    else if (B.mode === "exam" || B.mode === "list") { const left = B.ex.dur - (Date.now() - B.ex.start) / 1000; const t = $("#clock"); if (t) { t.textContent = fmt(left); t.classList.toggle("low", left < 300); } if (left <= 0) { stopTimer(); submitExam(true); } }
+    else if (B.mode === "exam" || B.mode === "list") { if (B.ex.paused) return; const left = exRem(B.ex); const t = $("#clock"); if (t) { t.textContent = fmt(left); t.classList.toggle("low", left < 300); } if (left <= 0) { stopTimer(); submitExam(true); } }
   }, 1000);
 }
 
@@ -119,10 +120,10 @@ function render() {
   const { st, T, G } = B, n = T.n, p = st.p;
   const ex = B.mode === "exam" || B.mode === "review";
   const title = B.mode === "practice" ? `${T.name} <small>${LV[p.level]}</small>` : `ข้อ ${B.idx + 1}. ${T.name}`;
-  const clock = B.mode === "practice" ? fmt(st.elapsed) : B.mode === "exam" ? fmt(B.ex.dur - (Date.now() - B.ex.start) / 1000) : "";
+  const clock = B.mode === "practice" ? fmt(st.elapsed) : B.mode === "exam" ? fmt(exRem(B.ex)) : "";
   app.className = "play";
   app.innerHTML = `
-  <header class="bh"><button type="button" class="ib" id="back" aria-label="กลับ">${B.mode === "practice" ? "🏠" : "☰"}</button><div class="tt"><b>${title}</b></div>${clock ? `<span class="clock" id="clock">${clock}</span>` : `<span class="clock">${B.ok ? "✅ ถูก" : "❌ ผิด"}</span>`}</header>
+  <header class="bh"><button type="button" class="ib" id="back" aria-label="กลับ">${B.mode === "practice" ? "🏠" : "☰"}</button><div class="tt"><b>${title}</b></div>${B.mode === "exam" ? `<button type="button" class="ib pz" id="pz" aria-label="หยุดพัก">⏸️</button>` : ""}${clock ? `<span class="clock" id="clock">${clock}</span>` : `<span class="clock">${B.ok ? "✅ ถูก" : "❌ ผิด"}</span>`}</header>
   <p class="rule">${T.rule}</p>
   <div class="bwrap"><div class="board" id="board" style="--n:${n}"></div>${T.diag ? `<svg class="diag" viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M0 0L100 100M100 0L0 100"/></svg>` : ""}</div>
   ${B.mode === "review" ? `<div class="tools rv"><button type="button" class="tool ${B.showSol ? "on" : ""}" id="solT">👀 ${B.showSol ? "ดูคำตอบของฉัน" : "ดูเฉลย"}</button>${B.idx > 0 ? `<button type="button" class="tool" id="prv">◀ ข้อก่อน</button>` : ""}${B.idx < 9 ? `<button type="button" class="tool" id="nxt">ข้อต่อไป ▶</button>` : ""}</div>` : `
@@ -144,7 +145,7 @@ function render() {
   $("#pen").onclick = () => { B.pencil = !B.pencil; $("#pen").classList.toggle("on", B.pencil); drawPad(); };
   $("#era").onclick = erase; $("#und").onclick = undo;
   if (B.mode === "practice") { $("#hint").onclick = hint; $("#chk").onclick = check; }
-  else { $("#prv").onclick = () => openExamItem(B.idx - 1); $("#nxt").onclick = () => openExamItem(B.idx + 1); }
+  else { $("#prv").onclick = () => openExamItem(B.idx - 1); $("#nxt").onclick = () => openExamItem(B.idx + 1); $("#pz").onclick = pauseExam; if (B.ex.paused) pauseScreen(); }
 }
 function drawCells() {
   const { st, T, G } = B, n = T.n, p = st.p, reg = p.regions, cur = B.mode === "review" && B.showSol ? p.sol : st.cur;
@@ -255,16 +256,18 @@ function examList() {
   const ex = LS.get("exam", null); if (!ex) return home();
   if (ex.done) return examResult();
   B = { mode: "list", ex };
-  const left = ex.dur - (Date.now() - ex.start) / 1000;
+  const left = exRem(ex);
   app.className = "home";
-  app.innerHTML = `<header class="bh sticky"><button type="button" class="ib" id="back">🏠</button><div class="tt"><b>ข้อสอบซูโดกุ</b><small>${LV[ex.level]}</small></div><span class="clock" id="clock">${fmt(left)}</span></header>
+  app.innerHTML = `<header class="bh sticky"><button type="button" class="ib" id="back">🏠</button><div class="tt"><b>ข้อสอบซูโดกุ</b><small>${LV[ex.level]}</small></div><button type="button" class="ib pz" id="pz" aria-label="หยุดพัก">⏸️</button><span class="clock" id="clock">${fmt(left)}</span></header>
   <p class="lead c">เลือกข้อที่จะทำ ทำข้อไหนก่อนก็ได้ · ตรวจตอนกดส่ง</p>
   <div class="elist">${ex.items.map((it, i) => { const T = T_(it.p.type), tot = it.cur.length, f = it.cur.filter(v => v).length, g = it.p.givens.filter(v => v).length, pct = Math.round(100 * (f - g) / (tot - g));
     return `<button type="button" class="eitem ${f === tot ? "full" : f > g ? "part" : ""}" data-i="${i}"><b>${i + 1}</b><span>${T.name}<small>${T.th}</small></span><i class="pbar"><i style="width:${pct}%"></i></i><em>${f === tot ? "ครบ ✓" : pct + "%"}</em></button>`; }).join("")}</div>
   <button type="button" class="btn big" id="sub">📤 ส่งข้อสอบ</button>
-  <button type="button" class="btn ghost wide" id="cx">✕ ยกเลิกการสอบชุดนี้</button>
-  <p class="muted c">กด 🏠 ออกไปก่อนได้ ข้อสอบจะค้างไว้ให้กลับมาทำต่อ (เวลายังเดินอยู่)</p>`;
+  <div class="row"><button type="button" class="btn ghost" id="pz2">⏸️ หยุดพัก</button><button type="button" class="btn ghost" id="rs">🔄 เริ่มสอบใหม่</button><button type="button" class="btn ghost" id="cx">✕ ยกเลิกการสอบ</button></div>
+  <p class="muted c">กด ⏸️ หยุดพัก เวลาจะหยุดเดิน แล้วกลับมาทำต่อได้ · กด 🏠 ออกโดยไม่หยุดพัก เวลายังเดินอยู่</p>`;
   $("#back").onclick = home;
+  $("#pz").onclick = $("#pz2").onclick = pauseExam;
+  $("#rs").onclick = restartExam;
   $("#cx").onclick = () => ask("ยกเลิกการสอบชุดนี้?", "คำตอบที่ทำไว้จะถูกลบ และไม่บันทึกคะแนน", "ยกเลิกการสอบ", () => { stopTimer(); LS.del("exam"); home(); });
   app.querySelectorAll(".eitem").forEach(b => b.onclick = () => openExamItem(+b.dataset.i));
   $("#sub").onclick = () => {
@@ -274,6 +277,19 @@ function examList() {
     m.querySelector("#no").onclick = () => m.remove();
   };
   startClock();
+  if (ex.paused) pauseScreen();
+}
+/* ---- pause / restart ---- */
+function pauseExam() { const ex = B && B.ex; if (!ex || ex.done) return; if (!ex.paused){ ex.paused = Date.now(); LS.set("exam", ex); } pauseScreen(); }
+function resumeExam() { const ex = B && B.ex; if (!ex) return; if (ex.paused){ ex.pm = (ex.pm || 0) + Date.now() - ex.paused; delete ex.paused; LS.set("exam", ex); } const t = $("#clock"); if (t) t.textContent = fmt(exRem(ex)); startClock(); }
+function restartExam() { ask("เริ่มสอบใหม่?", "ข้อสอบชุดนี้และคำตอบที่ทำไว้จะถูกลบ แล้วสุ่มข้อสอบชุดใหม่ เวลาเริ่มนับใหม่", "🔄 เริ่มสอบใหม่", () => { const p = $("#pauseScr"); if (p) p.remove(); stopTimer(); LS.del("exam"); startExam(); }); }
+function pauseScreen() { const old = $("#pauseScr"); if (old) old.remove(); stopTimer(); const ex = B.ex, m = document.createElement("div"); m.className = "modal pausebg"; m.id = "pauseScr";
+  m.innerHTML = `<div class="sheet c"><div class="pzicon">⏸️</div><h2>หยุดพักการสอบ</h2><p>เวลาหยุดเดินแล้ว · เหลือเวลา <b>${fmt(exRem(ex))}</b></p><p class="muted">ปิดหน้านี้ไปทำอย่างอื่นได้ กลับมากด "ทำข้อสอบต่อ" ที่หน้าแรก</p><button type="button" class="btn big" id="pzGo">▶️ ทำข้อสอบต่อ</button><div class="row"><button type="button" class="btn ghost" id="pzRs">🔄 เริ่มสอบใหม่</button><button type="button" class="btn ghost" id="pzHm">🏠 ออกไปก่อน</button></div><button type="button" class="btn ghost wide" id="pzCx">✕ ยกเลิกการสอบ</button></div>`;
+  document.body.appendChild(m);
+  m.querySelector("#pzGo").onclick = () => { m.remove(); resumeExam(); };
+  m.querySelector("#pzRs").onclick = restartExam;
+  m.querySelector("#pzHm").onclick = () => { m.remove(); persist(); home(); };
+  m.querySelector("#pzCx").onclick = () => { ask("ยกเลิกการสอบชุดนี้?", "คำตอบที่ทำไว้จะถูกลบ และไม่บันทึกคะแนน", "ยกเลิกการสอบ", () => { m.remove(); stopTimer(); LS.del("exam"); home(); }); };
 }
 function openExamItem(i) {
   const ex = B.ex || LS.get("exam", null); if (i < 0 || i > 9) return;
@@ -284,7 +300,7 @@ function openExamItem(i) {
 }
 function submitExam(auto) {
   const ex = (B && B.ex) || LS.get("exam", null); if (!ex || ex.done) return;
-  const used = Math.min(ex.dur, Math.round((Date.now() - ex.start) / 1000)), left = ex.dur - used;
+  const used = Math.min(ex.dur, Math.round(ex.dur - exRem(ex))), left = ex.dur - used;
   const errs = ex.items.map(it => it.cur.filter((v, i) => v !== it.p.sol[i]).length);
   const pts = errs.map(e => e === 0 ? 10 : e <= 2 ? 10 - 3 * e : 0);
   const res = errs.map(e => e === 0);

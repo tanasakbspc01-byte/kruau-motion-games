@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ร้านน้ำผลไม้นักตวง · หน่วยปริมาตรและความจุ ป.5</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css">
+<style>
+.ang,.fig{display:block;width:100%;max-width:440px;box-sizing:border-box;height:auto;margin:8px auto;background:#fff;border-radius:18px;border:3px solid var(--line,#E5E7EB)}
+.fig{max-height:150px}
+.ang .ry,.fig .ry{stroke:#1F2937;stroke-width:4;stroke-linecap:round}
+.ang .ry.hi{stroke:#2563EB;stroke-width:5}
+.ang .ry.ghost{stroke:#94A3B8;stroke-dasharray:6 6}
+.ah{fill:none;stroke:#1F2937;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.dt{fill:#E11D48;stroke:#fff;stroke-width:2}
+.pn{font:700 20px Mali,sans-serif;fill:#0F172A}
+.arc{fill:none;stroke:#F97316;stroke-width:4}
+.arc.b{stroke:#2563EB}.arc.g{stroke:#16A34A}.arc.p{stroke:#9333EA}
+.wedge{fill:rgba(249,115,22,.22)}.wedge.b{fill:rgba(37,99,235,.18)}.wedge.g{fill:rgba(22,163,74,.2)}.wedge.p{fill:rgba(147,51,234,.18)}
+.al{font:700 17px Mali,sans-serif;fill:#C2410C}
+.al.b{fill:#1D4ED8}.al.g{fill:#15803D}.al.p{fill:#7E22CE}
+.nt{display:inline-flex;flex-direction:column;align-items:stretch;line-height:1;vertical-align:-.1em;margin:0 .1em}
+.nt svg{width:100%;height:.5em;overflow:visible;margin-bottom:2px}
+.nt svg line,.nt svg path{stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.prot .pbody{fill:rgba(186,230,253,.55);stroke:#0284C7;stroke-width:2}
+.prot .tk{stroke:#0369A1;stroke-width:1}.prot .tk.big{stroke-width:2}
+.prot .sc{font:700 11px sans-serif}.prot .sc.out{fill:#0C4A6E}.prot .sc.in{fill:#DC2626;font-size:10px}
+.prot .pbase{stroke:#0284C7;stroke-width:2}.prot .pc{fill:#0284C7}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.tapdot{fill:transparent;cursor:pointer}
+.choice small{display:block;font-size:.8em;font-weight:600;color:#64748B}
+.s3{display:block;width:100%;max-width:400px;box-sizing:border-box;height:auto;margin:6px auto;background:#fff;border-radius:18px;border:3px solid #E5E7EB}
+.s3 .fc{fill:#DBEAFE;stroke:none}
+.s3 .fc.base{fill:#FDBA74}.s3 .fc.side{fill:#BFDBFE}.s3 .fc.top{fill:#C7D2FE}
+.s3 .fc.back{fill:#FDBA74;opacity:.35}
+.s3 .fc.hlf{fill:#FCA5A5}
+.s3 .fc.sph{fill:#BAE6FD}
+.s3 .fc.water{fill:#7DD3FC}
+.s3 .ed{stroke:#1E3A8A;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round;fill:none}
+.s3 .ed.thin{stroke-width:1.5}
+.s3 .nofill{fill:none}
+.s3 .hid{stroke:#64748B;stroke-width:1.8;stroke-dasharray:6 5;fill:none}
+.s3 .hle{stroke:#E11D48;stroke-width:6;stroke-linecap:round}
+.s3 .hlv{fill:#E11D48;stroke:#fff;stroke-width:2}
+.s3 .vd{fill:#1E3A8A}
+.s3 .dl3{font:700 16px Mali,sans-serif;fill:#0F172A;paint-order:stroke;stroke:#fff;stroke-width:4px}
+.s3 .dim3{stroke:#E11D48;stroke-width:2.5}
+.s3 .dim3.dash{stroke-dasharray:5 4}
+.s3 .cf{fill:#FDE68A;stroke:#92400E;stroke-width:1.2}
+.s3 .ct{fill:#FEF3C7;stroke:#92400E;stroke-width:1.2}
+.s3 .cr{fill:#FCD34D;stroke:#92400E;stroke-width:1.2}
+.obj{display:block;max-width:460px;margin:4px auto 10px;background:#FEF3C7;border:2px dashed #F59E0B;border-radius:14px;padding:8px 14px}
+.big{font-size:1.5em}
+.jug{position:relative;width:150px;height:200px;margin:10px auto;border:5px solid #334155;border-top:none;border-radius:0 0 26px 26px;background:#F8FAFC;overflow:hidden}
+.jug .lv{position:absolute;left:0;right:0;bottom:0;height:0;background:linear-gradient(#FDBA74,#F97316);transition:height .3s}
+.jug .jt{position:absolute;inset:0;display:grid;place-items:center;font-weight:700;font-size:1.25rem;color:#0F172A;text-shadow:0 0 4px #fff}
+.steps{max-width:560px;margin:8px auto;padding-left:28px;font-weight:700;line-height:1.6}
+.steps li{background:#fff;border:2px solid #CBD5E1;border-radius:10px;padding:4px 10px;margin:4px 0}
+.steps li.ph{list-style:none;color:#94A3B8;text-align:center;border-style:dashed}
+
+</style>
+</head>
+<body>
+<script src="kit.js"></script>
+<script>
+(function(){
+const {rand, pick, shuffle, gcd} = KIT;
+const uniq4 = (right, cands) => { const o = [right]; for (const c of cands) if (o.length < 4 && c != null && c !== "" && !o.includes(c)) o.push(c); return shuffle(o); };
+/* ---------- angle library (ป.4 บทที่ 8 มุม) ---------- */
+const D2R = Math.PI / 180;
+const f1 = n => (+n).toFixed(1);
+const PT = (V, deg, r) => [V[0] + r * Math.cos(deg * D2R), V[1] - r * Math.sin(deg * D2R)];
+const norm = d => ((d % 360) + 360) % 360;
+/* arc from a1 counter-clockwise to a2 (math degrees) */
+function arcD(V, a1, a2, r){
+  const sw = norm(a2 - a1), p1 = PT(V, a1, r), p2 = PT(V, a1 + sw, r);
+  return `M${f1(p1[0])},${f1(p1[1])} A${r},${r} 0 ${sw > 180 ? 1 : 0} 0 ${f1(p2[0])},${f1(p2[1])}`;
+}
+function arrowHead(at, deg, s = 11){
+  const a = PT(at, deg + 150, s), b = PT(at, deg - 150, s);
+  return `<path d="M${f1(a[0])},${f1(a[1])} L${f1(at[0])},${f1(at[1])} L${f1(b[0])},${f1(b[1])}" class="ah"/>`;
+}
+function dotLabel(p, name, away){
+  const q = PT(p, away, 17);
+  return `<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="5" class="dt"/>` + (name ? `<text x="${f1(q[0])}" y="${f1(q[1] + 6)}" class="pn" text-anchor="middle">${name}</text>` : "");
+}
+/* one angle (or several rays) at a vertex.
+   o: {V, rays:[{deg, len, name, arrow}], arcs:[{a1, a2, r, cls, lab}], vname, W, H, cls} */
+function angSVG(o){
+  const W = o.W || 360, H = o.H || 240, V = o.V || [W / 2, H - 50];
+  let g = `<svg class="ang ${o.cls || ""}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  if (o.under) g += o.under(V);
+  for (const A of o.arcs || []){
+    const sw = norm(A.a2 - A.a1);
+    if (A.fill) { const p1 = PT(V, A.a1, A.r); g += `<path d="M${f1(V[0])},${f1(V[1])} L${f1(p1[0])},${f1(p1[1])} ${arcD(V, A.a1, A.a2, A.r).replace(/^M[^A]*/, "")} Z" class="wedge ${A.cls || ""}"/>`; }
+    if (Math.abs(sw - 90) < .01 && A.sq !== false){ const r = 18, a = PT(V, A.a1, r), b = PT(V, A.a1 + 45, r * Math.SQRT2), c = PT(V, A.a2, r); g += `<path d="M${f1(a[0])},${f1(a[1])} L${f1(b[0])},${f1(b[1])} L${f1(c[0])},${f1(c[1])}" class="arc ${A.cls || ""}"/>`; }
+    else g += `<path d="${arcD(V, A.a1, A.a2, A.r)}" class="arc ${A.cls || ""}"/>`;
+    if (A.lab){ const m = PT(V, A.a1 + sw / 2, A.r + (A.lr || 18)); g += `<text x="${f1(m[0])}" y="${f1(m[1] + 6)}" class="al ${A.cls || ""}" text-anchor="middle">${A.lab}</text>`; }
+  }
+  for (const R of o.rays || []){
+    const len = R.len || 120, e = PT(V, R.deg, len);
+    g += `<line x1="${f1(V[0])}" y1="${f1(V[1])}" x2="${f1(e[0])}" y2="${f1(e[1])}" class="ry ${R.cls || ""}"/>`;
+    if (R.arrow !== false) g += arrowHead(e, R.deg);
+    if (R.name) g += dotLabel(PT(V, R.deg, len * (R.at || .72)), R.name, R.deg + 90 * (R.side || 1) * (norm(R.deg) > 90 && norm(R.deg) < 270 ? -1 : 1));
+  }
+  if (o.vname !== undefined){ let mid = 270; if ((o.rays || []).length){ const ds = o.rays.map(r => norm(r.deg)); const sx = ds.reduce((s, d) => s + Math.cos(d * D2R), 0), sy = ds.reduce((s, d) => s + Math.sin(d * D2R), 0); mid = Math.atan2(sy, sx) / D2R + 180; } g += dotLabel(V, o.vname, mid); }
+  if (o.extra) g += o.extra(V);
+  return g + `</svg>`;
+}
+/* line / ray / segment figure. kind: "line" | "ray" | "seg". p first named point (ray starts here), q second */
+function figSVG(kind, n, deg = 0, o = {}){
+  const W = 360, H = 130, C = [W / 2, H / 2], half = 82, p = PT(C, deg + 180, half), q = PT(C, deg, half);
+  let g = `<svg class="fig" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  const ext = 70, a = kind === "line" ? PT(p, deg + 180, ext) : p, b = kind === "seg" ? q : PT(q, deg, ext);
+  g += `<line x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}" class="ry"/>`;
+  if (kind !== "seg") g += arrowHead(b, deg);
+  if (kind === "line") g += arrowHead(a, deg + 180);
+  g += dotLabel(p, n[0], deg + 90) + dotLabel(q, n[1], deg + 90);
+  return g + `</svg>`;
+}
+/* notation: segment AB (bar), ray AB (arrow →), line AB (↔) */
+function nt(kind, s){
+  const bar = kind === "seg" ? `<line x1="2" y1="6" x2="38" y2="6"/>` : kind === "ray" ? `<line x1="2" y1="6" x2="36" y2="6"/><path d="M30,2 L37,6 L30,10"/>` : `<line x1="4" y1="6" x2="36" y2="6"/><path d="M30,2 L37,6 L30,10 M10,2 L3,6 L10,10"/>`;
+  return `<span class="nt"><svg viewBox="0 0 40 12" preserveAspectRatio="none">${bar}</svg>${s}</span>`;
+}
+const KNAME = {seg:"ส่วนของเส้นตรง", ray:"รังสี", line:"เส้นตรง"};
+const angType = d => d < 90 ? "มุมแหลม" : d === 90 ? "มุมฉาก" : d < 180 ? "มุมป้าน" : d === 180 ? "มุมตรง" : "มุมกลับ";
+const TYPES = ["มุมแหลม", "มุมฉาก", "มุมป้าน", "มุมตรง", "มุมกลับ"];
+/* protractor: center V, radius R, flat edge horizontal. outer scale 0 at the left, inner scale 0 at the right */
+function protSVG(V, R, o = {}){
+  let g = `<g class="prot"><path d="M${f1(V[0] - R - 8)},${f1(V[1] + 8)} L${f1(V[0] + R + 8)},${f1(V[1] + 8)} A${R + 8},${R + 8} 0 0 0 ${f1(V[0] - R - 8)},${f1(V[1] + 8)} Z" class="pbody"/>`;
+  for (let d = 0; d <= 180; d++){
+    const L = d % 10 === 0 ? 12 : d % 5 === 0 ? 8 : 4, a = PT(V, d, R), b = PT(V, d, R - L);
+    g += `<line x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}" class="tk${d % 10 ? "" : " big"}"/>`;
+    if (d % 10 === 0){ const t1 = PT(V, d, R - 22), t2 = PT(V, d, R - 40);
+      g += `<text x="${f1(t1[0])}" y="${f1(t1[1] + 4)}" class="sc out" text-anchor="middle">${180 - d}</text><text x="${f1(t2[0])}" y="${f1(t2[1] + 4)}" class="sc in" text-anchor="middle">${d}</text>`; }
+  }
+  g += `<line x1="${f1(V[0] - R)}" y1="${f1(V[1])}" x2="${f1(V[0] + R)}" y2="${f1(V[1])}" class="pbase"/><circle cx="${f1(V[0])}" cy="${f1(V[1])}" r="3.5" class="pc"/>`;
+  return g + `</g>`;
+}
+/* ---------- shared helpers ---------- */
+function nextBtn(ctx, fn, t = "ไปข้อต่อไป ▶"){ const nx = document.createElement("div"); nx.className = "mcq-next"; nx.innerHTML = `<button class="btn" type="button">${t}</button>`; ctx.stage.appendChild(nx); nx.firstChild.onclick = () => { nx.remove(); fn(); }; }
+/* two tries then reveal. o: {q, a, done, okMsg, reveal, onFail, next} -> check(ok, hint) returns "ok" | "retry" | "fail" | "locked" */
+function twoTry(ctx, o){
+  let miss = 0, lock = false;
+  const check = (ok, hint) => {
+    if (lock) return "locked";
+    if (ok){ lock = true; ctx.record({q:o.q, a:o.a, score: miss ? .5 : 1}); ctx.correct(miss ? 50 : 100, o.okMsg); ctx.after(o.wait || 1300, o.done); return "ok"; }
+    miss++;
+    if (miss < 2){ ctx.wrong((hint || "ยังไม่ถูก ลองใหม่อีกครั้ง") + " (เหลืออีก 1 ครั้ง)"); return "retry"; }
+    lock = true; ctx.wrong(null); ctx.record({q:o.q, a:o.a, score:0}); ctx.reveal("📖 เฉลย: " + (o.reveal || o.a));
+    if (o.onFail) o.onFail(); nextBtn(ctx, o.done, o.next); return "fail";
+  };
+  check.locked = () => lock;
+  return check;
+}
+const LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ".split("");
+const pickNames = k => shuffle(LETTERS.slice()).slice(0, k);
+/* ---------- 3D drawing library (oblique view) ---------- */
+const OB = {kx:.5, ky:.36};
+const VIEW = [-OB.kx, -OB.ky, 1];
+const pj = p => [p[0] + OB.kx * p[2], -p[1] - OB.ky * p[2]];
+const v3 = {sub:(a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], dot:(a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], cross:(a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]};
+/* solid: {V:[[x,y,z]], F:[[i..]]}. o: {W,H,cls:[faceClass], labels:[{a:i,b:j,t}], dots:true, vlab:[[i,t]], hl:{edge:[i,j], vertex:i, face:k}} */
+function solidSVG(S, o = {}){
+  const W = o.W || 360, H = o.H || 260, pad = o.pad || 34;
+  const P = S.V.map(pj), xs = P.map(p => p[0]), ys = P.map(p => p[1]), minx = Math.min(...xs), maxx = Math.max(...xs), miny = Math.min(...ys), maxy = Math.max(...ys);
+  const sc = Math.min((W - 2 * pad) / (maxx - minx || 1), (H - 2 * pad) / (maxy - miny || 1)), ox = (W - (maxx - minx) * sc) / 2, oy = (H - (maxy - miny) * sc) / 2;
+  const Q = P.map(p => [ox + (p[0] - minx) * sc, oy + (p[1] - miny) * sc]);
+  const C = S.V.reduce((a, p) => [a[0] + p[0] / S.V.length, a[1] + p[1] / S.V.length, a[2] + p[2] / S.V.length], [0, 0, 0]);
+  const vis = S.F.map((f, fi) => { if (S.N) return v3.dot(S.N[fi], VIEW) < -1e-9; let n = [0, 0, 0]; for (let i = 0; i < f.length; i++){ const a = S.V[f[i]], b = S.V[f[(i + 1) % f.length]]; n[0] += (a[1] - b[1]) * (a[2] + b[2]); n[1] += (a[2] - b[2]) * (a[0] + b[0]); n[2] += (a[0] - b[0]) * (a[1] + b[1]); }
+    const fc = f.reduce((a, i) => [a[0] + S.V[i][0] / f.length, a[1] + S.V[i][1] / f.length, a[2] + S.V[i][2] / f.length], [0, 0, 0]); if (v3.dot(n, v3.sub(fc, C)) < 0) n = n.map(x => -x); return v3.dot(n, VIEW) < -1e-9; });
+  const E = {}; S.F.forEach((f, k) => f.forEach((a, i) => { const b = f[(i + 1) % f.length], key = Math.min(a, b) + "-" + Math.max(a, b); (E[key] = E[key] || []).push(k); }));
+  const pt = i => `${f1(Q[i][0])},${f1(Q[i][1])}`;
+  let g = `<svg class="s3 ${o.svgcls || ""}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  S.F.forEach((f, k) => { if (vis[k] || (o.hl && o.hl.face === k)) g += `<polygon points="${f.map(pt).join(" ")}" class="fc ${(o.cls && o.cls[k]) || ""}${o.hl && o.hl.face === k ? " hlf" : ""}${vis[k] ? "" : " back"}"${o.tap ? ` data-f="${k}"` : ""}/>`; });
+  if (o.showHidden !== false) for (const key in E){ if (E[key].some(k => vis[k])) continue; const [a, b] = key.split("-").map(Number); g += `<line x1="${f1(Q[a][0])}" y1="${f1(Q[a][1])}" x2="${f1(Q[b][0])}" y2="${f1(Q[b][1])}" class="hid"/>`; }
+  for (const key in E){ if (!E[key].some(k => vis[k])) continue; const [a, b] = key.split("-").map(Number); g += `<line x1="${f1(Q[a][0])}" y1="${f1(Q[a][1])}" x2="${f1(Q[b][0])}" y2="${f1(Q[b][1])}" class="ed"/>`; }
+  if (o.hl && o.hl.edge){ const [a, b] = o.hl.edge; g += `<line x1="${f1(Q[a][0])}" y1="${f1(Q[a][1])}" x2="${f1(Q[b][0])}" y2="${f1(Q[b][1])}" class="hle"/>`; }
+  if (o.hl && o.hl.vertex != null) g += `<circle cx="${f1(Q[o.hl.vertex][0])}" cy="${f1(Q[o.hl.vertex][1])}" r="9" class="hlv"/>`;
+  if (o.dots) Q.forEach(q => { g += `<circle cx="${f1(q[0])}" cy="${f1(q[1])}" r="3.5" class="vd"/>`; });
+  if (o.extra) g += o.extra(Q, sc);
+  const cx = Q.reduce((a, q) => a + q[0] / Q.length, 0), cy = Q.reduce((a, q) => a + q[1] / Q.length, 0);
+  for (const L of o.labels || []){ const a = Q[L.a], b = Q[L.b], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], d = [m[0] - cx, m[1] - cy], len = Math.hypot(...d) || 1; g += `<text x="${f1(m[0] + d[0] / len * 18)}" y="${f1(m[1] + d[1] / len * 18 + 5)}" class="dl3" text-anchor="middle">${L.t}</text>`; }
+  return g + `</svg>`;
+}
+/* builders */
+function box3(w, h, d){ return {V:[[0, 0, 0], [w, 0, 0], [w, h, 0], [0, h, 0], [0, 0, d], [w, 0, d], [w, h, d], [0, h, d]], F:[[0, 1, 2, 3], [4, 5, 6, 7], [0, 1, 5, 4], [3, 2, 6, 7], [0, 3, 7, 4], [1, 2, 6, 5]]}; }
+/* prism: base polygon pts [[u,v]] ; axis "y" (upright: base in x-z, height y) or "z" (lying: base in x-y, depth z). Faces 0,1 = bases */
+function prism3(base, h, axis = "y"){ const n = base.length, m = axis === "y" ? (p, t) => [p[0], t, p[1]] : (p, t) => [p[0], p[1], t];
+  const V = base.map(p => m(p, 0)).concat(base.map(p => m(p, h))), F = [[...Array(n).keys()], [...Array(n).keys()].map(i => i + n)];
+  for (let i = 0; i < n; i++) F.push([i, (i + 1) % n, (i + 1) % n + n, i + n]); return {V, F}; }
+function pyramid3(base, h){ const n = base.length, c = base.reduce((a, p) => [a[0] + p[0] / n, a[1] + p[1] / n], [0, 0]);
+  const V = base.map(p => [p[0], 0, p[1]]).concat([[c[0], h, c[1]]]), F = [[...Array(n).keys()]]; for (let i = 0; i < n; i++) F.push([i, (i + 1) % n, n]); return {V, F}; }
+const regPoly = (n, r = 1, rot = 0) => [...Array(n).keys()].map(i => [r * Math.cos(rot + 2 * Math.PI * i / n), r * Math.sin(rot + 2 * Math.PI * i / n)]);
+/* stack of unit cubes from a height map hm[z][x] (z = row from front). returns svg */
+function cubesSVG(hm, o = {}){
+  const cubes = []; hm.forEach((row, z) => row.forEach((h, x) => { for (let y = 0; y < h; y++) cubes.push([x, y, z]); }));
+  cubes.sort((a, b) => v3.dot(b, VIEW) - v3.dot(a, VIEW) || a[1] - b[1]);
+  const W = o.W || 360, H = o.H || 250, all = cubes.flatMap(c => [[c[0], c[1], c[2]], [c[0] + 1, c[1] + 1, c[2] + 1], [c[0], c[1] + 1, c[2] + 1], [c[0] + 1, c[1], c[2]]].map(pj));
+  const minx = Math.min(...all.map(p => p[0])), maxx = Math.max(...all.map(p => p[0])), miny = Math.min(...all.map(p => p[1])), maxy = Math.max(...all.map(p => p[1]));
+  const sc = Math.min((W - 40) / (maxx - minx), (H - 40) / (maxy - miny), 60), ox = (W - (maxx - minx) * sc) / 2, oy = (H - (maxy - miny) * sc) / 2;
+  const Q = p => { const s = pj(p); return f1(ox + (s[0] - minx) * sc) + "," + f1(oy + (s[1] - miny) * sc); };
+  let g = `<svg class="s3" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  for (const [x, y, z] of cubes){
+    g += `<polygon points="${[[x, y, z], [x + 1, y, z], [x + 1, y + 1, z], [x, y + 1, z]].map(Q).join(" ")}" class="cf"/>`;
+    g += `<polygon points="${[[x, y + 1, z], [x + 1, y + 1, z], [x + 1, y + 1, z + 1], [x, y + 1, z + 1]].map(Q).join(" ")}" class="ct"/>`;
+    g += `<polygon points="${[[x + 1, y, z], [x + 1, y, z + 1], [x + 1, y + 1, z + 1], [x + 1, y + 1, z]].map(Q).join(" ")}" class="cr"/>`;
+  }
+  return g + `</svg>`;
+}
+/* round solids drawn in textbook style. kind: cyl | cone | sphere | hemi. o: {rl, hl, labels} */
+function roundSVG(kind, o = {}){
+  const W = o.W || 300, H = o.H || 260, cx = W / 2, R = o.R || 80, ry = R * .3, Hh = o.Hh || 130, top = (H - Hh) / 2 + (kind === "sphere" ? 0 : 6), bot = top + Hh;
+  let g = `<svg class="s3" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  const half = (y, back) => back ? `<path d="M${cx - R},${y} A${R},${ry} 0 0 1 ${cx + R},${y}" class="hid"/>` : `<path d="M${cx - R},${y} A${R},${ry} 0 0 0 ${cx + R},${y}" class="ed nofill"/>`;
+  if (kind === "cyl"){ g += `<path d="M${cx - R},${top} L${cx - R},${bot} A${R},${ry} 0 0 0 ${cx + R},${bot} L${cx + R},${top} Z" class="fc ${o.cls || ""}"/>` + half(bot, true) + half(bot, false) + `<ellipse cx="${cx}" cy="${top}" rx="${R}" ry="${ry}" class="fc top ${o.topcls || ""}"/><line x1="${cx - R}" y1="${top}" x2="${cx - R}" y2="${bot}" class="ed"/><line x1="${cx + R}" y1="${top}" x2="${cx + R}" y2="${bot}" class="ed"/>`; }
+  else if (kind === "cone"){ g += `<path d="M${cx},${top} L${cx - R},${bot} A${R},${ry} 0 0 0 ${cx + R},${bot} Z" class="fc ${o.cls || ""}"/>` + half(bot, true) + half(bot, false) + `<line x1="${cx}" y1="${top}" x2="${cx - R}" y2="${bot}" class="ed"/><line x1="${cx}" y1="${top}" x2="${cx + R}" y2="${bot}" class="ed"/>`; }
+  else if (kind === "sphere"){ const r = Hh / 2, cy = H / 2; g += `<circle cx="${cx}" cy="${cy}" r="${r}" class="fc sph ${o.cls || ""}"/><path d="M${cx - r},${cy} A${r},${r * .3} 0 0 1 ${cx + r},${cy}" class="hid"/><path d="M${cx - r},${cy} A${r},${r * .3} 0 0 0 ${cx + r},${cy}" class="ed nofill thin"/>`; }
+  if (o.rl){ const y = kind === "sphere" ? H / 2 : bot, r = kind === "sphere" ? Hh / 2 : R; g += `<line x1="${cx}" y1="${y}" x2="${cx + r}" y2="${y}" class="dim3"/><circle cx="${cx}" cy="${y}" r="3.5" class="vd"/><text x="${cx + r / 2}" y="${y - 6}" class="dl3" text-anchor="middle">${o.rl}</text>`; }
+  if (o.hl && kind !== "sphere"){ g += `<line x1="${cx}" y1="${top}" x2="${cx}" y2="${bot}" class="dim3 dash"/><text x="${cx - 8}" y="${(top + bot) / 2}" class="dl3" text-anchor="end">${o.hl}</text>`; }
+  return g + `</svg>`;
+}
+const N = 8;
+const PLAN = {1:["CONV","CONV","POUR","CMP","CONV","BOXL","POUR","CMP"], 2:["CONV","BOXL","POUR","ORDER","CONVM","CMP","POUR","BOXL"], 3:["CONVM","ORDER","POUR","BOXM","CONVM","CMP","ORDER","BOXM"]};
+const fmt = x => Number.isInteger(x) ? x.toLocaleString() : String(Math.round(x * 1000) / 1000);
+/* conversions: [from unit, to unit, factor] */
+const CONV1 = [["ลิตร", "มิลลิลิตร", 1000], ["ลิตร", "ลูกบาศก์เซนติเมตร", 1000], ["มิลลิลิตร", "ลูกบาศก์เซนติเมตร", 1], ["มิลลิลิตร", "ลิตร", .001], ["ลูกบาศก์เซนติเมตร", "ลิตร", .001]];
+const CONV2 = [["ลูกบาศก์เมตร", "ลิตร", 1000], ["ลิตร", "ลูกบาศก์เมตร", .001], ["ลูกบาศก์เมตร", "ลูกบาศก์เซนติเมตร", 1000000], ["ลูกบาศก์เซนติเมตร", "ลูกบาศก์เมตร", .000001]];
+function convQ(lv, big){
+  const [a, b, f] = pick(big ? CONV2 : CONV1); let x;
+  if (f >= 1) x = lv === 1 ? rand(1, 9) : pick([rand(2, 15), rand(2, 9) + .5, rand(1, 9) + .25]); else x = f === .001 ? rand(1, 30) * 250 : f === .000001 ? rand(1, 9) * 500000 : rand(1, 20) * 500;
+  const ans = Math.round(x * f * 1e6) / 1e6;
+  return {tag:"แปลงหน่วย", html:`<span class="big">${fmt(x)} ${a}</span><br>= <b>?</b> ${b}`, answer:ans, unit:b, explain:f >= 1 ? `1 ${a} = ${fmt(f)} ${b} → ${fmt(x)} × ${fmt(f)} = ${fmt(ans)} ${b}` : `${fmt(1 / f)} ${a} = 1 ${b} → ${fmt(x)} ÷ ${fmt(1 / f)} = ${fmt(ans)} ${b}`, hint:big ? "1 ลบ.ม. = 1,000 ลิตร = 1,000,000 ลบ.ซม." : "1 ลิตร = 1,000 มล. = 1,000 ลบ.ซม. และ 1 มล. = 1 ลบ.ซม."};
+}
+const toML = q => q.u === "ลิตร" ? q.v * 1000 : q.u === "ลบ.ม." ? q.v * 1000000 : q.v;
+const qs = (u, v) => ({u, v, t:`${fmt(v)} ${u}`});
+function cmpQ(){ let A, B; do { A = pick([qs("ลิตร", rand(1, 4) + pick([0, .5, .25])), qs("มล.", rand(1, 40) * 100), qs("ลบ.ซม.", rand(1, 40) * 100)]); B = pick([qs("ลิตร", rand(1, 4) + pick([0, .5, .75])), qs("มล.", rand(1, 40) * 100), qs("ลบ.ซม.", rand(1, 40) * 100)]); } while (A.u === B.u || toML(A) === toML(B));
+  const r = toML(A) > toML(B) ? A.t : B.t, o = [A.t, B.t];
+  return {tag:"อันไหนมากกว่า", html:`🥤 ${A.t} &nbsp; กับ &nbsp; 🧃 ${B.t}<br>ปริมาณใด<b>มากกว่า</b>`, options:o, answer:o.indexOf(r), cols:2, explain:`แปลงเป็น มล.: ${A.t} = ${fmt(toML(A))} มล. · ${B.t} = ${fmt(toML(B))} มล.`}; }
+function boxlQ(){ const w = rand(1, 5) * 10, d = rand(1, 4) * 10, h = rand(1, 5) * 10, v = w * d * h;
+  return {tag:"กล่องเป็นลิตร", html:solidSVG(box3(w, h, d), {cls:["side", "side", "base", "water", "side", "side"], labels:[{a:0, b:1, t:w + " ซม."}, {a:1, b:2, t:h + " ซม."}, {a:1, b:5, t:d + " ซม."}]}) + `ภาชนะวัดด้านในกว้าง ${d} ยาว ${w} สูง ${h} ซม.<br><b>จุน้ำได้กี่ลิตร</b>`, answer:v / 1000, unit:"ลิตร", explain:`${d} × ${w} × ${h} = ${v.toLocaleString()} ลบ.ซม. ÷ 1,000 = ${fmt(v / 1000)} ลิตร`, hint:"หาปริมาตรเป็น ลบ.ซม. แล้วหาร 1,000 เป็นลิตร"}; }
+function boxmQ(){ const w = rand(2, 8), d = rand(1, 5), h = pick([1, 2, 3]), v = w * d * h;
+  return {tag:"สระเป็นลิตร", html:solidSVG(box3(w, h, d), {cls:["side", "side", "base", "water", "side", "side"], labels:[{a:0, b:1, t:w + " ม."}, {a:1, b:2, t:h + " ม."}, {a:1, b:5, t:d + " ม."}]}) + `บ่อน้ำกว้าง ${d} ม. ยาว ${w} ม. ลึก ${h} ม.<br><b>จุน้ำได้กี่ลิตร</b>`, answer:v * 1000, unit:"ลิตร", explain:`${d} × ${w} × ${h} = ${v} ลบ.ม. × 1,000 = ${(v * 1000).toLocaleString()} ลิตร`, hint:"1 ลบ.ม. = 1,000 ลิตร"}; }
+function orderSet(){ const set = []; while (set.length < 4){ const q = pick([qs("ลิตร", rand(1, 5) + pick([0, .5, .25])), qs("มล.", rand(2, 60) * 100), qs("ลบ.ซม.", rand(2, 60) * 100)]); if (!set.some(s => toML(s) === toML(q))) set.push(q); } return set; }
+KIT.mount({
+  key:"v5-3-units", title:"ร้านน้ำผลไม้นักตวง", subtitle:"คณิตศาสตร์ ป.5 · บทที่ 8 ปริมาตรและความจุ · 8.3 ความสัมพันธ์ระหว่างหน่วยปริมาตรหรือหน่วยความจุ",
+  heroHTML:"ตวงน้ำให้พอดี <em>ลิตร มล. ลบ.ซม.</em> 🧃", heroDesc:"1 ลิตร = 1,000 มิลลิลิตร = 1,000 ลูกบาศก์เซนติเมตร และ 1 ลูกบาศก์เมตร = 1,000 ลิตร แปลงหน่วย เปรียบเทียบ เรียงลำดับ และเติมน้ำให้ได้ปริมาณพอดี",
+  progIcon:"🧃",
+  howto:["แปลงหน่วยแล้วพิมพ์คำตอบ (ทศนิยมได้)","เติมน้ำ: กดปุ่มเทน้ำแต่ละขนาด ให้ได้ปริมาณพอดี แล้วกด เสิร์ฟ","เรียงลำดับ: แตะจากน้อยไปมาก"],
+  note:"1 ลิตร = 1,000 มล. = 1,000 ลบ.ซม. · 1 มล. = 1 ลบ.ซม. · 1 ลบ.ม. = 1,000 ลิตร = 1,000,000 ลบ.ซม.",
+  levels:{
+    1:{pill:N+" แก้ว", color:"var(--green)", desc:"ลิตร ↔ มล. ↔ ลบ.ซม. และเติมน้ำให้พอดี"},
+    2:{pill:N+" แก้ว", color:"var(--blue)", desc:"ทศนิยมของลิตร เรียงลำดับ และกล่องเป็นลิตร"},
+    3:{pill:N+" แก้ว", color:"var(--purple)", desc:"ลูกบาศก์เมตร ↔ ลิตร และบ่อน้ำ"}
+  },
+  classroom:{gen: lv => { const q = pick(lv === 3 ? [() => convQ(3, true), cmpQ, boxmQ] : [() => convQ(lv), cmpQ, boxlQ])(); if (q.options) return q; const r = fmt(q.answer) + " " + q.unit, o = uniq4(r, [q.answer * 10, q.answer / 10, q.answer * 100, q.answer + 1].map(x => fmt(x) + " " + q.unit)); return Object.assign(q, {options:o, answer:o.indexOf(r), cols:2}); }},
+  play(level, ctx){
+    let idx = 0;
+    const done = () => { idx++; ctx.progress(idx, N); next(); };
+    const lbl = () => `แก้วที่ ${idx + 1} จาก ${N}`;
+    function next(){
+      if (idx >= N){ ctx.finish({targetSec: 240}); return; }
+      const k = PLAN[level][idx];
+      if (k === "POUR") return pour();
+      if (k === "ORDER") return order();
+      const q = k === "CONV" ? convQ(level) : k === "CONVM" ? convQ(level, true) : k === "CMP" ? cmpQ() : k === "BOXL" ? boxlQ() : boxmQ();
+      if (q.options) return KIT.mcq(ctx, ctx.stage, {label:lbl() + " · " + q.tag, html:q.html, options:q.options, answer:q.answer, cols:q.cols || 1, explain:q.explain, onNext:done});
+      KIT.keypad(ctx, ctx.stage, {label:lbl() + " · " + q.tag, html:q.html, answer:q.answer, unit:q.unit, decimal:true, explain:q.explain, hint:q.hint, onNext:done});
+    }
+    function pour(){
+      const cups = level === 1 ? [1000, 500, 100] : [1000, 500, 250, 100], target = level === 1 ? rand(2, 25) * 100 : rand(5, 40) * 50 + (level === 3 ? 0 : 0), tl = target >= 1000 ? `${fmt(target / 1000)} ลิตร` : `${target} มิลลิลิตร`;
+      const show = level === 1 ? tl : (Math.random() < .5 ? `${fmt(target / 1000)} ลิตร` : `${target.toLocaleString()} ลบ.ซม.`);
+      let cur = 0; const nm = v => v >= 1000 ? `${v / 1000} ลิตร` : `${v} มล.`;
+      ctx.stage.innerHTML = `<div class="qcard"><div class="qlabel">${lbl()} · เติมน้ำ</div><div class="qtext">🧃 ลูกค้าสั่งน้ำผลไม้ <b>${show}</b></div></div><div class="jug"><div class="lv" id="lv"></div><div class="jt" id="jt">0 มล.</div></div><div class="row" id="cp">${cups.map(c => `<button class="btn" type="button" data-c="${c}">+ ${nm(c)}</button>`).join("")}</div><div class="row"><button class="btn ghost" type="button" id="clr">เทออก</button><button class="btn" type="button" id="ok">เสิร์ฟ!</button></div>`;
+      const $ = q => ctx.stage.querySelector(q), cap = Math.max(4000, target + 1000);
+      const paint = () => { $("#lv").style.height = Math.min(100, cur / cap * 100) + "%"; $("#jt").textContent = `${cur.toLocaleString()} มล.`; };
+      paint();
+      const check = twoTry(ctx, {q:"เติมน้ำ " + show, a:`${show} = ${target.toLocaleString()} มล.`, done, okMsg:`พอดีเป๊ะ ${show}! 🧃`});
+      $("#cp").onclick = e => { const b = e.target.closest("[data-c]"); if (!b || check.locked()) return; cur += +b.dataset.c; KIT.sfx.tap(); paint(); };
+      $("#clr").onclick = () => { if (!check.locked()){ cur = 0; paint(); } };
+      $("#ok").onclick = () => { if (check.locked()) return; const r = check(cur === target, `เติมไป ${cur.toLocaleString()} มล. แต่ ${show} = ${target.toLocaleString()} มล.`); if (r === "retry"){ cur = 0; paint(); } };
+    }
+    function order(){
+      const set = orderSet(), want = set.slice().sort((a, b) => toML(a) - toML(b)), picked = [];
+      ctx.stage.innerHTML = `<div class="qcard"><div class="qlabel">${lbl()} · เรียงลำดับ</div><div class="qtext">แตะเรียงจาก<b>น้อยไปมาก</b></div></div><ol class="steps" id="st"></ol><div class="choices" id="pl" style="grid-template-columns:1fr 1fr"></div><div class="row"><button class="btn ghost" type="button" id="clr">ล้าง</button><button class="btn" type="button" id="ok">ตรวจ</button></div>`;
+      const $ = q => ctx.stage.querySelector(q);
+      const draw = () => { $("#st").innerHTML = picked.map(i => `<li>${set[i].t}</li>`).join("") || `<li class="ph">ยังไม่ได้เลือก</li>`; $("#pl").innerHTML = set.map((s, i) => `<button class="choice" type="button" data-i="${i}" ${picked.includes(i) ? "disabled" : ""}>${s.t}</button>`).join(""); };
+      draw();
+      const check = twoTry(ctx, {q:"เรียงจากน้อยไปมาก", a:want.map(s => `${s.t} (${fmt(toML(s))} มล.)`).join(" < "), done, okMsg:"เรียงถูกต้อง! 🧃", onFail:() => { picked.length = 0; want.forEach(w => picked.push(set.indexOf(w))); draw(); }});
+      $("#pl").onclick = e => { const b = e.target.closest(".choice"); if (!b || check.locked() || b.disabled) return; picked.push(+b.dataset.i); KIT.sfx.tap(); draw(); };
+      $("#clr").onclick = () => { if (!check.locked()){ picked.length = 0; draw(); } };
+      $("#ok").onclick = () => { if (check.locked()) return; if (picked.length < 4){ ctx.say("แตะให้ครบทั้ง 4 ข้อก่อนนะ"); return; } if (check(picked.every((p, i) => set[p] === want[i]), "แปลงทุกข้อเป็น มล. ก่อนแล้วค่อยเปรียบเทียบ") === "retry"){ picked.length = 0; draw(); } };
+    }
+    ctx.progress(0, N); ctx.say("ร้านเปิดแล้ว! ตวงน้ำให้ลูกค้ากัน");
+    next();
+  }
+});
+
+})();
+</script>
+</body>
+</html>

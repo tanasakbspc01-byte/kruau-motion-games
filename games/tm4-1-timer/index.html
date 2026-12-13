@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>นักจับเวลา · บอกระยะเวลา ป.4</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css">
+<style>
+.ang,.fig{display:block;width:100%;max-width:440px;box-sizing:border-box;height:auto;margin:8px auto;background:#fff;border-radius:18px;border:3px solid var(--line,#E5E7EB)}
+.fig{max-height:150px}
+.ang .ry,.fig .ry{stroke:#1F2937;stroke-width:4;stroke-linecap:round}
+.ang .ry.hi{stroke:#2563EB;stroke-width:5}
+.ang .ry.ghost{stroke:#94A3B8;stroke-dasharray:6 6}
+.ah{fill:none;stroke:#1F2937;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.dt{fill:#E11D48;stroke:#fff;stroke-width:2}
+.pn{font:700 20px Mali,sans-serif;fill:#0F172A}
+.arc{fill:none;stroke:#F97316;stroke-width:4}
+.arc.b{stroke:#2563EB}.arc.g{stroke:#16A34A}.arc.p{stroke:#9333EA}
+.wedge{fill:rgba(249,115,22,.22)}.wedge.b{fill:rgba(37,99,235,.18)}.wedge.g{fill:rgba(22,163,74,.2)}.wedge.p{fill:rgba(147,51,234,.18)}
+.al{font:700 17px Mali,sans-serif;fill:#C2410C}
+.al.b{fill:#1D4ED8}.al.g{fill:#15803D}.al.p{fill:#7E22CE}
+.nt{display:inline-flex;flex-direction:column;align-items:stretch;line-height:1;vertical-align:-.1em;margin:0 .1em}
+.nt svg{width:100%;height:.5em;overflow:visible;margin-bottom:2px}
+.nt svg line,.nt svg path{stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.prot .pbody{fill:rgba(186,230,253,.55);stroke:#0284C7;stroke-width:2}
+.prot .tk{stroke:#0369A1;stroke-width:1}.prot .tk.big{stroke-width:2}
+.prot .sc{font:700 11px sans-serif}.prot .sc.out{fill:#0C4A6E}.prot .sc.in{fill:#DC2626;font-size:10px}
+.prot .pbase{stroke:#0284C7;stroke-width:2}.prot .pc{fill:#0284C7}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.tapdot{fill:transparent;cursor:pointer}
+.choice small{display:block;font-size:.8em;font-weight:600;color:#64748B}
+.obj{display:block;max-width:480px;margin:4px auto 10px;background:#FEF3C7;border:2px dashed #F59E0B;border-radius:14px;padding:8px 14px}
+.big{font-size:1.6em;letter-spacing:1px}
+.huge{font-size:2.2em;font-weight:800;letter-spacing:2px}
+.meter{text-align:center;font-weight:700;color:#475569;min-height:1.4em}
+.btn.small{padding:6px 12px;font-size:.95rem}
+.pv{display:grid;gap:4px;max-width:640px;margin:8px auto}
+.pv .h{font-size:.72rem;font-weight:700;color:#475569;text-align:center}
+.pv .c{background:#fff;border:3px solid #CBD5E1;border-radius:12px;min-height:46px;display:grid;place-items:center;font-size:1.5rem;font-weight:800}
+.pv .c.on{border-color:#2563EB;background:#EFF6FF}
+.pv .c.bad{border-color:#E11D48;background:#FEE2E2}
+.pv .c.ok{border-color:#16A34A;background:#DCFCE7}
+.digits{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}
+.digits button{min-width:48px;min-height:48px;font-size:1.4rem;font-weight:800;border-radius:12px;border:3px solid #CBD5E1;background:#fff;cursor:pointer}
+.digits button:disabled{opacity:.3}
+.hm{display:flex;gap:12px;justify-content:center;margin:8px auto 10px;max-width:460px}
+.hmb{flex:1;background:#2F3843;color:#7FE3A0;border-radius:14px;padding:8px 14px;display:flex;align-items:baseline;justify-content:flex-end;gap:8px;cursor:pointer;border:4px solid transparent}
+.hmb span{font-size:2rem;font-weight:800;font-variant-numeric:tabular-nums}
+.hmb small{color:#CBD5E1;font-size:1rem}
+.hmb.on{border-color:#FBBF24}
+.clocks{display:flex;justify-content:center;align-items:center;gap:14px;flex-wrap:wrap;margin:6px 0}
+.clocks figure{margin:0;text-align:center}.clocks figcaption{font-weight:700;color:#475569}
+.obj{display:block;max-width:520px;margin:4px auto 10px;background:#FEF3C7;border:2px dashed #F59E0B;border-radius:14px;padding:8px 14px}
+.ttab{border-collapse:collapse;margin:6px auto;background:#fff;font-size:1rem;max-width:100%}
+.ttab th{background:#1E3A8A;color:#fff;padding:6px 10px}.ttab td{border:1px solid #CBD5E1;padding:5px 10px;text-align:center}
+.ttab tr:nth-child(even) td{background:#EFF6FF}
+
+
+</style>
+</head>
+<body>
+<script src="kit.js"></script>
+<script>
+(function(){
+const {rand, pick, shuffle, gcd} = KIT;
+const uniq4 = (right, cands) => { const o = [right]; for (const c of cands) if (o.length < 4 && c != null && c !== "" && !o.includes(c)) o.push(c); return shuffle(o); };
+/* ---------- angle library (ป.4 บทที่ 8 มุม) ---------- */
+const D2R = Math.PI / 180;
+const f1 = n => (+n).toFixed(1);
+const PT = (V, deg, r) => [V[0] + r * Math.cos(deg * D2R), V[1] - r * Math.sin(deg * D2R)];
+const norm = d => ((d % 360) + 360) % 360;
+/* arc from a1 counter-clockwise to a2 (math degrees) */
+function arcD(V, a1, a2, r){
+  const sw = norm(a2 - a1), p1 = PT(V, a1, r), p2 = PT(V, a1 + sw, r);
+  return `M${f1(p1[0])},${f1(p1[1])} A${r},${r} 0 ${sw > 180 ? 1 : 0} 0 ${f1(p2[0])},${f1(p2[1])}`;
+}
+function arrowHead(at, deg, s = 11){
+  const a = PT(at, deg + 150, s), b = PT(at, deg - 150, s);
+  return `<path d="M${f1(a[0])},${f1(a[1])} L${f1(at[0])},${f1(at[1])} L${f1(b[0])},${f1(b[1])}" class="ah"/>`;
+}
+function dotLabel(p, name, away){
+  const q = PT(p, away, 17);
+  return `<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="5" class="dt"/>` + (name ? `<text x="${f1(q[0])}" y="${f1(q[1] + 6)}" class="pn" text-anchor="middle">${name}</text>` : "");
+}
+/* one angle (or several rays) at a vertex.
+   o: {V, rays:[{deg, len, name, arrow}], arcs:[{a1, a2, r, cls, lab}], vname, W, H, cls} */
+function angSVG(o){
+  const W = o.W || 360, H = o.H || 240, V = o.V || [W / 2, H - 50];
+  let g = `<svg class="ang ${o.cls || ""}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  if (o.under) g += o.under(V);
+  for (const A of o.arcs || []){
+    const sw = norm(A.a2 - A.a1);
+    if (A.fill) { const p1 = PT(V, A.a1, A.r); g += `<path d="M${f1(V[0])},${f1(V[1])} L${f1(p1[0])},${f1(p1[1])} ${arcD(V, A.a1, A.a2, A.r).replace(/^M[^A]*/, "")} Z" class="wedge ${A.cls || ""}"/>`; }
+    if (Math.abs(sw - 90) < .01 && A.sq !== false){ const r = 18, a = PT(V, A.a1, r), b = PT(V, A.a1 + 45, r * Math.SQRT2), c = PT(V, A.a2, r); g += `<path d="M${f1(a[0])},${f1(a[1])} L${f1(b[0])},${f1(b[1])} L${f1(c[0])},${f1(c[1])}" class="arc ${A.cls || ""}"/>`; }
+    else g += `<path d="${arcD(V, A.a1, A.a2, A.r)}" class="arc ${A.cls || ""}"/>`;
+    if (A.lab){ const m = PT(V, A.a1 + sw / 2, A.r + (A.lr || 18)); g += `<text x="${f1(m[0])}" y="${f1(m[1] + 6)}" class="al ${A.cls || ""}" text-anchor="middle">${A.lab}</text>`; }
+  }
+  for (const R of o.rays || []){
+    const len = R.len || 120, e = PT(V, R.deg, len);
+    g += `<line x1="${f1(V[0])}" y1="${f1(V[1])}" x2="${f1(e[0])}" y2="${f1(e[1])}" class="ry ${R.cls || ""}"/>`;
+    if (R.arrow !== false) g += arrowHead(e, R.deg);
+    if (R.name) g += dotLabel(PT(V, R.deg, len * (R.at || .72)), R.name, R.deg + 90 * (R.side || 1) * (norm(R.deg) > 90 && norm(R.deg) < 270 ? -1 : 1));
+  }
+  if (o.vname !== undefined){ let mid = 270; if ((o.rays || []).length){ const ds = o.rays.map(r => norm(r.deg)); const sx = ds.reduce((s, d) => s + Math.cos(d * D2R), 0), sy = ds.reduce((s, d) => s + Math.sin(d * D2R), 0); mid = Math.atan2(sy, sx) / D2R + 180; } g += dotLabel(V, o.vname, mid); }
+  if (o.extra) g += o.extra(V);
+  return g + `</svg>`;
+}
+/* line / ray / segment figure. kind: "line" | "ray" | "seg". p first named point (ray starts here), q second */
+function figSVG(kind, n, deg = 0, o = {}){
+  const W = 360, H = 130, C = [W / 2, H / 2], half = 82, p = PT(C, deg + 180, half), q = PT(C, deg, half);
+  let g = `<svg class="fig" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  const ext = 70, a = kind === "line" ? PT(p, deg + 180, ext) : p, b = kind === "seg" ? q : PT(q, deg, ext);
+  g += `<line x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}" class="ry"/>`;
+  if (kind !== "seg") g += arrowHead(b, deg);
+  if (kind === "line") g += arrowHead(a, deg + 180);
+  g += dotLabel(p, n[0], deg + 90) + dotLabel(q, n[1], deg + 90);
+  return g + `</svg>`;
+}
+/* notation: segment AB (bar), ray AB (arrow →), line AB (↔) */
+function nt(kind, s){
+  const bar = kind === "seg" ? `<line x1="2" y1="6" x2="38" y2="6"/>` : kind === "ray" ? `<line x1="2" y1="6" x2="36" y2="6"/><path d="M30,2 L37,6 L30,10"/>` : `<line x1="4" y1="6" x2="36" y2="6"/><path d="M30,2 L37,6 L30,10 M10,2 L3,6 L10,10"/>`;
+  return `<span class="nt"><svg viewBox="0 0 40 12" preserveAspectRatio="none">${bar}</svg>${s}</span>`;
+}
+const KNAME = {seg:"ส่วนของเส้นตรง", ray:"รังสี", line:"เส้นตรง"};
+const angType = d => d < 90 ? "มุมแหลม" : d === 90 ? "มุมฉาก" : d < 180 ? "มุมป้าน" : d === 180 ? "มุมตรง" : "มุมกลับ";
+const TYPES = ["มุมแหลม", "มุมฉาก", "มุมป้าน", "มุมตรง", "มุมกลับ"];
+/* protractor: center V, radius R, flat edge horizontal. outer scale 0 at the left, inner scale 0 at the right */
+function protSVG(V, R, o = {}){
+  let g = `<g class="prot"><path d="M${f1(V[0] - R - 8)},${f1(V[1] + 8)} L${f1(V[0] + R + 8)},${f1(V[1] + 8)} A${R + 8},${R + 8} 0 0 0 ${f1(V[0] - R - 8)},${f1(V[1] + 8)} Z" class="pbody"/>`;
+  for (let d = 0; d <= 180; d++){
+    const L = d % 10 === 0 ? 12 : d % 5 === 0 ? 8 : 4, a = PT(V, d, R), b = PT(V, d, R - L);
+    g += `<line x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}" class="tk${d % 10 ? "" : " big"}"/>`;
+    if (d % 10 === 0){ const t1 = PT(V, d, R - 22), t2 = PT(V, d, R - 40);
+      g += `<text x="${f1(t1[0])}" y="${f1(t1[1] + 4)}" class="sc out" text-anchor="middle">${180 - d}</text><text x="${f1(t2[0])}" y="${f1(t2[1] + 4)}" class="sc in" text-anchor="middle">${d}</text>`; }
+  }
+  g += `<line x1="${f1(V[0] - R)}" y1="${f1(V[1])}" x2="${f1(V[0] + R)}" y2="${f1(V[1])}" class="pbase"/><circle cx="${f1(V[0])}" cy="${f1(V[1])}" r="3.5" class="pc"/>`;
+  return g + `</g>`;
+}
+/* ---------- shared helpers ---------- */
+function nextBtn(ctx, fn, t = "ไปข้อต่อไป ▶"){ const nx = document.createElement("div"); nx.className = "mcq-next"; nx.innerHTML = `<button class="btn" type="button">${t}</button>`; ctx.stage.appendChild(nx); nx.firstChild.onclick = () => { nx.remove(); fn(); }; }
+/* two tries then reveal. o: {q, a, done, okMsg, reveal, onFail, next} -> check(ok, hint) returns "ok" | "retry" | "fail" | "locked" */
+function twoTry(ctx, o){
+  let miss = 0, lock = false;
+  const check = (ok, hint) => {
+    if (lock) return "locked";
+    if (ok){ lock = true; ctx.record({q:o.q, a:o.a, score: miss ? .5 : 1}); ctx.correct(miss ? 50 : 100, o.okMsg); ctx.after(o.wait || 1300, o.done); return "ok"; }
+    miss++;
+    if (miss < 2){ ctx.wrong((hint || "ยังไม่ถูก ลองใหม่อีกครั้ง") + " (เหลืออีก 1 ครั้ง)"); return "retry"; }
+    lock = true; ctx.wrong(null); ctx.record({q:o.q, a:o.a, score:0}); ctx.reveal("📖 เฉลย: " + (o.reveal || o.a));
+    if (o.onFail) o.onFail(); nextBtn(ctx, o.done, o.next); return "fail";
+  };
+  check.locked = () => lock;
+  return check;
+}
+const LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ".split("");
+const pickNames = k => shuffle(LETTERS.slice()).slice(0, k);
+/* ---------- whole numbers (ป.4) ---------- */
+const PLACES = ["หน่วย", "สิบ", "ร้อย", "พัน", "หมื่น", "แสน", "ล้าน", "สิบล้าน", "ร้อยล้าน"];
+const TH_D = ["ศูนย์", "หนึ่ง", "สอง", "สาม", "สี่", "ห้า", "หก", "เจ็ด", "แปด", "เก้า"];
+const comma = n => Number(n).toLocaleString("en-US");
+const thDigits = n => String(n).replace(/\d/g, d => "๐๑๒๓๔๕๖๗๘๙"[d]);
+function words6(n, top){ /* n < 1,000,000 */
+  const s = String(n).padStart(6, "0"); let out = "";
+  const unitNames = ["แสน", "หมื่น", "พัน", "ร้อย", "สิบ", ""];
+  for (let i = 0; i < 6; i++){ const d = +s[i]; if (!d) continue;
+    if (i === 4){ out += (d === 1 ? "" : d === 2 ? "ยี่" : TH_D[d]) + "สิบ"; }
+    else if (i === 5){ out += d === 1 && (n > 9 || top) ? "เอ็ด" : TH_D[d]; }
+    else out += TH_D[d] + unitNames[i]; }
+  return out;
+}
+function thaiWords(n){ if (n === 0) return "ศูนย์"; const hi = Math.floor(n / 1e6), lo = n % 1e6; return (hi ? thaiWords(hi) + "ล้าน" : "") + (lo ? words6(lo, hi > 0) : ""); }
+const digitsOf = n => String(n).split("").map(Number);
+const placeOf = (n, i) => Math.floor(n / 10 ** i) % 10; /* i = 0 units */
+function randBig(minDigits, maxDigits, noZeroHeavy){ const d = rand(minDigits, maxDigits); let s = String(rand(1, 9)); for (let i = 1; i < d; i++) s += Math.random() < (noZeroHeavy ? .1 : .25) ? "0" : rand(1, 9); return +s; }
+const expanded = n => digitsOf(n).map((d, i, a) => d ? comma(d * 10 ** (a.length - 1 - i)) : null).filter(Boolean).join(" + ");
+/* place-value chart: tap a column, then a digit. o: {label, task, target, cols, done, okMsg, tip} */
+function pvBuild(ctx, o){
+  const cols = o.cols, cur = Array(cols).fill(null); let at = 0;
+  ctx.stage.innerHTML = `<div class="qcard"><div class="qlabel">${o.label}</div><div class="qtext">${o.task}</div></div><div class="pv" id="pv" style="grid-template-columns:repeat(${cols},1fr)"></div><div class="meter" id="m"></div><div class="digits" id="dg">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(d => `<button type="button" data-d="${d}">${d}</button>`).join("")}<button type="button" data-d="x">⌫</button></div><div class="row"><button class="btn" type="button" id="ok">ตรวจ</button></div>`;
+  const $ = s => ctx.stage.querySelector(s), want = String(o.target).padStart(cols, " ");
+  const paint = show => { $("#pv").innerHTML = [...Array(cols).keys()].map(i => `<div class="h">${PLACES[cols - 1 - i]}</div>`).join("") + [...Array(cols).keys()].map(i => { const v = show ? want[i].trim() : cur[i]; return `<div class="c${i === at && !show ? " on" : ""}${show ? " ok" : ""}" data-i="${i}">${v == null ? "" : v}</div>`; }).join("");
+    const s = cur.map(x => x == null ? "" : x).join(""); $("#m").textContent = s ? "อ่านได้: " + (s.replace(/^0+/, "") ? comma(+s) : "0") : "แตะช่องหลัก แล้วแตะตัวเลข"; };
+  paint();
+  const check = twoTry(ctx, {q:o.task.replace(/<[^>]+>/g, ""), a:comma(o.target), done:o.done, okMsg:o.okMsg || "ถูกต้องทุกหลัก! 🎉", onFail:() => paint(true)});
+  $("#pv").onclick = e => { const c = e.target.closest("[data-i]"); if (!c || check.locked()) return; at = +c.dataset.i; paint(); };
+  $("#dg").onclick = e => { const b = e.target.closest("[data-d]"); if (!b || check.locked()) return; if (b.dataset.d === "x"){ cur[at] = null; at = Math.max(0, at - 1); } else { cur[at] = +b.dataset.d; at = Math.min(cols - 1, at + 1); } KIT.sfx.tap(); paint(); };
+  $("#ok").onclick = () => { if (check.locked()) return; const s = cur.map((x, i) => x == null ? (want[i] === " " ? " " : "_") : String(x)).join("");
+    const lead = s.replace(/^[ _0]+/, ""), good = lead === String(o.target);
+    const miss = cur.some((x, i) => x == null && want[i] !== " " && i >= want.search(/\S/));
+    const r = check(good, miss ? "ยังมีหลักที่ว่างอยู่ — หลักที่ไม่มีค่าต้องเติม 0" : o.tip || "ลองอ่านทีละหลักจากซ้ายไปขวาอีกครั้ง"); if (r === "ok") paint(true); };
+}
+const kidNames = k => shuffle(["ต้น", "ฟ้า", "มิว", "บีม", "ใบเตย", "ภูมิ", "น้ำใส", "เจได", "พลอย", "ไอซ์", "ข้าวหอม", "ธันวา"]).slice(0, k);
+const p2 = n => String(n).padStart(2, "0");
+const tm = m => `${p2(Math.floor(m / 60) % 24)}.${p2(m % 60)} น.`;
+const dur = m => { const h = Math.floor(m / 60), r = m % 60; return h && r ? `${h} ชั่วโมง ${r} นาที` : h ? `${h} ชั่วโมง` : `${r} นาที`; };
+function clockSVG(m, sz){ sz = sz || 120; const h = (m / 60) % 12, mm = m % 60, c = 60, ah = (h * 30 - 90) * Math.PI / 180, am = (mm * 6 - 90) * Math.PI / 180;
+  let t = ""; for (let i = 1; i <= 12; i++){ const a = (i * 30 - 90) * Math.PI / 180; t += `<text x="${c + 43 * Math.cos(a)}" y="${c + 43 * Math.sin(a) + 5}" text-anchor="middle" font-size="13" font-weight="700" fill="#334155">${i}</text>`; }
+  for (let i = 0; i < 60; i++){ const a = i * 6 * Math.PI / 180, r1 = i % 5 ? 53 : 50; t += `<line x1="${c + r1 * Math.cos(a)}" y1="${c + r1 * Math.sin(a)}" x2="${c + 56 * Math.cos(a)}" y2="${c + 56 * Math.sin(a)}" stroke="#94A3B8" stroke-width="${i % 5 ? 1 : 2}"/>`; }
+  return `<svg viewBox="0 0 120 120" width="${sz}" height="${sz}"><circle cx="60" cy="60" r="58" fill="#fff" stroke="#334155" stroke-width="3"/>${t}<line x1="60" y1="60" x2="${c + 28 * Math.cos(ah)}" y2="${c + 28 * Math.sin(ah)}" stroke="#1E293B" stroke-width="5" stroke-linecap="round"/><line x1="60" y1="60" x2="${c + 44 * Math.cos(am)}" y2="${c + 44 * Math.sin(am)}" stroke="#EF4444" stroke-width="3" stroke-linecap="round"/><circle cx="60" cy="60" r="4" fill="#1E293B"/></svg>`; }
+/* hmBoard: answer as hours + minutes. o:{label, html, h, m, done, sub:{h1,m1,h2,m2} for borrow diagnosis, unitH, unitM} */
+function hmBoard(ctx, o){
+  let v = ["", ""], f = 0, tries = 0, fin = false; const uH = o.unitH || "ชั่วโมง", uM = o.unitM || "นาที";
+  const host = ctx.stage;
+  const paint = () => { host.innerHTML = `<div class="qcard"><div class="qlabel">${o.label}</div><div class="qtext">${o.html}</div></div><div class="hm"><div class="hmb ${f === 0 ? "on" : ""}" data-f="0"><span>${v[0] || "&nbsp;"}</span><small>${uH}</small></div><div class="hmb ${f === 1 ? "on" : ""}" data-f="1"><span>${v[1] || "&nbsp;"}</span><small>${uM}</small></div></div><div class="kp" id="hmk">${[7, 8, 9, 4, 5, 6, 1, 2, 3, "⌫", 0, "➜"].map(d => `<button type="button" data-d="${d}">${d}</button>`).join("")}<button type="button" class="kp-ok" id="hmok">ตรวจคำตอบ ✓</button></div>`;
+    host.querySelector(".hm").onclick = e => { const b = e.target.closest(".hmb"); if (b){ f = +b.dataset.f; paint(); } };
+    host.querySelector("#hmk").onclick = e => { const b = e.target.closest("button"); if (!b || fin) return; if (b.id === "hmok") return check(); const d = b.dataset.d; KIT.sfx.tap();
+      if (d === "⌫") v[f] = v[f].slice(0, -1); else if (d === "➜") f = 1 - f; else if (v[f].length < 4) v[f] += d; paint(); };
+  };
+  const check = () => { const H = +(v[0] || 0), M = +(v[1] || 0); if (v[0] === "" && v[1] === ""){ ctx.say("ใส่คำตอบก่อนนะ", "bad"); return; }
+    if (H === o.h && M === o.m){ fin = true; const sc = tries ? .5 : 1; ctx.record({q:o.q || o.label, a:`${o.h} ${uH} ${o.m} ${uM}`, score:sc}); ctx.correct(tries ? 50 : 100, o.okMsg || `ถูกต้อง! ${o.h} ${uH} ${o.m} ${uM}`); ctx.after(1500, o.done); return; }
+    tries++; KIT.sfx.bad(); let why = "ลองใหม่อีกครั้ง";
+    if (o.sub && M === o.m + 40 && (H === o.h || H === o.h + 1)) why = `ยืม 1 ${uH} ได้ <b>60 ${uM}</b> ไม่ใช่ 100!`;
+    else if (M >= 60) why = `${uM}ต้องไม่ถึง 60 — 60 ${uM} = 1 ${uH} ให้ทดไปหลัก${uH}`;
+    else if (o.sub && M === o.m && H === o.h + 1) why = `ยืมมาแล้ว อย่าลืมลด${uH}ลง 1!`;
+    else if (o.add && M === o.m + 60 && H === o.h - 1) why = `นาทีเกิน 60 ต้องทดเป็น 1 ${uH}!`;
+    else if (M === o.m) why = `${uM}ถูกแล้ว ตรวจ${uH}อีกครั้ง`; else if (H === o.h) why = `${uH}ถูกแล้ว ตรวจ${uM}อีกครั้ง`;
+    if (tries >= 2){ fin = true; ctx.record({q:o.q || o.label, a:`${o.h} ${uH} ${o.m} ${uM}`, score:0}); ctx.wrong(`${why} · คำตอบ ${o.h} ${uH} ${o.m} ${uM}${o.explain ? " · " + o.explain : ""}`); ctx.after(2600, o.done); return; }
+    ctx.say("❌ " + why + " (เหลืออีก 1 ครั้ง)", "bad"); };
+  paint();
+}
+const N = 8;
+const ACT = ["ไลฟ์สตรีมเล่นเกม", "ซ้อมฟุตบอล", "เรียนพิเศษออนไลน์", "ดูหนังในโรงภาพยนตร์", "แข่ง e-sport", "ทำการบ้าน", "ซ้อมเต้น cover"];
+function pair(lv){ for (;;){ const s = rand(lv === 3 ? 6 * 12 : 7 * 12, lv === 3 ? 22 * 12 : 18 * 12) * 5, d = lv === 1 ? rand(1, 3) * 60 + rand(0, 6) * 5 : rand(1, 5) * 60 + rand(1, 11) * 5, e = s + d; if (e >= 24 * 60) continue; const borrow = (e % 60) < (s % 60); if (lv === 1 && borrow) continue; if (lv >= 2 && !borrow && Math.random() < .7) continue; return {s, e, d}; } }
+function clockQ(ctx, lbl, lv, done){ const P = pair(lv), nm = kidNames(1)[0], a = pick(ACT);
+  hmBoard(ctx, {label:lbl + " · อ่านนาฬิกา", q:`${tm(P.s)} ถึง ${tm(P.e)}`, html:`${nm}${a} ตั้งแต่ <b>${tm(P.s)}</b> ถึง <b>${tm(P.e)}</b><div class="clocks"><figure>${clockSVG(P.s)}<figcaption>เริ่ม ${tm(P.s)}</figcaption></figure><div style="font-size:2rem">➜</div><figure>${clockSVG(P.e)}<figcaption>เลิก ${tm(P.e)}</figcaption></figure></div>ใช้เวลานานเท่าใด`, h:Math.floor(P.d / 60), m:P.d % 60, sub:1, explain:`${tm(P.e)} − ${tm(P.s)} = ${dur(P.d)}`, done}); }
+function subQ(ctx, lbl, lv, done){ const P = pair(Math.max(2, lv)), e = P.e, s = P.s;
+  hmBoard(ctx, {label:lbl + " · ตั้งลบเวลา", q:`${tm(e)} − ${tm(s)}`, html:`<table class="ttab tsub"><tr><th></th><th>ชั่วโมง</th><th>นาที</th></tr><tr><td></td><td>${Math.floor(e / 60)}</td><td>${p2(e % 60)}</td></tr><tr><td>−</td><td>${Math.floor(s / 60)}</td><td>${p2(s % 60)}</td></tr></table><small>💡 นาทีไม่พอลบ ให้ยืม 1 ชั่วโมง = <b>60</b> นาที</small>`, h:Math.floor(P.d / 60), m:P.d % 60, sub:1, explain:`ยืม 1 ชม. → ${e % 60} + 60 = ${e % 60 + 60} นาที − ${s % 60} = ${P.d % 60} นาที · ${Math.floor(e / 60) - 1} − ${Math.floor(s / 60)} = ${Math.floor(P.d / 60)} ชม.`, done}); }
+function convQ(lv){ const k = rand(0, lv === 1 ? 1 : 3);
+  if (k === 0){ const h = rand(1, 5), m = rand(1, 11) * 5; return {kind:"K", html:`<span class="big">${h} ชั่วโมง ${m} นาที = ? นาที</span><br><small>1 ชั่วโมง = 60 นาที</small>`, answer:h * 60 + m, unit:"นาที", explain:`${h} × 60 + ${m} = ${h * 60 + m} นาที`, hint:"ชั่วโมง × 60 แล้วบวกนาที (ไม่ใช่ × 100)"}; }
+  if (k === 1){ const t = rand(65, 300); return {kind:"HM", html:`<span class="big">${t} นาที = ? ชั่วโมง ? นาที</span>`, h:Math.floor(t / 60), m:t % 60, explain:`${t} ÷ 60 = ${Math.floor(t / 60)} เศษ ${t % 60}`}; }
+  if (k === 2){ const d = rand(1, 4), h = rand(1, 23); return {kind:"K", html:`<span class="big">${d} วัน ${h} ชั่วโมง = ? ชั่วโมง</span><br><small>1 วัน = 24 ชั่วโมง</small>`, answer:d * 24 + h, unit:"ชั่วโมง", explain:`${d} × 24 + ${h} = ${d * 24 + h} ชั่วโมง`, hint:"1 วัน = 24 ชั่วโมง"}; }
+  const t = rand(25, 100); return {kind:"HM", html:`<span class="big">${t} ชั่วโมง = ? วัน ? ชั่วโมง</span>`, h:Math.floor(t / 24), m:t % 24, uH:"วัน", uM:"ชั่วโมง", explain:`${t} ÷ 24 = ${Math.floor(t / 24)} เศษ ${t % 24}`}; }
+function endQ(lv){ const P = pair(lv), a = pick(ACT), r = tm(P.e), o = uniq4(r, [tm(P.e + 40), tm(P.e - 60), tm(P.s + Math.floor(P.d / 60) * 100 % 1440 + P.d % 60)].filter(x => x !== r));
+  return {html:`เริ่ม${a}เวลา <b>${tm(P.s)}</b> ใช้เวลา <b>${dur(P.d)}</b><br>จะเสร็จเวลาใด`, options:o, answer:o.indexOf(r), cols:2, explain:`${tm(P.s)} + ${dur(P.d)} = ${r}`}; }
+const PLAN = {1:["C", "V", "C", "E", "V", "C", "V", "E"], 2:["C", "S", "V", "C", "S", "E", "V", "S"], 3:["S", "C", "V", "S", "E", "V", "C", "S"]};
+KIT.mount({
+  key:"tm4-1-duration", title:"นักจับเวลา", subtitle:"คณิตศาสตร์ ป.4 · บทที่ 5 เวลา · 5.1 การบอกระยะเวลา",
+  heroHTML:"จับเวลาให้แม่น <em>ยืม 1 ชั่วโมง = 60 นาที</em> ⏱️", heroDesc:"อ่านนาฬิกาบอกระยะเวลา ตั้งลบเวลาที่ต้องยืมชั่วโมง เปลี่ยนหน่วยชั่วโมง นาที วัน",
+  progIcon:"⏱️",
+  howto:["ใส่คำตอบ 2 ช่อง: แตะช่อง ชั่วโมง / นาที แล้วกดตัวเลข (➜ สลับช่อง)","นาทีไม่พอลบ ยืม 1 ชั่วโมง มาเป็น 60 นาที (ไม่ใช่ 100!)","1 ชั่วโมง = 60 นาที · 1 วัน = 24 ชั่วโมง"],
+  note:"ข้อผิดพลาดที่พบบ่อย: ยืมแล้วเติม 100 แทน 60 และลืมลดชั่วโมงลง 1",
+  levels:{1:{pill:N+" ภารกิจ", color:"var(--green)", desc:"ไม่ต้องยืม"}, 2:{pill:N+" ภารกิจ", color:"var(--blue)", desc:"ต้องยืมชั่วโมง"}, 3:{pill:N+" ภารกิจ", color:"var(--purple)", desc:"วัน ชั่วโมง นาที"}},
+  classroom:{gen: lv => { if (Math.random() < .5) return endQ(lv); const P = pair(Math.max(2, lv)), r = dur(P.d), w = dur(P.d + 40), o = uniq4(r, [w, dur(P.d + 60), dur(Math.max(5, P.d - 60))]); return {html:`${tm(P.s)} ถึง ${tm(P.e)} นานเท่าใด`, options:o, answer:o.indexOf(r), cols:1, explain:`${tm(P.e)} − ${tm(P.s)} = ${r} (ยืม 1 ชม. = 60 นาที)`}; }},
+  play(level, ctx){
+    let idx = 0;
+    const done = () => { idx++; ctx.progress(idx, N); next(); };
+    function next(){
+      if (idx >= N){ ctx.finish({targetSec: 360}); return; }
+      const lbl = `ภารกิจ ${idx + 1} จาก ${N}`, k = PLAN[level][idx];
+      if (k === "C") return clockQ(ctx, lbl, level, done);
+      if (k === "S") return subQ(ctx, lbl, level, done);
+      if (k === "E"){ const q = endQ(level); return KIT.mcq(ctx, ctx.stage, {label:lbl + " · เวลาเสร็จ", html:q.html, options:q.options, answer:q.answer, cols:2, explain:q.explain, onNext:done}); }
+      const q = convQ(level);
+      if (q.kind === "K") return KIT.keypad(ctx, ctx.stage, {label:lbl + " · เปลี่ยนหน่วย", html:q.html, answer:q.answer, unit:q.unit, explain:q.explain, hint:q.hint, onNext:done});
+      hmBoard(ctx, {label:lbl + " · เปลี่ยนหน่วย", html:q.html, h:q.h, m:q.m, unitH:q.uH, unitM:q.uM, explain:q.explain, done});
+    }
+    ctx.progress(0, N); ctx.say("เริ่มจับเวลา!");
+    next();
+  }
+});
+
+})();
+</script>
+</body>
+</html>

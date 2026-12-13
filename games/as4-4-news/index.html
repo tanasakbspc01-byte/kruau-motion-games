@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ข่าวเด่นตัวเลข · โจทย์ปัญหาการบวกลบ ป.4</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css">
+<style>
+.ang,.fig{display:block;width:100%;max-width:440px;box-sizing:border-box;height:auto;margin:8px auto;background:#fff;border-radius:18px;border:3px solid var(--line,#E5E7EB)}
+.fig{max-height:150px}
+.ang .ry,.fig .ry{stroke:#1F2937;stroke-width:4;stroke-linecap:round}
+.ang .ry.hi{stroke:#2563EB;stroke-width:5}
+.ang .ry.ghost{stroke:#94A3B8;stroke-dasharray:6 6}
+.ah{fill:none;stroke:#1F2937;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.dt{fill:#E11D48;stroke:#fff;stroke-width:2}
+.pn{font:700 20px Mali,sans-serif;fill:#0F172A}
+.arc{fill:none;stroke:#F97316;stroke-width:4}
+.arc.b{stroke:#2563EB}.arc.g{stroke:#16A34A}.arc.p{stroke:#9333EA}
+.wedge{fill:rgba(249,115,22,.22)}.wedge.b{fill:rgba(37,99,235,.18)}.wedge.g{fill:rgba(22,163,74,.2)}.wedge.p{fill:rgba(147,51,234,.18)}
+.al{font:700 17px Mali,sans-serif;fill:#C2410C}
+.al.b{fill:#1D4ED8}.al.g{fill:#15803D}.al.p{fill:#7E22CE}
+.nt{display:inline-flex;flex-direction:column;align-items:stretch;line-height:1;vertical-align:-.1em;margin:0 .1em}
+.nt svg{width:100%;height:.5em;overflow:visible;margin-bottom:2px}
+.nt svg line,.nt svg path{stroke:currentColor;stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.prot .pbody{fill:rgba(186,230,253,.55);stroke:#0284C7;stroke-width:2}
+.prot .tk{stroke:#0369A1;stroke-width:1}.prot .tk.big{stroke-width:2}
+.prot .sc{font:700 11px sans-serif}.prot .sc.out{fill:#0C4A6E}.prot .sc.in{fill:#DC2626;font-size:10px}
+.prot .pbase{stroke:#0284C7;stroke-width:2}.prot .pc{fill:#0284C7}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.tapdot{fill:transparent;cursor:pointer}
+.choice small{display:block;font-size:.8em;font-weight:600;color:#64748B}
+.obj{display:block;max-width:480px;margin:4px auto 10px;background:#FEF3C7;border:2px dashed #F59E0B;border-radius:14px;padding:8px 14px}
+.big{font-size:1.6em;letter-spacing:1px}
+.huge{font-size:2.2em;font-weight:800;letter-spacing:2px}
+.meter{text-align:center;font-weight:700;color:#475569;min-height:1.4em}
+.btn.small{padding:6px 12px;font-size:.95rem}
+.pv{display:grid;gap:4px;max-width:640px;margin:8px auto}
+.pv .h{font-size:.72rem;font-weight:700;color:#475569;text-align:center}
+.pv .c{background:#fff;border:3px solid #CBD5E1;border-radius:12px;min-height:46px;display:grid;place-items:center;font-size:1.5rem;font-weight:800}
+.pv .c.on{border-color:#2563EB;background:#EFF6FF}
+.pv .c.bad{border-color:#E11D48;background:#FEE2E2}
+.pv .c.ok{border-color:#16A34A;background:#DCFCE7}
+.digits{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:8px 0}
+.digits button{min-width:48px;min-height:48px;font-size:1.4rem;font-weight:800;border-radius:12px;border:3px solid #CBD5E1;background:#fff;cursor:pointer}
+.digits button:disabled{opacity:.3}
+.cb{width:100%;max-width:560px;margin:8px auto;box-sizing:border-box}
+.cg{display:grid;gap:4px;justify-content:center}
+.cc{min-height:44px;display:grid;place-items:center;font-size:1.55rem;font-weight:800;font-family:Mali,monospace;border-radius:10px}
+.cc.sg{font-size:1.3rem;color:#475569}
+.cc.num{background:transparent}
+.cc.ul{border-bottom:4px solid #334155;border-radius:0}
+.cc.inp{background:#fff;border:3px solid #CBD5E1;cursor:pointer}
+.cc.inp.on{border-color:#2563EB;background:#EFF6FF}
+.cc.inp.bad{border-color:#E11D48;background:#FEE2E2}
+.cc.inp.good{border-color:#16A34A;background:#DCFCE7}
+.cc.scr{min-height:30px;font-size:1rem;color:#B45309;background:#FEF9C3;border:2px dashed #FACC15;cursor:pointer}
+.cc.scr.on{border-color:#2563EB}
+.calc{width:100%;max-width:300px;margin:8px auto;background:#1E293B;border-radius:22px;padding:14px;box-sizing:border-box;box-shadow:0 8px 0 #0F172A}
+.calc .cd{background:#D9F99D;color:#14532D;font:700 1.9rem monospace;text-align:right;padding:10px 12px;border-radius:10px;margin-bottom:10px;min-height:44px;overflow:hidden}
+.calc .ck{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.calc .ck button{min-height:52px;font-size:1.4rem;font-weight:800;border:none;border-radius:12px;background:#E2E8F0;cursor:pointer}
+.calc .ck button[data-k="="],.calc .ck button[data-k="+"],.calc .ck button[data-k="−"],.calc .ck button[data-k="×"],.calc .ck button[data-k="÷"]{background:#FB923C;color:#fff}
+.calc .ck button[data-k="C"]{background:#F87171;color:#fff}
+.calc .ck button.brk{background:#475569;color:#94A3B8;text-decoration:line-through}
+
+</style>
+</head>
+<body>
+<script src="kit.js"></script>
+<script>
+(function(){
+const {rand, pick, shuffle, gcd} = KIT;
+const uniq4 = (right, cands) => { const o = [right]; for (const c of cands) if (o.length < 4 && c != null && c !== "" && !o.includes(c)) o.push(c); return shuffle(o); };
+/* ---------- angle library (ป.4 บทที่ 8 มุม) ---------- */
+const D2R = Math.PI / 180;
+const f1 = n => (+n).toFixed(1);
+const PT = (V, deg, r) => [V[0] + r * Math.cos(deg * D2R), V[1] - r * Math.sin(deg * D2R)];
+const norm = d => ((d % 360) + 360) % 360;
+/* arc from a1 counter-clockwise to a2 (math degrees) */
+function arcD(V, a1, a2, r){
+  const sw = norm(a2 - a1), p1 = PT(V, a1, r), p2 = PT(V, a1 + sw, r);
+  return `M${f1(p1[0])},${f1(p1[1])} A${r},${r} 0 ${sw > 180 ? 1 : 0} 0 ${f1(p2[0])},${f1(p2[1])}`;
+}
+function arrowHead(at, deg, s = 11){
+  const a = PT(at, deg + 150, s), b = PT(at, deg - 150, s);
+  return `<path d="M${f1(a[0])},${f1(a[1])} L${f1(at[0])},${f1(at[1])} L${f1(b[0])},${f1(b[1])}" class="ah"/>`;
+}
+function dotLabel(p, name, away){
+  const q = PT(p, away, 17);
+  return `<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="5" class="dt"/>` + (name ? `<text x="${f1(q[0])}" y="${f1(q[1] + 6)}" class="pn" text-anchor="middle">${name}</text>` : "");
+}
+/* one angle (or several rays) at a vertex.
+   o: {V, rays:[{deg, len, name, arrow}], arcs:[{a1, a2, r, cls, lab}], vname, W, H, cls} */
+function angSVG(o){
+  const W = o.W || 360, H = o.H || 240, V = o.V || [W / 2, H - 50];
+  let g = `<svg class="ang ${o.cls || ""}" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  if (o.under) g += o.under(V);
+  for (const A of o.arcs || []){
+    const sw = norm(A.a2 - A.a1);
+    if (A.fill) { const p1 = PT(V, A.a1, A.r); g += `<path d="M${f1(V[0])},${f1(V[1])} L${f1(p1[0])},${f1(p1[1])} ${arcD(V, A.a1, A.a2, A.r).replace(/^M[^A]*/, "")} Z" class="wedge ${A.cls || ""}"/>`; }
+    if (Math.abs(sw - 90) < .01 && A.sq !== false){ const r = 18, a = PT(V, A.a1, r), b = PT(V, A.a1 + 45, r * Math.SQRT2), c = PT(V, A.a2, r); g += `<path d="M${f1(a[0])},${f1(a[1])} L${f1(b[0])},${f1(b[1])} L${f1(c[0])},${f1(c[1])}" class="arc ${A.cls || ""}"/>`; }
+    else g += `<path d="${arcD(V, A.a1, A.a2, A.r)}" class="arc ${A.cls || ""}"/>`;
+    if (A.lab){ const m = PT(V, A.a1 + sw / 2, A.r + (A.lr || 18)); g += `<text x="${f1(m[0])}" y="${f1(m[1] + 6)}" class="al ${A.cls || ""}" text-anchor="middle">${A.lab}</text>`; }
+  }
+  for (const R of o.rays || []){
+    const len = R.len || 120, e = PT(V, R.deg, len);
+    g += `<line x1="${f1(V[0])}" y1="${f1(V[1])}" x2="${f1(e[0])}" y2="${f1(e[1])}" class="ry ${R.cls || ""}"/>`;
+    if (R.arrow !== false) g += arrowHead(e, R.deg);
+    if (R.name) g += dotLabel(PT(V, R.deg, len * (R.at || .72)), R.name, R.deg + 90 * (R.side || 1) * (norm(R.deg) > 90 && norm(R.deg) < 270 ? -1 : 1));
+  }
+  if (o.vname !== undefined){ let mid = 270; if ((o.rays || []).length){ const ds = o.rays.map(r => norm(r.deg)); const sx = ds.reduce((s, d) => s + Math.cos(d * D2R), 0), sy = ds.reduce((s, d) => s + Math.sin(d * D2R), 0); mid = Math.atan2(sy, sx) / D2R + 180; } g += dotLabel(V, o.vname, mid); }
+  if (o.extra) g += o.extra(V);
+  return g + `</svg>`;
+}
+/* line / ray / segment figure. kind: "line" | "ray" | "seg". p first named point (ray starts here), q second */
+function figSVG(kind, n, deg = 0, o = {}){
+  const W = 360, H = 130, C = [W / 2, H / 2], half = 82, p = PT(C, deg + 180, half), q = PT(C, deg, half);
+  let g = `<svg class="fig" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  const ext = 70, a = kind === "line" ? PT(p, deg + 180, ext) : p, b = kind === "seg" ? q : PT(q, deg, ext);
+  g += `<line x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}" class="ry"/>`;
+  if (kind !== "seg") g += arrowHead(b, deg);
+  if (kind === "line") g += arrowHead(a, deg + 180);
+  g += dotLabel(p, n[0], deg + 90) + dotLabel(q, n[1], deg + 90);
+  return g + `</svg>`;
+}
+/* notation: segment AB (bar), ray AB (arrow →), line AB (↔) */
+function nt(kind, s){
+  const bar = kind === "seg" ? `<line x1="2" y1="6" x2="38" y2="6"/>` : kind === "ray" ? `<line x1="2" y1="6" x2="36" y2="6"/><path d="M30,2 L37,6 L30,10"/>` : `<line x1="4" y1="6" x2="36" y2="6"/><path d="M30,2 L37,6 L30,10 M10,2 L3,6 L10,10"/>`;
+  return `<span class="nt"><svg viewBox="0 0 40 12" preserveAspectRatio="none">${bar}</svg>${s}</span>`;
+}
+const KNAME = {seg:"ส่วนของเส้นตรง", ray:"รังสี", line:"เส้นตรง"};
+const angType = d => d < 90 ? "มุมแหลม" : d === 90 ? "มุมฉาก" : d < 180 ? "มุมป้าน" : d === 180 ? "มุมตรง" : "มุมกลับ";
+const TYPES = ["มุมแหลม", "มุมฉาก", "มุมป้าน", "มุมตรง", "มุมกลับ"];
+/* protractor: center V, radius R, flat edge horizontal. outer scale 0 at the left, inner scale 0 at the right */
+function protSVG(V, R, o = {}){
+  let g = `<g class="prot"><path d="M${f1(V[0] - R - 8)},${f1(V[1] + 8)} L${f1(V[0] + R + 8)},${f1(V[1] + 8)} A${R + 8},${R + 8} 0 0 0 ${f1(V[0] - R - 8)},${f1(V[1] + 8)} Z" class="pbody"/>`;
+  for (let d = 0; d <= 180; d++){
+    const L = d % 10 === 0 ? 12 : d % 5 === 0 ? 8 : 4, a = PT(V, d, R), b = PT(V, d, R - L);
+    g += `<line x1="${f1(a[0])}" y1="${f1(a[1])}" x2="${f1(b[0])}" y2="${f1(b[1])}" class="tk${d % 10 ? "" : " big"}"/>`;
+    if (d % 10 === 0){ const t1 = PT(V, d, R - 22), t2 = PT(V, d, R - 40);
+      g += `<text x="${f1(t1[0])}" y="${f1(t1[1] + 4)}" class="sc out" text-anchor="middle">${180 - d}</text><text x="${f1(t2[0])}" y="${f1(t2[1] + 4)}" class="sc in" text-anchor="middle">${d}</text>`; }
+  }
+  g += `<line x1="${f1(V[0] - R)}" y1="${f1(V[1])}" x2="${f1(V[0] + R)}" y2="${f1(V[1])}" class="pbase"/><circle cx="${f1(V[0])}" cy="${f1(V[1])}" r="3.5" class="pc"/>`;
+  return g + `</g>`;
+}
+/* ---------- shared helpers ---------- */
+function nextBtn(ctx, fn, t = "ไปข้อต่อไป ▶"){ const nx = document.createElement("div"); nx.className = "mcq-next"; nx.innerHTML = `<button class="btn" type="button">${t}</button>`; ctx.stage.appendChild(nx); nx.firstChild.onclick = () => { nx.remove(); fn(); }; }
+/* two tries then reveal. o: {q, a, done, okMsg, reveal, onFail, next} -> check(ok, hint) returns "ok" | "retry" | "fail" | "locked" */
+function twoTry(ctx, o){
+  let miss = 0, lock = false;
+  const check = (ok, hint) => {
+    if (lock) return "locked";
+    if (ok){ lock = true; ctx.record({q:o.q, a:o.a, score: miss ? .5 : 1}); ctx.correct(miss ? 50 : 100, o.okMsg); ctx.after(o.wait || 1300, o.done); return "ok"; }
+    miss++;
+    if (miss < 2){ ctx.wrong((hint || "ยังไม่ถูก ลองใหม่อีกครั้ง") + " (เหลืออีก 1 ครั้ง)"); return "retry"; }
+    lock = true; ctx.wrong(null); ctx.record({q:o.q, a:o.a, score:0}); ctx.reveal("📖 เฉลย: " + (o.reveal || o.a));
+    if (o.onFail) o.onFail(); nextBtn(ctx, o.done, o.next); return "fail";
+  };
+  check.locked = () => lock;
+  return check;
+}
+const LETTERS = "ABCDEFGHJKLMNPQRSTUVWXYZ".split("");
+const pickNames = k => shuffle(LETTERS.slice()).slice(0, k);
+/* ---------- whole numbers (ป.4) ---------- */
+const PLACES = ["หน่วย", "สิบ", "ร้อย", "พัน", "หมื่น", "แสน", "ล้าน", "สิบล้าน", "ร้อยล้าน"];
+const TH_D = ["ศูนย์", "หนึ่ง", "สอง", "สาม", "สี่", "ห้า", "หก", "เจ็ด", "แปด", "เก้า"];
+const comma = n => Number(n).toLocaleString("en-US");
+const thDigits = n => String(n).replace(/\d/g, d => "๐๑๒๓๔๕๖๗๘๙"[d]);
+function words6(n, top){ /* n < 1,000,000 */
+  const s = String(n).padStart(6, "0"); let out = "";
+  const unitNames = ["แสน", "หมื่น", "พัน", "ร้อย", "สิบ", ""];
+  for (let i = 0; i < 6; i++){ const d = +s[i]; if (!d) continue;
+    if (i === 4){ out += (d === 1 ? "" : d === 2 ? "ยี่" : TH_D[d]) + "สิบ"; }
+    else if (i === 5){ out += d === 1 && (n > 9 || top) ? "เอ็ด" : TH_D[d]; }
+    else out += TH_D[d] + unitNames[i]; }
+  return out;
+}
+function thaiWords(n){ if (n === 0) return "ศูนย์"; const hi = Math.floor(n / 1e6), lo = n % 1e6; return (hi ? thaiWords(hi) + "ล้าน" : "") + (lo ? words6(lo, hi > 0) : ""); }
+const digitsOf = n => String(n).split("").map(Number);
+const placeOf = (n, i) => Math.floor(n / 10 ** i) % 10; /* i = 0 units */
+function randBig(minDigits, maxDigits, noZeroHeavy){ const d = rand(minDigits, maxDigits); let s = String(rand(1, 9)); for (let i = 1; i < d; i++) s += Math.random() < (noZeroHeavy ? .1 : .25) ? "0" : rand(1, 9); return +s; }
+const expanded = n => digitsOf(n).map((d, i, a) => d ? comma(d * 10 ** (a.length - 1 - i)) : null).filter(Boolean).join(" + ");
+/* place-value chart: tap a column, then a digit. o: {label, task, target, cols, done, okMsg, tip} */
+function pvBuild(ctx, o){
+  const cols = o.cols, cur = Array(cols).fill(null); let at = 0;
+  ctx.stage.innerHTML = `<div class="qcard"><div class="qlabel">${o.label}</div><div class="qtext">${o.task}</div></div><div class="pv" id="pv" style="grid-template-columns:repeat(${cols},1fr)"></div><div class="meter" id="m"></div><div class="digits" id="dg">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(d => `<button type="button" data-d="${d}">${d}</button>`).join("")}<button type="button" data-d="x">⌫</button></div><div class="row"><button class="btn" type="button" id="ok">ตรวจ</button></div>`;
+  const $ = s => ctx.stage.querySelector(s), want = String(o.target).padStart(cols, " ");
+  const paint = show => { $("#pv").innerHTML = [...Array(cols).keys()].map(i => `<div class="h">${PLACES[cols - 1 - i]}</div>`).join("") + [...Array(cols).keys()].map(i => { const v = show ? want[i].trim() : cur[i]; return `<div class="c${i === at && !show ? " on" : ""}${show ? " ok" : ""}" data-i="${i}">${v == null ? "" : v}</div>`; }).join("");
+    const s = cur.map(x => x == null ? "" : x).join(""); $("#m").textContent = s ? "อ่านได้: " + (s.replace(/^0+/, "") ? comma(+s) : "0") : "แตะช่องหลัก แล้วแตะตัวเลข"; };
+  paint();
+  const check = twoTry(ctx, {q:o.task.replace(/<[^>]+>/g, ""), a:comma(o.target), done:o.done, okMsg:o.okMsg || "ถูกต้องทุกหลัก! 🎉", onFail:() => paint(true)});
+  $("#pv").onclick = e => { const c = e.target.closest("[data-i]"); if (!c || check.locked()) return; at = +c.dataset.i; paint(); };
+  $("#dg").onclick = e => { const b = e.target.closest("[data-d]"); if (!b || check.locked()) return; if (b.dataset.d === "x"){ cur[at] = null; at = Math.max(0, at - 1); } else { cur[at] = +b.dataset.d; at = Math.min(cols - 1, at + 1); } KIT.sfx.tap(); paint(); };
+  $("#ok").onclick = () => { if (check.locked()) return; const s = cur.map((x, i) => x == null ? (want[i] === " " ? " " : "_") : String(x)).join("");
+    const lead = s.replace(/^[ _0]+/, ""), good = lead === String(o.target);
+    const miss = cur.some((x, i) => x == null && want[i] !== " " && i >= want.search(/\S/));
+    const r = check(good, miss ? "ยังมีหลักที่ว่างอยู่ — หลักที่ไม่มีค่าต้องเติม 0" : o.tip || "ลองอ่านทีละหลักจากซ้ายไปขวาอีกครั้ง"); if (r === "ok") paint(true); };
+}
+/* ---------- column board: ตั้งบวก ลบ คูณ ให้เติมทีละหลัก ----------
+   o: {label, task, show:[{t, sign}], inputs:[{exp, label}], width, scratch:true, diag(i, got, exp) -> hint, done, okMsg} */
+function colBoard(ctx, o){
+  const W = o.width, rows = o.inputs.map(() => Array(W).fill("")), scr = Array(W).fill("");
+  let sel = {r:0, c:W - 1};
+  ctx.stage.innerHTML = `<div class="qcard"><div class="qlabel">${o.label}</div><div class="qtext">${o.task}</div></div><div class="cb" id="cb"></div><div class="meter" id="m">${o.scratch ? "แถวบนสุด (สีเหลือง) ใช้จดตัวทด/ตัวยืม" : ""}</div>
+    <div class="digits" id="dg">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(d => `<button type="button" data-d="${d}">${d}</button>`).join("")}<button type="button" data-d="x">⌫</button></div><div class="row"><button class="btn" type="button" id="ok">ตรวจ</button></div>`;
+  const $ = s => ctx.stage.querySelector(s);
+  const cell = (v, cls, attrs = "") => `<div class="cc ${cls}" ${attrs}>${v}</div>`;
+  const paint = (marks = {}, show) => {
+    if (!$("#cb")) return;
+    let h = `<div class="cg" style="grid-template-columns:28px repeat(${W},minmax(34px,52px))">`;
+    if (o.scratch){ h += cell("", "sg"); for (let c = 0; c < W; c++) h += cell(scr[c], "scr" + (sel.r === -1 && sel.c === c ? " on" : ""), `data-r="-1" data-c="${c}"`); }
+    o.show.forEach((s, i) => { h += cell(s.sign || "", "sg"); const t = String(s.t).padStart(W, " "); for (let c = 0; c < W; c++) h += cell(t[c].trim(), "num" + (i === o.show.length - 1 ? " ul" : "")); });
+    o.inputs.forEach((inp, r) => { h += cell(inp.sign || "", "sg"); const e = String(inp.exp).padStart(W, " ");
+      for (let c = 0; c < W; c++){ const v = show ? e[c].trim() : rows[r][c]; h += cell(v, "inp" + (sel.r === r && sel.c === c && !show ? " on" : "") + (marks[r + "," + c] || "") + (inp.ul ? " ul" : ""), `data-r="${r}" data-c="${c}"`); } });
+    $("#cb").innerHTML = h + `</div>`;
+  };
+  paint();
+  const check = twoTry(ctx, {q:o.task.replace(/<[^>]+>/g, ""), a:o.inputs.map(i => i.exp).join(" / "), done:o.done, okMsg:o.okMsg || "ถูกต้องทุกหลัก! 🎉", onFail:() => paint({}, true)});
+  $("#cb").onclick = e => { const c = e.target.closest("[data-r]"); if (!c || check.locked()) return; sel = {r:+c.dataset.r, c:+c.dataset.c}; paint(); };
+  $("#dg").onclick = e => { const b = e.target.closest("[data-d]"); if (!b || check.locked()) return; const d = b.dataset.d, arr = sel.r === -1 ? scr : rows[sel.r];
+    if (d === "x"){ if (arr[sel.c] === "" && sel.c < W - 1) sel.c++; arr[sel.c] = ""; } else { arr[sel.c] = d; if (sel.r !== -1 && sel.c > 0) sel.c--; } KIT.sfx.tap(); paint(); };
+  $("#ok").onclick = () => {
+    if (check.locked()) return;
+    const got = rows.map(r => r.join("").trim()), marks = {}; let hint = null;
+    o.inputs.forEach((inp, r) => { const e = String(inp.exp).padStart(W, " "); for (let c = 0; c < W; c++){ const ev = e[c].trim(), gv = rows[r][c]; if (ev !== gv) marks[r + "," + c] = " bad"; else if (ev) marks[r + "," + c] = " good"; } });
+    const bad = o.inputs.findIndex((inp, r) => got[r] !== String(inp.exp));
+    if (bad >= 0) hint = o.diag ? o.diag(bad, rows[bad], String(o.inputs[bad].exp).padStart(W, " ")) : null;
+    paint(marks);
+    const res = check(bad < 0, hint || "ช่องสีแดงยังไม่ถูก ลองคิดทีละหลักจากขวาไปซ้าย");
+    if (res === "retry") ctx.after(1600, () => paint(marks));
+  };
+}
+/* diagnose + / − : returns hint for the right-most wrong column */
+function diagAddSub(a, b, op, W){
+  return (r, got, exp) => {
+    for (let c = W - 1; c >= 0; c--){ if ((got[c] || " ").trim() === exp[c].trim()) continue;
+      const p = W - 1 - c, place = PLACES[p] || "", ai = placeOf(a, p), bi = placeOf(b, p), g = +got[c];
+      if (op === "+"){ const cin = p ? Math.floor(((a % 10 ** p) + (b % 10 ** p)) / 10 ** p) : 0;
+        if (cin && g === (ai + bi) % 10) return `หลัก${place}: ลืมทด 1 จากหลัก${PLACES[p - 1]}!`;
+        if (!exp[c].trim()) return `หลักซ้ายสุดเกิดจากตัวทด ไม่ต้องมีเลขเกิน`;
+        if (ai + bi + cin >= 10 && g === ai + bi + cin) return `หลัก${place}: ได้ ${ai + bi + cin} เขียน ${(ai + bi + cin) % 10} แล้วทด 1 ไปหลักถัดไป`;
+        return `หลัก${place}: ${ai} + ${bi}${cin ? " + 1 (ตัวทด)" : ""} = ?`; }
+      const bin = p ? ((a % 10 ** p) < (b % 10 ** p) ? 1 : 0) : 0, top = ai - bin;
+      if (top < bi && g === bi - ai) return `หลัก${place}: ${ai} ลบ ${bi} ไม่ได้ ต้องยืม 1 จากหลักถัดไปมาเป็น ${top + 10} ห้ามกลับเอาเลขล่างลบเลขบน!`;
+      if (bin && g === (ai - bi + 10) % 10) return `หลัก${place}: หลักนี้ถูกยืมไปแล้ว 1 จึงเหลือ ${ai - 1}`;
+      return `หลัก${place}: ${top < bi ? `ยืมมาเป็น ${top + 10}` : top} − ${bi} = ?`;
+    }
+    return null;
+  };
+}
+/* on-screen calculator. o: {label, task, answer, done, okMsg, broken:[keys], tip} */
+function calcTask(ctx, o){
+  let disp = "0", acc = null, op = null, fresh = true;
+  const keys = ["7", "8", "9", "÷", "4", "5", "6", "×", "1", "2", "3", "−", "C", "0", "=", "+"];
+  ctx.stage.innerHTML = `<div class="qcard"><div class="qlabel">${o.label}</div><div class="qtext">${o.task}</div></div><div class="calc"><div class="cd" id="cd">0</div><div class="ck" id="ck">${keys.map(k => `<button type="button" data-k="${k}" ${o.broken && o.broken.includes(k) ? "disabled class='brk'" : ""}>${k}</button>`).join("")}</div></div><div class="row"><button class="btn" type="button" id="ok">📤 ส่งคำตอบบนจอ</button></div>`;
+  const $ = s => ctx.stage.querySelector(s), show = () => { $("#cd").textContent = disp.length > 12 ? "ERROR" : (+disp).toLocaleString("en-US", {maximumFractionDigits:4}); };
+  const run = () => { const x = +disp; if (op == null) return x; return op === "+" ? acc + x : op === "−" ? acc - x : op === "×" ? acc * x : acc / x; };
+  const check = twoTry(ctx, {q:o.task.replace(/<[^>]+>/g, ""), a:comma(o.answer), done:o.done, okMsg:o.okMsg || "ถูกต้อง! 🧮"});
+  $("#ck").onclick = e => { const b = e.target.closest("[data-k]"); if (!b || check.locked()) return; const k = b.dataset.k; KIT.sfx.tap();
+    if (/\d/.test(k)){ disp = fresh ? k : (disp === "0" ? k : disp + k); fresh = false; }
+    else if (k === "C"){ disp = "0"; acc = null; op = null; fresh = true; }
+    else if (k === "="){ disp = String(run()); acc = null; op = null; fresh = true; }
+    else { acc = op == null ? +disp : run(); disp = String(acc); op = k; fresh = true; }
+    show(); };
+  $("#ok").onclick = () => { if (check.locked()) return; const r = check(Math.abs(+disp - o.answer) < 1e-9, o.tip || "ตรวจว่ากดตัวเลขครบทุกหลักไหม แล้วลองประมาณคำตอบดู"); if (r === "retry"){ disp = "0"; acc = null; op = null; fresh = true; show(); } };
+}
+const N = 8;
+const PLAN = {1:["ONE","SENT","ONE","ONE","SENT","ONE","REAS","ONE"], 2:["ONE","TWO","SENT","ONE","TWO","REAS","TWO","SENT"], 3:["TWO","SENT2","TWO","REAS","TWO","SENT2","TWO","TWO"]};
+const CTX = [
+  {p:"จังหวัดหนึ่งมีประชากรชาย {a} คน ประชากรหญิง {b} คน", q:"มีประชากรทั้งหมดกี่คน", op:"+", u:"คน"},
+  {p:"บริษัทมีเงิน {a} บาท ซื้อรถยนต์ไป {b} บาท", q:"เหลือเงินกี่บาท", op:"-", u:"บาท"},
+  {p:"โรงงานผลิตขวดน้ำได้ {a} ขวด ส่งขายไป {b} ขวด", q:"เหลือขวดน้ำกี่ขวด", op:"-", u:"ขวด"},
+  {p:"ปีที่แล้วมีนักท่องเที่ยว {a} คน ปีนี้มีมากกว่าปีที่แล้ว {b} คน", q:"ปีนี้มีนักท่องเที่ยวกี่คน", op:"+", u:"คน"},
+  {p:"บ้านหลังแรกราคา {a} บาท บ้านหลังที่สองราคา {b} บาท", q:"บ้านหลังแรกแพงกว่าหลังที่สองกี่บาท", op:"-", u:"บาท"},
+  {p:"สหกรณ์ขายข้าวได้ {a} กิโลกรัม และขายข้าวโพดได้ {b} กิโลกรัม", q:"ขายได้รวมกี่กิโลกรัม", op:"+", u:"กิโลกรัม"},
+  {p:"ห้องสมุดมีหนังสือ {a} เล่ม ได้รับบริจาคเพิ่ม {b} เล่ม", q:"ห้องสมุดมีหนังสือกี่เล่ม", op:"+", u:"เล่ม"}
+];
+function one(){ const c = pick(CTX); let a = randBig(6, 7), b = randBig(5, 6); if (c.op === "-" && b > a) [a, b] = [b, a]; const r = c.op === "+" ? a + b : a - b;
+  return {c, a, b, r, text:c.p.replace("{a}", comma(a)).replace("{b}", comma(b)) + " " + c.q}; }
+function oneQ(){ const o = one(); return {tag:"โจทย์ปัญหา", html:`<div class="obj">📰 ${o.text}</div>`, answer:o.r, unit:o.c.u, explain:`${comma(o.a)} ${o.c.op === "+" ? "+" : "−"} ${comma(o.b)} = ${comma(o.r)} ${o.c.u}`, hint:o.c.op === "+" ? "รวมกัน/เพิ่มขึ้น → บวก" : "เหลือ/มากกว่ากี่/ใช้ไป → ลบ"}; }
+function sentQ(){ const o = one(), r = `${comma(o.a)} ${o.c.op === "+" ? "+" : "−"} ${comma(o.b)} = □`, w = `${comma(o.a)} ${o.c.op === "+" ? "−" : "+"} ${comma(o.b)} = □`, opts = uniq4(r, [w, `□ − ${comma(o.b)} = ${comma(o.a)}`, `${comma(o.b)} − □ = ${comma(o.a)}`]);
+  return {tag:"เลือกประโยคสัญลักษณ์", html:`<div class="obj">📰 ${o.text}</div>ประโยคสัญลักษณ์ใดใช้หาคำตอบ`, options:opts, answer:opts.indexOf(r), cols:1, explain:`${o.c.q} → ${r} = ${comma(o.r)}`}; }
+function twoQ(){ const a = randBig(6, 7), b = randBig(5, 6), c = randBig(5, 6), kind = rand(0, 2);
+  if (kind === 0) return {tag:"สองขั้นตอน", html:`<div class="obj">📰 แม่มีเงิน ${comma(a)} บาท ได้โบนัสอีก ${comma(b)} บาท แล้วจ่ายค่าเทอมลูก ${comma(c)} บาท แม่เหลือเงินกี่บาท</div>`, answer:a + b - c, unit:"บาท", explain:`${comma(a)} + ${comma(b)} = ${comma(a + b)} → ${comma(a + b)} − ${comma(c)} = ${comma(a + b - c)} บาท`, hint:"ทำทีละขั้น: รวมเงินก่อน แล้วค่อยลบที่จ่ายไป"};
+  if (kind === 1){ const t = a + b + c; return {tag:"สองขั้นตอน", html:`<div class="obj">📰 งานวิ่งการกุศลมีผู้สมัครทั้งหมด ${comma(t)} คน เป็นนักเรียน ${comma(a)} คน เป็นครู ${comma(b)} คน ที่เหลือเป็นประชาชนทั่วไป ประชาชนทั่วไปมีกี่คน</div>`, answer:c, unit:"คน", explain:`${comma(t)} − ${comma(a)} − ${comma(b)} = ${comma(c)} คน`, hint:"ทั้งหมด ลบส่วนที่รู้ทีละส่วน"}; }
+  const x = a, y = a + b; return {tag:"สองขั้นตอน", html:`<div class="obj">📰 ร้าน ก ขายได้ ${comma(x)} บาท ร้าน ข ขายได้มากกว่าร้าน ก ${comma(b)} บาท ทั้งสองร้านขายได้รวมกี่บาท</div>`, answer:x + y, unit:"บาท", explain:`ร้าน ข = ${comma(x)} + ${comma(b)} = ${comma(y)} → รวม ${comma(x)} + ${comma(y)} = ${comma(x + y)} บาท`, hint:"หายอดขายร้าน ข ก่อน แล้วค่อยรวมสองร้าน"}; }
+function sent2Q(){ const a = randBig(6, 7), b = randBig(5, 6), c = randBig(5, 6), r = `(${comma(a)} + ${comma(b)}) − ${comma(c)} = □`, o = uniq4(r, [`(${comma(a)} − ${comma(b)}) + ${comma(c)} = □`, `${comma(a)} + ${comma(b)} + ${comma(c)} = □`, `${comma(a)} − (${comma(b)} + ${comma(c)}) = □`]);
+  return {tag:"ประโยคสัญลักษณ์สองขั้น", html:`<div class="obj">📰 สวนสัตว์มีผู้เข้าชมเดือนแรก ${comma(a)} คน เดือนที่สอง ${comma(b)} คน ถ้าเป็นเด็ก ${comma(c)} คน ที่เหลือเป็นผู้ใหญ่ ผู้ใหญ่มีกี่คน</div>ประโยคสัญลักษณ์ใดถูกต้อง`, options:o, answer:o.indexOf(r), cols:1, explain:`รวมสองเดือนก่อน แล้วลบจำนวนเด็ก → ${comma(a + b - c)} คน`}; }
+function reasQ(){ const o = one(), shown = pick([o.r, o.r * 10, o.c.op === "+" ? Math.abs(o.a - o.b) : o.a + o.b]), ok = shown === o.r;
+  return {tag:"คำตอบสมเหตุสมผลไหม", html:`<div class="obj">📰 ${o.text}<br>เพื่อนตอบว่า <b>${comma(shown)} ${o.c.u}</b></div>คำตอบของเพื่อนสมเหตุสมผลหรือไม่`, options:["✅ สมเหตุสมผล", "❌ ไม่สมเหตุสมผล"], answer:ok ? 0 : 1, cols:2, explain:`คำตอบที่ถูก ${comma(o.r)} ${o.c.u} (ประมาณ ${comma(Math.round(o.a / 100000) * 100000)} ${o.c.op === "+" ? "+" : "−"} ${comma(Math.round(o.b / 100000) * 100000)})`}; }
+const GEN = {ONE:oneQ, SENT:sentQ, TWO:twoQ, SENT2:sent2Q, REAS:reasQ};
+KIT.mount({
+  key:"ad4-4-problem", title:"ข่าวเด่นตัวเลข", subtitle:"คณิตศาสตร์ ป.4 · บทที่ 2 การบวกและการลบ · 2.4 โจทย์ปัญหา",
+  heroHTML:"อ่าน<em>ข่าวตัวเลข</em> แล้วไขโจทย์ 📰", heroDesc:"วิเคราะห์โจทย์ปัญหาการบวกและการลบจำนวนมาก ๆ เขียนประโยคสัญลักษณ์ แก้โจทย์สองขั้นตอน และตรวจว่าคำตอบสมเหตุสมผล",
+  progIcon:"📰",
+  howto:["อ่านโจทย์ หาว่าโจทย์ให้อะไร ถามอะไร","รวม/เพิ่ม → บวก · เหลือ/มากกว่ากี่/ต่างกัน → ลบ","สองขั้นตอน: ทำทีละขั้น ใช้วงเล็บแสดงสิ่งที่ทำก่อน"],
+  note:"ขั้นตอน: วิเคราะห์โจทย์ → เขียนประโยคสัญลักษณ์ → คำนวณ → ตรวจคำตอบด้วยการประมาณ",
+  levels:{
+    1:{pill:N+" ข่าว", color:"var(--green)", desc:"โจทย์ขั้นเดียว และประโยคสัญลักษณ์"},
+    2:{pill:N+" ข่าว", color:"var(--blue)", desc:"โจทย์สองขั้นตอน และความสมเหตุสมผล"},
+    3:{pill:N+" ข่าว", color:"var(--purple)", desc:"สองขั้นตอนพร้อมวงเล็บ"}
+  },
+  classroom:{gen: lv => { const q = pick([sentQ, reasQ, sent2Q, oneQ])(lv); if (q.options) return q; const r = comma(q.answer) + " " + q.unit, o = uniq4(r, [q.answer + 10000, q.answer - 1000, q.answer + 100000, q.answer * 2].map(x => comma(x) + " " + q.unit)); return Object.assign(q, {options:o, answer:o.indexOf(r), cols:2}); }},
+  play(level, ctx){
+    let idx = 0;
+    const done = () => { idx++; ctx.progress(idx, N); next(); };
+    const lbl = () => `ข่าวที่ ${idx + 1} จาก ${N}`;
+    function next(){
+      if (idx >= N){ ctx.finish({targetSec: 320}); return; }
+      const q = GEN[PLAN[level][idx]](level);
+      if (q.options) return KIT.mcq(ctx, ctx.stage, {label:lbl() + " · " + q.tag, html:q.html, options:q.options, answer:q.answer, cols:q.cols || 1, explain:q.explain, onNext:done});
+      KIT.keypad(ctx, ctx.stage, {label:lbl() + " · " + q.tag, html:q.html, answer:q.answer, unit:q.unit, explain:q.explain, hint:q.hint, onNext:done});
+    }
+    ctx.progress(0, N); ctx.say("ข่าวด่วน! มาไขโจทย์กัน");
+    next();
+  }
+});
+
+})();
+</script>
+</body>
+</html>
