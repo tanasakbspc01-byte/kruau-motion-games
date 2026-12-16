@@ -14,15 +14,15 @@
 .cd{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:rgba(15,23,42,.35);z-index:20;color:#fff;pointer-events:none}
 .cd b{font-size:5rem;line-height:1;text-shadow:0 4px 0 rgba(0,0,0,.25)}.cd small{font-size:1.2rem;font-weight:700}
 .cd.msg{font-size:1.5rem;font-weight:800;padding:0 20px}
-.hud{position:absolute;top:8px;left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;z-index:10;font-weight:800;pointer-events:none}
-.hud span{background:rgba(255,255,255,.88);border-radius:999px;padding:4px 12px;box-shadow:0 2px 0 rgba(0,0,0,.08)}
+.ahud{position:absolute;top:8px;left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;z-index:10;font-weight:800;pointer-events:none}
+.ahud span{background:rgba(255,255,255,.88);border-radius:999px;padding:4px 12px;box-shadow:0 2px 0 rgba(0,0,0,.08)}
 .spr{position:absolute;transform:translate(-50%,-50%);line-height:1;cursor:pointer;user-select:none}
 .egg{border-radius:50% 50% 46% 46%/60% 60% 40% 40%;background:radial-gradient(circle at 35% 30%,#fff 0 10%,transparent 11%),radial-gradient(circle at 60% 60%,#86EFAC 0 8%,transparent 9%),radial-gradient(circle at 30% 70%,#86EFAC 0 6%,transparent 7%),#FEFCE8;border:3px solid #CA8A04;box-shadow:inset -8px -10px 0 rgba(0,0,0,.06);overflow:hidden;touch-action:manipulation}
 .egg.rot{background:radial-gradient(circle at 40% 40%,#6B7280 0 10%,transparent 11%),#9CA3AF;border-color:#4B5563}
 .egg .lf{position:absolute;left:0;bottom:0;height:6px;background:#F59E0B}
 .egg.wob{animation:wob .3s}@keyframes wob{25%{transform:translate(-50%,-50%) rotate(-12deg)}75%{transform:translate(-50%,-50%) rotate(12deg)}}
-.egg.hatch,.egg.bad{background:none;border:0;display:grid;place-items:center;font-size:3.2rem;animation:pop .6s}.egg .dn{animation:pop .6s}
-@keyframes pop{0%{transform:scale(.3)}60%{transform:scale(1.3)}100%{transform:scale(1)}}
+.egg.hatch,.egg.bad{background:none;border:0;display:grid;place-items:center;font-size:3.2rem;animation:hatchpop .6s}.egg .dn{animation:hatchpop .6s}
+@keyframes hatchpop{0%{transform:scale(.3)}60%{transform:scale(1.3)}100%{transform:scale(1)}}
 .egg.gone{opacity:0;transition:opacity .4s}
 
 </style>
@@ -40,7 +40,7 @@ function ppos(e, el){ const r = el.getBoundingClientRect(); return {x:e.clientX 
 function loop(ctx, fn){ let on = true, last = performance.now(); const f = t => { if (!on || !ctx.alive()) return; const dt = Math.min(.05, (t - last) / 1000); last = t; fn(dt, t); requestAnimationFrame(f); }; requestAnimationFrame(f); const stop = () => { on = false; }; ctx.cleanup(stop); return stop; }
 function countdown(ctx, el, cb, msg){ const d = document.createElement("div"); d.className = "cd"; el.appendChild(d); let n = 3; const tick = () => { if (!ctx.alive()) return; if (n === 0){ d.remove(); cb(); return; } d.innerHTML = `<b>${n}</b>${msg ? `<small>${msg}</small>` : ""}`; KIT.sfx.tap(); n--; ctx.after(700, tick); }; tick(); }
 function banner(el, html, ms, ctx, cb){ const d = document.createElement("div"); d.className = "cd msg"; d.innerHTML = html; el.appendChild(d); ctx.after(ms || 1200, () => { d.remove(); cb && cb(); }); }
-function hudSet(el, html){ let h = el.querySelector(".hud"); if (!h){ h = document.createElement("div"); h.className = "hud"; el.appendChild(h); } h.innerHTML = html; }
+function hudSet(el, html){ let h = el.querySelector(".ahud"); if (!h){ h = document.createElement("div"); h.className = "ahud"; el.appendChild(h); } h.innerHTML = html; }
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const scoreBy = (mist, ok1, ok2) => mist <= (ok1 || 0) ? 1 : mist <= (ok2 || 2) ? .5 : 0;
 const LV = {1:{life:5.5, every:1.6, size:96, rotten:0, move:0}, 2:{life:4.2, every:1.2, size:80, rotten:.22, move:0}, 3:{life:3.4, every:.95, size:68, rotten:.25, move:1}};

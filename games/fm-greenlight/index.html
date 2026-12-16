@@ -14,8 +14,8 @@
 .cd{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:rgba(15,23,42,.35);z-index:20;color:#fff;pointer-events:none}
 .cd b{font-size:5rem;line-height:1;text-shadow:0 4px 0 rgba(0,0,0,.25)}.cd small{font-size:1.2rem;font-weight:700}
 .cd.msg{font-size:1.5rem;font-weight:800;padding:0 20px}
-.hud{position:absolute;top:8px;left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;z-index:10;font-weight:800;pointer-events:none}
-.hud span{background:rgba(255,255,255,.88);border-radius:999px;padding:4px 12px;box-shadow:0 2px 0 rgba(0,0,0,.08)}
+.ahud{position:absolute;top:8px;left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;z-index:10;font-weight:800;pointer-events:none}
+.ahud span{background:rgba(255,255,255,.88);border-radius:999px;padding:4px 12px;box-shadow:0 2px 0 rgba(0,0,0,.08)}
 .spr{position:absolute;transform:translate(-50%,-50%);line-height:1;cursor:pointer;user-select:none}
 .sig{position:absolute;left:50%;top:55%;transform:translate(-50%,-50%) scale(.4);font-size:min(150px,28vh);opacity:0;transition:transform .12s,opacity .12s;width:220px;height:220px;display:grid;place-items:center;border-radius:50%;background:#1E293B;box-shadow:0 0 0 12px #334155}
 .sig.on{opacity:1;transform:translate(-50%,-50%) scale(1)}.sig.ok{opacity:1;transform:translate(-50%,-50%) scale(1.1);box-shadow:0 0 0 12px #22C55E}.sig.bad{opacity:1;box-shadow:0 0 0 12px #EF4444;transform:translate(-50%,-50%) scale(1)}
@@ -36,7 +36,7 @@ function ppos(e, el){ const r = el.getBoundingClientRect(); return {x:e.clientX 
 function loop(ctx, fn){ let on = true, last = performance.now(); const f = t => { if (!on || !ctx.alive()) return; const dt = Math.min(.05, (t - last) / 1000); last = t; fn(dt, t); requestAnimationFrame(f); }; requestAnimationFrame(f); const stop = () => { on = false; }; ctx.cleanup(stop); return stop; }
 function countdown(ctx, el, cb, msg){ const d = document.createElement("div"); d.className = "cd"; el.appendChild(d); let n = 3; const tick = () => { if (!ctx.alive()) return; if (n === 0){ d.remove(); cb(); return; } d.innerHTML = `<b>${n}</b>${msg ? `<small>${msg}</small>` : ""}`; KIT.sfx.tap(); n--; ctx.after(700, tick); }; tick(); }
 function banner(el, html, ms, ctx, cb){ const d = document.createElement("div"); d.className = "cd msg"; d.innerHTML = html; el.appendChild(d); ctx.after(ms || 1200, () => { d.remove(); cb && cb(); }); }
-function hudSet(el, html){ let h = el.querySelector(".hud"); if (!h){ h = document.createElement("div"); h.className = "hud"; el.appendChild(h); } h.innerHTML = html; }
+function hudSet(el, html){ let h = el.querySelector(".ahud"); if (!h){ h = document.createElement("div"); h.className = "ahud"; el.appendChild(h); } h.innerHTML = html; }
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const scoreBy = (mist, ok1, ok2) => mist <= (ok1 || 0) ? 1 : mist <= (ok2 || 2) ? .5 : 0;
 const LV = {1:{show:1300, gap:[600, 1000], n:20}, 2:{show:1000, gap:[450, 850], n:24}, 3:{show:800, gap:[350, 700], n:28}};

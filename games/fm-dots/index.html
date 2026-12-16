@@ -14,8 +14,8 @@
 .cd{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:rgba(15,23,42,.35);z-index:20;color:#fff;pointer-events:none}
 .cd b{font-size:5rem;line-height:1;text-shadow:0 4px 0 rgba(0,0,0,.25)}.cd small{font-size:1.2rem;font-weight:700}
 .cd.msg{font-size:1.5rem;font-weight:800;padding:0 20px}
-.hud{position:absolute;top:8px;left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;z-index:10;font-weight:800;pointer-events:none}
-.hud span{background:rgba(255,255,255,.88);border-radius:999px;padding:4px 12px;box-shadow:0 2px 0 rgba(0,0,0,.08)}
+.ahud{position:absolute;top:8px;left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;z-index:10;font-weight:800;pointer-events:none}
+.ahud span{background:rgba(255,255,255,.88);border-radius:999px;padding:4px 12px;box-shadow:0 2px 0 rgba(0,0,0,.08)}
 .spr{position:absolute;transform:translate(-50%,-50%);line-height:1;cursor:pointer;user-select:none}
 .arena canvas{position:absolute;inset:0}#arena{cursor:default}
 
@@ -34,7 +34,7 @@ function ppos(e, el){ const r = el.getBoundingClientRect(); return {x:e.clientX 
 function loop(ctx, fn){ let on = true, last = performance.now(); const f = t => { if (!on || !ctx.alive()) return; const dt = Math.min(.05, (t - last) / 1000); last = t; fn(dt, t); requestAnimationFrame(f); }; requestAnimationFrame(f); const stop = () => { on = false; }; ctx.cleanup(stop); return stop; }
 function countdown(ctx, el, cb, msg){ const d = document.createElement("div"); d.className = "cd"; el.appendChild(d); let n = 3; const tick = () => { if (!ctx.alive()) return; if (n === 0){ d.remove(); cb(); return; } d.innerHTML = `<b>${n}</b>${msg ? `<small>${msg}</small>` : ""}`; KIT.sfx.tap(); n--; ctx.after(700, tick); }; tick(); }
 function banner(el, html, ms, ctx, cb){ const d = document.createElement("div"); d.className = "cd msg"; d.innerHTML = html; el.appendChild(d); ctx.after(ms || 1200, () => { d.remove(); cb && cb(); }); }
-function hudSet(el, html){ let h = el.querySelector(".hud"); if (!h){ h = document.createElement("div"); h.className = "hud"; el.appendChild(h); } h.innerHTML = html; }
+function hudSet(el, html){ let h = el.querySelector(".ahud"); if (!h){ h = document.createElement("div"); h.className = "ahud"; el.appendChild(h); } h.innerHTML = html; }
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const scoreBy = (mist, ok1, ok2) => mist <= (ok1 || 0) ? 1 : mist <= (ok2 || 2) ? .5 : 0;
 const LV = {1:{k:[7, 9], lab:"n"}, 2:{k:[11, 14], lab:"n"}, 3:{k:[14, 18], lab:"skip"}};
@@ -45,7 +45,7 @@ const SHAPES = [
   {n:"บ้าน", ic:"🏠", c:"#F97316", poly:[[.2, .9], [.2, .45], [.5, .12], [.8, .45], [.8, .9], [.58, .9], [.58, .65], [.42, .65], [.42, .9]]},
   {n:"ปลา", ic:"🐟", c:"#38BDF8", poly:[[.12, .5], [.3, .28], [.55, .25], [.72, .42], [.9, .25], [.88, .5], [.9, .75], [.72, .58], [.55, .75], [.3, .72]]},
   {n:"จรวด", ic:"🚀", c:"#A78BFA", poly:[[.5, .08], [.62, .3], [.62, .62], [.76, .78], [.62, .76], [.56, .9], [.44, .9], [.38, .76], [.24, .78], [.38, .62], [.38, .3]]},
-  {n:"เรือ", ic:"⛵", c:"#14B8A6", poly:[[.15, .65], [.85, .65], [.72, .85], [.28, .85], [.15, .65], [.48, .65], [.48, .12], [.78, .55], [.52, .55], [.52, .65]].slice(0, 9)},
+  {n:"เรือใบ", ic:"⛵", c:"#14B8A6", poly:[[.12, .62], [.4, .62], [.4, .1], [.8, .56], [.58, .56], [.58, .62], [.88, .62], [.74, .86], [.26, .86]]},
   {n:"เพชร", ic:"💎", c:"#06B6D4", poly:[[.3, .2], [.7, .2], [.88, .4], [.5, .88], [.12, .4]]},
   {n:"ใบไม้", ic:"🍃", c:"#22C55E", f:k => Array.from({length:k}, (_, i) => { const t = Math.PI * 2 * i / k; return [.5 + .36 * Math.sin(t), .5 - .4 * Math.cos(t) * (1 - .25 * Math.abs(Math.sin(t)))]; })}];
 function subdiv(poly, k){ let p = poly.map(x => x.slice()); while (p.length < k){ let bi = 0, bl = 0; for (let i = 0; i < p.length; i++){ const a = p[i], b = p[(i + 1) % p.length], L = Math.hypot(a[0] - b[0], a[1] - b[1]); if (L > bl){ bl = L; bi = i; } } const a = p[bi], b = p[(bi + 1) % p.length]; p.splice(bi + 1, 0, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]); } return p; }

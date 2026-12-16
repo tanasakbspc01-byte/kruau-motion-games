@@ -14,12 +14,12 @@
 .cd{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:rgba(15,23,42,.35);z-index:20;color:#fff;pointer-events:none}
 .cd b{font-size:5rem;line-height:1;text-shadow:0 4px 0 rgba(0,0,0,.25)}.cd small{font-size:1.2rem;font-weight:700}
 .cd.msg{font-size:1.5rem;font-weight:800;padding:0 20px}
-.hud{position:absolute;top:8px;left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;z-index:10;font-weight:800;pointer-events:none}
-.hud span{background:rgba(255,255,255,.88);border-radius:999px;padding:4px 12px;box-shadow:0 2px 0 rgba(0,0,0,.08)}
+.ahud{position:absolute;top:8px;left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;z-index:10;font-weight:800;pointer-events:none}
+.ahud span{background:rgba(255,255,255,.88);border-radius:999px;padding:4px 12px;box-shadow:0 2px 0 rgba(0,0,0,.08)}
 .spr{position:absolute;transform:translate(-50%,-50%);line-height:1;cursor:pointer;user-select:none}
 .bl{border-radius:50% 50% 46% 46%;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.75) 0 12%,transparent 13%),var(--c);box-shadow:inset -6px -8px 0 rgba(0,0,0,.12);display:grid;place-items:center;font-size:1.6rem;transition:transform .2s,opacity .2s}
 .bl::after{content:"";position:absolute;bottom:-26px;left:50%;width:2px;height:26px;background:#64748B}
-.bl.bomb{border-radius:50%;background:#1E293B}.bl.pop{transform:translate(-50%,-50%) scale(1.6);opacity:0}
+.bl.bomb{border-radius:50%;background:#1E293B}.bl.popped{transform:translate(-50%,-50%) scale(1.6);opacity:0}
 
 </style>
 </head>
@@ -36,7 +36,7 @@ function ppos(e, el){ const r = el.getBoundingClientRect(); return {x:e.clientX 
 function loop(ctx, fn){ let on = true, last = performance.now(); const f = t => { if (!on || !ctx.alive()) return; const dt = Math.min(.05, (t - last) / 1000); last = t; fn(dt, t); requestAnimationFrame(f); }; requestAnimationFrame(f); const stop = () => { on = false; }; ctx.cleanup(stop); return stop; }
 function countdown(ctx, el, cb, msg){ const d = document.createElement("div"); d.className = "cd"; el.appendChild(d); let n = 3; const tick = () => { if (!ctx.alive()) return; if (n === 0){ d.remove(); cb(); return; } d.innerHTML = `<b>${n}</b>${msg ? `<small>${msg}</small>` : ""}`; KIT.sfx.tap(); n--; ctx.after(700, tick); }; tick(); }
 function banner(el, html, ms, ctx, cb){ const d = document.createElement("div"); d.className = "cd msg"; d.innerHTML = html; el.appendChild(d); ctx.after(ms || 1200, () => { d.remove(); cb && cb(); }); }
-function hudSet(el, html){ let h = el.querySelector(".hud"); if (!h){ h = document.createElement("div"); h.className = "hud"; el.appendChild(h); } h.innerHTML = html; }
+function hudSet(el, html){ let h = el.querySelector(".ahud"); if (!h){ h = document.createElement("div"); h.className = "ahud"; el.appendChild(h); } h.innerHTML = html; }
 const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const scoreBy = (mist, ok1, ok2) => mist <= (ok1 || 0) ? 1 : mist <= (ok2 || 2) ? .5 : 0;
 const LV = {1:{dur:45, size:[78, 92], speed:[45, 70], rate:1.1, bomb:0}, 2:{dur:50, size:[58, 72], speed:[65, 100], rate:.8, bomb:.18}, 3:{dur:55, size:[42, 56], speed:[90, 140], rate:.6, bomb:.25, gold:1}};
@@ -54,7 +54,7 @@ KIT.mount({
     hud(); ctx.progress(0, C.dur);
     el.addEventListener("pointerdown", e => { if (over) return; const b = e.target.closest(".bl"); if (!b) return; const o = B.find(x => x.el === b); if (!o || o.dead) return; o.dead = true;
       if (o.bomb){ boom++; ctx.wrong("💥 โดนระเบิด!", 20); ctx.record({q:"ระเบิด", score:0}); b.textContent = "💥"; }
-      else { hit++; ctx.correct(o.gold ? 150 : 40, o.gold ? "⭐ ลูกโป่งทอง!" : "ป๊อป!"); ctx.record({q:"ลูกโป่ง", score:1}); b.classList.add("pop"); }
+      else { hit++; ctx.correct(o.gold ? 150 : 40, o.gold ? "⭐ ลูกโป่งทอง!" : "ป๊อป!"); ctx.record({q:"ลูกโป่ง", score:1}); b.classList.add("popped"); }
       setTimeout(() => b.remove(), 250); hud(); });
     countdown(ctx, el, () => loop(ctx, dt => { if (over) return; t += dt; spawn -= dt; const W = AW(el), H = AH(el);
       if (spawn <= 0){ spawn = C.rate * (0.7 + Math.random() * .6); const bomb = Math.random() < C.bomb, gold = !bomb && C.gold && Math.random() < .08, s = rand(...C.size), d = document.createElement("div"); d.className = "spr bl" + (bomb ? " bomb" : "");
