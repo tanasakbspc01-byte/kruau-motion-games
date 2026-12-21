@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>หุ่นยนต์ฐานสอง · ป้องกันการทุจริต ป.4</title>
+<meta name="claude:search" content="เกมแยกการ์ดด้วยระบบคิดฐานสอง ป้องกันการทุจริต ป.4 แยกผลประโยชน์ส่วนตนกับส่วนรวม ทำได้หรือไม่ได้ มี 3 ด่าน Swipe sorting game on private and public interest.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css">
+<style>
+.ptw{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
+.ptr{display:grid;gap:12px;min-width:0}
+@media (min-width:900px) and (max-height:900px){.ptw{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.b2{display:grid;gap:14px;overflow:hidden;padding:7px 2px}
+.bits{display:flex;justify-content:center;gap:6px}.bits i{font-style:normal;font-weight:700;width:30px;height:36px;border-radius:9px;background:#EFE5D6;display:grid;place-items:center;color:#fff}
+.bits i.now{outline:3px solid #5B8DD9;outline-offset:1px;background:#fff}.bits i.ok{background:#3FA267}.bits i.no{background:#C65D4E}
+.bq{text-align:center;font-weight:700;font-size:1.3rem}
+.blane{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.7fr) minmax(0,1fr);gap:12px;align-items:stretch}
+.chute{display:grid;align-content:center;justify-items:center;gap:6px;border-radius:24px;border:4px solid;padding:12px 8px;min-height:250px;font-weight:700;line-height:1.4;transition:transform .2s,background .2s}
+.chute b{font-size:1.55rem}.chute span{font-size:1rem;font-weight:600}
+.chute.l{background:#FFEBD3;border-color:#E99A4B;color:#85460B}.chute.r{background:#DDEEFB;border-color:#5B8DD9;color:#1F4C88}
+.chute.hot{transform:scale(1.05)}.chute.ok{background:#DDF4E4;border-color:#3FA267;color:#1B6238}.chute.no{background:#FBE0DB;border-color:#C65D4E;color:#8C2E21}
+.chute.chg{animation:chg .6s}@keyframes chg{0%{transform:rotateX(90deg)}60%{transform:scale(1.06)}100%{transform:none}}
+.bmid{display:grid;justify-items:center;gap:6px;align-content:center;min-width:0}
+.bcard{position:relative;z-index:3;width:100%;min-height:170px;background:#fff;border:3px solid var(--line);border-radius:22px;box-shadow:0 8px 0 rgba(120,90,50,.14);padding:14px 16px;display:grid;align-content:center;gap:6px;text-align:center;touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none;transition:transform .35s,opacity .35s}
+.bcard p{margin:0;font-size:1.35rem;font-weight:700;line-height:1.55}.bcard small{color:#7A6A55}
+.bcard.drag{transition:none;cursor:grabbing}.bcard.fly{opacity:0}.bcard.bad{border-color:#C65D4E}.bcard.in{animation:bin .35s}@keyframes bin{from{transform:translateY(-40px) scale(.9);opacity:0}}
+.bot svg{width:104px;display:block}.bot .ey{animation:ey 3.4s infinite;transform-origin:60px 49px}@keyframes ey{0%,92%,100%{transform:none}96%{transform:scaleY(.1)}}
+@media (max-width:640px){.blane{grid-template-columns:1fr 1fr}.bmid{grid-column:1/-1;grid-row:1}.chute{min-height:104px;padding:8px 6px}.chute b{font-size:1.3rem}.bits{gap:4px}.bits i{width:27px;height:32px}.bot svg{width:76px}.bcard{min-height:150px}}
+@media (prefers-reduced-motion:reduce){.chute.chg,.bcard.in,.bot .ey{animation:none}}
+
+</style>
+</head>
+<body>
+<script src="kit.js"></script>
+<script>
+(function(){
+const {rand, pick, shuffle, gcd} = KIT;
+const uniq4 = (right, cands) => { const o = [right]; for (const c of cands) if (o.length < 4 && c != null && c !== "" && !o.includes(c)) o.push(c); return shuffle(o); };
+/* ---------- ใช้ร่วมกัน: เกมป้องกันการทุจริต ป.4 ---------- */
+const mk = (html, right, cands, explain, o = {}) => { const op = uniq4(right, cands); return Object.assign({html, options:op, answer:op.indexOf(right), explain}, o); };
+const INK = "#3A2E1F", SKN = "#F6CFA8";
+const deckOf = () => { let d = []; return src => { if (!d.length) d = shuffle(src.slice()); return d.pop(); }; };
+/* ตัวละครนักเรียน: hair = b สั้น, g ผมยาว, p ผมแกละ, t ครู · mood = ok, sad, think, wow */
+const KID = {ton:{n:"ต้นกล้า", h:"b", c:"#5B8DD9"}, fern:{n:"ใบเฟิร์น", h:"p", c:"#E87A9B"}, phu:{n:"ภูผา", h:"b", c:"#52A974"}, mali:{n:"มะลิ", h:"g", c:"#9B7FD9"}, kru:{n:"คุณครู", h:"t", c:"#D98E3F"}, pa:{n:"ป้าร้านค้า", h:"t", c:"#C65D5D"}};
+const kid = (k, x, mood = "ok", s = 1) => { const K = KID[k], HR = k === "pa" ? "#8A8078" : "#33251C";
+  const back = K.h === "g" ? `<path d="M-31-62q0-34 31-34t31 34v38h-62Z" fill="${HR}"/>` : K.h === "p" ? `<circle cx="-34" cy="-58" r="12" fill="${HR}"/><circle cx="34" cy="-58" r="12" fill="${HR}"/>` : K.h === "t" ? `<circle cx="0" cy="-98" r="13" fill="${HR}"/>` : "";
+  const mouth = {ok:`<path d="M-9-46q9 10 18 0" fill="none"/>`, sad:`<path d="M-8-41q8-8 16 0" fill="none"/>`, think:`<path d="M-6-43h12" fill="none"/>`, wow:`<ellipse cx="0" cy="-42" rx="5" ry="6" fill="#8C3B33"/>`}[mood], br = mood === "sad" ? `<path d="M-19-70l9-4M19-70l-9-4"/>` : mood === "think" ? `<path d="M-19-73h9M10-76l9 3"/>` : "";
+  return `<g transform="translate(${x} 190) scale(${s})"><g class="kb">${back}<path d="M-38 22q0-44 38-44t38 44Z" fill="${K.c}" stroke="${INK}" stroke-width="2.5"/><path d="M-10-22l10 13 10-13" fill="#fff" stroke="${INK}" stroke-width="2"/><circle cx="0" cy="-57" r="29" fill="${SKN}" stroke="${INK}" stroke-width="2.5"/><path d="M-29-58q-3-32 29-32t29 32q-9-17-29-17t-29 17Z" fill="${HR}"/><circle cx="-10" cy="-58" r="3.2" fill="${INK}"/><circle cx="10" cy="-58" r="3.2" fill="${INK}"/><g stroke="${INK}" stroke-width="2.5" stroke-linecap="round" fill="none">${mouth}${br}</g></g></g>`; };
+/* การ์ด: [ข้อความ, 0 = ช่องซ้าย / 1 = ช่องขวา, เหตุผล] */
+const KIND = {
+A:{l:["ส่วนตน", "ของเราคนเดียว"], r:["ส่วนรวม", "ของทุกคน"], q:"สิ่งนี้เป็นประโยชน์ของใคร", hint:"ถามตัวเองว่าใครได้ใช้บ้าง", d:[
+  ["เงินค่าขนมที่แม่ให้เรา", 0, "แม่ให้เราใช้ จึงเป็นของส่วนตน"], ["ดินสอที่เราซื้อเอง", 0, "เราซื้อเอง จึงเป็นของส่วนตน"], ["กระปุกออมสินของเรา", 0, "เป็นเงินของเราเอง"], ["จักรยานที่พ่อซื้อให้เรา", 0, "พ่อซื้อให้เรา จึงเป็นของส่วนตน"], ["ข้าวกล่องที่เราห่อมาจากบ้าน", 0, "เตรียมมากินเอง"], ["ของขวัญวันเกิดที่เพื่อนให้เรา", 0, "เพื่อนตั้งใจให้เราคนเดียว"], ["สมุดบันทึกของเรา", 0, "เป็นของใช้ส่วนตน"], ["เงินรางวัลที่เราชนะวาดภาพ", 0, "เราได้จากความสามารถของเราเอง"],
+  ["เงินห้องที่ทุกคนช่วยกันจ่าย", 1, "ทุกคนช่วยกันจ่าย จึงเป็นของส่วนรวม"], ["หนังสือในห้องสมุดโรงเรียน", 1, "นักเรียนทุกคนมีสิทธิยืมอ่าน"], ["สนามเด็กเล่นของหมู่บ้าน", 1, "เด็กทุกคนในหมู่บ้านใช้ร่วมกัน"], ["ลูกบอลของโรงเรียน", 1, "ทุกห้องใช้ร่วมกัน"], ["ไฟส่องถนนหน้าหมู่บ้าน", 1, "ให้แสงสว่างกับทุกคนที่ผ่านไปมา"], ["คอมพิวเตอร์ในห้องเรียน", 1, "ทุกคนในห้องใช้เรียน"], ["ตู้น้ำดื่มของโรงเรียน", 1, "ทุกคนใช้ร่วมกัน"], ["ต้นไม้ในสวนสาธารณะ", 1, "ให้ร่มเงากับทุกคน"], ["รถพยาบาลของโรงพยาบาล", 1, "ใช้ช่วยชีวิตคนทุกคน"]]},
+B:{l:["ไม่ได้", "ไม่ควรทำ"], r:["ได้", "ทำได้"], q:"ทำแบบนี้ได้หรือไม่", hint:"มีใครเสียหาย หรือผิดกติกาไหม", d:[
+  ["เอาชอล์กของโรงเรียนกลับไปเขียนเล่นที่บ้าน", 0, "ชอล์กเป็นของส่วนรวม"], ["เก็บเงินได้ที่สนาม แล้วเอาไปซื้อขนม", 0, "เงินมีเจ้าของ ต้องส่งครูเพื่อหาเจ้าของ"], ["ยืมเงินห้องไปซื้อน้ำก่อน ค่อยคืน", 0, "เงินส่วนรวมใช้ส่วนตัวไม่ได้ แม้จะคืนทีหลัง"], ["ให้คะแนนเพื่อนสนิทเพิ่ม ตอนเป็นกรรมการ", 0, "กรรมการต้องให้คะแนนตามจริงกับทุกคน"], ["ลอกการบ้านเพื่อน แล้วส่งเป็นของเรา", 0, "เป็นการหลอกครูและหลอกตัวเอง"], ["รับขนมแลกกับการขีดว่าเพื่อนทำเวรแล้ว", 0, "เป็นการรับของเพื่อทำผิดหน้าที่"], ["เด็ดดอกไม้ในสวนสาธารณะกลับบ้าน", 0, "ดอกไม้เป็นของที่ทุกคนชื่นชม"], ["แซงคิวซื้อข้าว เพราะเพื่อนอยู่หน้าแถว", 0, "คนข้างหลังเสียสิทธิ"], ["เขียนชื่อเพื่อนในงานกลุ่ม ทั้งที่เพื่อนไม่ได้ช่วย", 0, "ไม่ตรงกับความจริง"], ["เปิดก๊อกน้ำโรงเรียนทิ้งไว้ เพราะเราไม่ได้จ่ายเงิน", 0, "ค่าน้ำโรงเรียนเป็นเงินของส่วนรวม"],
+  ["ยืมหนังสือห้องสมุด แล้วคืนตามกำหนด", 1, "ใช้ของส่วนรวมอย่างถูกต้อง"], ["เอาเงินค่าขนมของเราเลี้ยงไอศกรีมน้อง", 1, "เป็นเงินของเราเอง"], ["ยืมลูกบอลโรงเรียนเล่นตอนพัก แล้วเก็บคืนที่เดิม", 1, "ใช้ร่วมกันแล้วคืนที่เดิม"], ["ให้เพื่อนยืมยางลบของเรา", 1, "เป็นของเราเอง และมีน้ำใจ"], ["ช่วยอธิบายการบ้านให้เพื่อนเข้าใจ", 1, "ช่วยให้เพื่อนทำเองได้"], ["นำเงินห้องไปซื้อไม้กวาดตามที่ห้องตกลง", 1, "ใช้เพื่อส่วนรวม และทุกคนตกลงแล้ว"], ["รับเงินทอนเกิน แล้วคืนให้คนขาย", 1, "ซื่อสัตย์ต่อผู้อื่น"], ["บอกครูเมื่อเห็นคนทำลายโต๊ะเรียน", 1, "ช่วยกันรักษาของส่วนรวม"], ["นั่งเล่นในสวนสาธารณะ แล้วเก็บขยะของเราไปทิ้ง", 1, "ใช้ร่วมกันและช่วยกันดูแล"], ["ใช้คอมพิวเตอร์โรงเรียนค้นงานที่ครูสั่ง", 1, "ใช้ของส่วนรวมตรงกับหน้าที่"]]},
+C:{l:["ฐานสอง", "แยกชัด ได้หรือไม่ได้"], r:["ฐานสิบ", "มีข้ออ้าง ปนกันไปหมด"], q:"คนนี้กำลังคิดแบบใด", hint:"ฟังดูว่ามีคำแก้ตัวอยู่ไหม", d:[
+  ["“ของโรงเรียน เอากลับบ้านไม่ได้”", 0, "แยกของส่วนรวมชัดเจน"], ["“ไม่ใช่เงินของเรา ก็ต้องคืน”", 0, "ตัดสินชัดว่าต้องคืน"], ["“เป็นกรรมการ ก็ให้คะแนนตามจริงทุกคน”", 0, "ไม่เอาความเป็นเพื่อนมาปน"], ["“ผิดก็คือผิด ถึงไม่มีใครเห็นก็ไม่ทำ”", 0, "ตัดสินชัดว่าผิดหรือถูก"], ["“เงินห้องใช้ได้เฉพาะเรื่องของห้อง”", 0, "แยกเรื่องส่วนรวมออกจากส่วนตน"], ["“มาทีหลัง ก็ต้องต่อท้ายแถว”", 0, "ทำตามกติกาเดียวกันทุกคน"], ["“สอบอยู่ บอกคำตอบกันไม่ได้”", 0, "แยกชัดว่าทำไม่ได้"],
+  ["“เอาไปนิดเดียวเอง ไม่เห็นเป็นไร”", 1, "“นิดเดียว” คือข้ออ้าง"], ["“ใคร ๆ ก็ทำกัน เราก็ทำบ้างสิ”", 1, "คนอื่นทำ ไม่ได้แปลว่าถูก"], ["“เพื่อนกัน ช่วย ๆ กันหน่อยน่า”", 1, "เอาเรื่องส่วนตนมาปนกับหน้าที่"], ["“ยืมก่อน เดี๋ยวค่อยคืนก็ได้”", 1, "เอาเงินส่วนรวมมาปนกับเรื่องส่วนตน"], ["“ไม่มีใครเห็นหรอก เอาไปเถอะ”", 1, "ผิดก็คือผิด ถึงไม่มีใครเห็น"], ["“เราทำงานให้ห้องตั้งเยอะ เอาไปสักอันคงไม่เป็นไร”", 1, "ทำดีแล้ว ก็เอาของส่วนรวมไม่ได้"], ["“ครั้งนี้ครั้งเดียว คราวหน้าไม่ทำแล้ว”", 1, "ครั้งเดียวก็ยังผิดอยู่"]]}
+};
+const N = 10, PLAN = {1:"AAAABBABBA", 2:"BBBBCCBCCB", 3:"CABCBCABCC"}, DK = {};
+Object.keys(KIND).forEach(k => DK[k] = [deckOf(), deckOf()]);
+let side = [];
+const draw_ = k => { if (!side.length) side = shuffle([0, 0, 1, 1]); const z = side.pop(); return DK[k][z](KIND[k].d.filter(c => c[1] === z)); };
+const q_ = k => { const K = KIND[k], c = draw_(k), o = [K.l[0], K.r[0]]; return {html:`${c[0]}<br><small>${K.q}</small>`, options:o, answer:c[1], explain:c[2], cols:2}; };
+const BOT = `<svg viewBox="0 0 120 112" aria-hidden="true"><g stroke="${INK}" stroke-width="3" stroke-linejoin="round"><path d="M60 20V8" /><circle cx="60" cy="7" r="5" fill="#F4B93A"/><rect x="18" y="20" width="84" height="62" rx="20" fill="#8FCBE8"/><rect x="30" y="33" width="60" height="34" rx="14" fill="#23344A"/><path d="M30 88h60l8 22H22Z" fill="#5B8DD9"/><path d="M10 44v18M110 44v18" stroke-linecap="round"/></g><g class="ey" fill="#9DF0D0"><circle cx="48" cy="49" r="6"/><circle cx="72" cy="49" r="6"/></g></svg>`;
+KIT.mount({
+  key:"pt4-2-base2", title:"หุ่นยนต์ฐานสอง", subtitle:"การป้องกันการทุจริต ป.4 · บทที่ 1 การคิดแยกแยะผลประโยชน์ส่วนตนและส่วนรวม",
+  heroHTML:"คิดให้ชัดแบบ <em>ได้ หรือ ไม่ได้</em>", heroDesc:"หุ่นยนต์ฐานสองมีแค่ 2 ช่อง ปัดการ์ดไปทางซ้ายหรือขวา แยกของส่วนตนออกจากส่วนรวม และแยกข้ออ้างออกจากความถูกต้อง",
+  progIcon:"🤖",
+  howto:["อ่านการ์ดให้จบก่อน","ปัดการ์ดไปช่องที่ถูก หรือแตะที่ช่องก็ได้","ดูชื่อช่องทุกครั้ง เพราะช่องเปลี่ยนได้"],
+  levels:{1:{pill:N + " การ์ด", color:"var(--green)", desc:"ของส่วนตนหรือส่วนรวม"}, 2:{pill:N + " การ์ด", color:"var(--blue)", desc:"ทำได้หรือไม่ได้ และจับข้ออ้าง"}, 3:{pill:N + " การ์ด", color:"var(--purple)", desc:"ช่องเปลี่ยนไปมาทุกการ์ด"}},
+  classroom:{gen: lv => q_(pick([...PLAN[lv]]))},
+  play(level, ctx){
+    side = []; let i = 0, res = [], last = "";
+    ctx.stage.innerHTML = `<div class="b2"><div class="bits">${"<i></i>".repeat(N)}</div><div class="bq"></div><div class="blane"><button type="button" class="chute l" data-i="0"></button><div class="bmid"><div class="bcard"></div><div class="bot">${BOT}</div></div><button type="button" class="chute r" data-i="1"></button></div><div class="bn row"></div></div>`;
+    const $ = s => ctx.stage.querySelector(s), card = $(".bcard"), ch = [$(".chute.l"), $(".chute.r")]; let cur, K, lock = true, dx = 0, sx = null;
+    const bits = () => ctx.stage.querySelectorAll(".bits i").forEach((b, j) => { b.className = j === i ? "now" : res[j] === undefined ? "" : res[j] ? "ok" : "no"; b.textContent = res[j] === undefined ? "" : res[j] ? "1" : "0"; });
+    const next = () => { if (i >= N) return ctx.finish({targetSec:[0, 70, 90, 100][level]}); ctx.say(""); const k = PLAN[level][i]; K = KIND[k]; cur = draw_(k); bits(); $(".bn").innerHTML = "";
+      [K.l, K.r].forEach((t, j) => { ch[j].innerHTML = `<b>${t[0]}</b><span>${t[1]}</span>`; ch[j].className = `chute ${j ? "r" : "l"}${last && last !== k ? " chg" : ""}`; ch[j].disabled = false; });
+      $(".bq").textContent = K.q; last = k; card.className = "bcard"; card.style.transform = ""; card.innerHTML = `<small>การ์ดที่ ${i + 1} จาก ${N}</small><p>${cur[0]}</p>`; void card.offsetWidth; card.classList.add("in"); lock = false; };
+    const answer = j => { if (lock) return; lock = true; const ok = j === cur[1]; ch.forEach(c => { c.disabled = true; c.classList.remove("hot", "chg"); }); ch[cur[1]].classList.add("ok"); if (!ok) ch[j].classList.add("no");
+      ctx.record({q:`${cur[0]}<br>${K.q}`, a:`${[K.l, K.r][cur[1]][0]} (${cur[2]})`, score:ok ? 1 : 0}); res[i] = ok; i++; bits(); ctx.progress(i, N);
+      if (ok){ card.classList.add("fly"); card.style.transform = `translateX(${j ? 130 : -130}%) rotate(${j ? 14 : -14}deg) scale(.6)`; ctx.correct(100, cur[2]); ctx.after(1100, next); }
+      else { card.style.transform = ""; card.classList.add("bad"); ctx.wrong(null); ctx.reveal(`📖 เฉลย: ${[K.l, K.r][cur[1]][0]} — ${cur[2]}`); const b = $(".bn"); b.innerHTML = `<button type="button" class="btn">การ์ดต่อไป ▶</button>`; b.firstChild.onclick = () => { b.innerHTML = ""; next(); }; } };
+    ch.forEach((c, j) => c.onclick = () => answer(j));
+    card.onpointerdown = e => { if (lock) return; sx = e.clientX; dx = 0; try { card.setPointerCapture(e.pointerId); } catch(_){} card.classList.add("drag"); };
+    card.onpointermove = e => { if (sx === null || lock) return; dx = e.clientX - sx; card.style.transform = `translateX(${dx}px) rotate(${dx / 18}deg)`; ch[0].classList.toggle("hot", dx < -50); ch[1].classList.toggle("hot", dx > 50); };
+    const up = e => { if (sx === null) return; sx = null; card.classList.remove("drag"); ch.forEach(c => c.classList.remove("hot")); if (e.type === "pointerup" && Math.abs(dx) > 70) return answer(dx > 0 ? 1 : 0); if (!lock) card.style.transform = ""; };
+    card.onpointerup = up; card.onpointercancel = up;
+    ctx.progress(0, N); next();
+  }
+});
+if (location.hostname === "localhost") window.__sc = {gen:q_, kinds:["A", "B", "C"]};
+
+})();
+</script>
+</body>
+</html>

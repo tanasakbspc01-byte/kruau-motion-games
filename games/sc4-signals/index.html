@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>สัญญาณลับกองลูกเสือ · ลูกเสือ ป.4</title>
+<meta name="claude:search" content="เกมฝึกสัญญาณนกหวีดและสัญญาณมือเรียกแถวของลูกเสือ เนตรนารี ป.4 ฟังเสียงนกหวีด ดูท่ามือของผู้กำกับ แล้วเลือกความหมายหรือรูปแถว ลูกเสือในสนามจะเข้าแถวตาม มี 3 ด่าน Scout whistle and hand signal quiz game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css">
+<style>
+.hfig{display:block;width:min(52vw,210px);height:auto;margin:0 auto}
+.choice .hfig{width:min(34vw,130px)}
+.qtext small{font-size:.8em;color:var(--ink-soft);font-weight:600}
+.scw{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+#qh{display:grid;gap:14px;align-content:start;min-width:0}
+@media (min-width:900px) and (max-height:900px){.scw{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:start}.scw .fld{height:min(56vh,430px)}.scw .cmp{height:min(52vh,400px)}.scw .hfig{width:150px}.scw .choice .hfig{width:104px}.scw .ftop{width:230px}.scw .choice{min-height:56px}}
+.fld{position:relative;width:100%;height:clamp(170px,27vh,250px);border-radius:22px;border:3px solid #7FA65A;background:#A9CF7E;overflow:hidden}
+.fld:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.13) 0 9%,transparent 9% 18%)}
+.fld .sc{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;transition:left .9s ease,top .9s ease,opacity .5s}
+.fld .sc svg{display:block;width:100%;height:100%}
+@media (min-width:700px){.fld .sc:not(.ld){width:34px;height:34px;margin:-17px 0 0 -17px}}
+.fld .ld{width:36px;height:36px;margin:-18px 0 0 -18px}
+.fld .nm{position:absolute;left:10px;bottom:8px;background:#fff;border-radius:12px;padding:5px 12px;font-weight:700;font-size:1rem;color:#3A2E1F;max-width:calc(100% - 20px)}
+.fld.walk .sc:not(.ld) svg{animation:stp .42s infinite alternate}
+@keyframes stp{to{transform:translateY(-5px) rotate(9deg)}}
+.fld.alert{animation:alr .4s 4 alternate}
+@keyframes alr{to{border-color:#D1495B;background:#F2C1B6}}
+.wv{display:inline-flex;gap:7px;align-items:center;vertical-align:middle;min-height:26px;flex-wrap:wrap;justify-content:center}
+.wv i{height:16px;border-radius:9px;background:#1F6F78;flex:none}
+.wv i.l{width:58px}.wv i.s{width:15px}.wv i.g{width:8px;background:none}
+.choice .wv i.l{width:40px}.choice .wv i.s{width:11px}.choice .wv i{height:13px}
+.wbtn{border:0;border-radius:16px;background:#1F6F78;color:#fff;font-weight:700;font-size:1.15rem;min-height:56px;padding:10px 24px;box-shadow:0 5px 0 #15535A;margin:2px 0 10px}
+.wbtn:active{transform:translateY(3px);box-shadow:0 2px 0 #15535A}
+.wsee{border:0;background:none;text-decoration:underline;font-weight:600;min-height:44px;color:#1F6F78;font-size:.95rem}
+.ftop{display:block;width:min(80vw,300px);height:auto;margin:0 auto 6px;background:#A9CF7E;border-radius:14px}
+.choice .ftop{width:min(36vw,170px);margin:0 auto}
+
+</style>
+</head>
+<body>
+<script src="kit.js"></script>
+<script>
+(function(){
+const {rand, pick, shuffle, gcd} = KIT;
+const uniq4 = (right, cands) => { const o = [right]; for (const c of cands) if (o.length < 4 && c != null && c !== "" && !o.includes(c)) o.push(c); return shuffle(o); };
+/* ---------- ใช้ร่วมกัน: เกมลูกเสือ/เนตรนารี ป.4 ---------- */
+const mk = (html, right, cands, explain, o = {}) => { const op = uniq4(right, cands); return Object.assign({html, options:op, answer:op.indexOf(right), explain}, o); };
+const INK = "#3A2E1F", KH = "#C9A86A", KH2 = "#A98446", SK = "#F3C9A0", YL = "#F4B93A";
+/* รูปผู้กำกับทำสัญญาณมือ: front = มองจากด้านหน้า, side = มองจากด้านข้าง */
+const hand = (x, y, dx, dy, open, spread) => { if (!open) return `<circle cx="${x}" cy="${y}" r="9" fill="${SK}" stroke="${INK}" stroke-width="2.5"/>`; const l = Math.hypot(dx, dy) || 1, ux = dx / l, uy = dy / l; let g = ""; for (let i = -2; i <= 2; i++){ const a = i * (spread ? .36 : .13), c = Math.cos(a), s = Math.sin(a), vx = ux * c - uy * s, vy = ux * s + uy * c; g += `<line x1="${(x + (spread ? 0 : -uy * i * 2.6)).toFixed(1)}" y1="${(y + (spread ? 0 : ux * i * 2.6)).toFixed(1)}" x2="${(x + (spread ? 0 : -uy * i * 2.6) + vx * 17).toFixed(1)}" y2="${(y + (spread ? 0 : ux * i * 2.6) + vy * 17).toFixed(1)}" stroke="${SK}" stroke-width="5" stroke-linecap="round"/>`; } return g + `<circle cx="${x}" cy="${y}" r="7.5" fill="${SK}"/>`; };
+const arm = (p, open, spread) => { const [a, b, c] = p; return `<path d="M${a}L${b}L${c}" fill="none" stroke="${INK}" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/><path d="M${a}L${b}L${c}" fill="none" stroke="${SK}" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M${a}L${(a[0] + b[0] * 2) / 3} ${(a[1] + b[1] * 2) / 3}" fill="none" stroke="${KH}" stroke-width="13" stroke-linecap="round"/>` + hand(c[0], c[1], c[0] - b[0], c[1] - b[1], open, spread); };
+const bodyF = `<path d="M92 138h36l4 46h-18l-4-28-4 28H88Z" fill="${KH2}" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/><path d="M86 84q24-12 48 0l-4 58H90Z" fill="${KH}" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/><circle cx="110" cy="54" r="20" fill="${SK}" stroke="${INK}" stroke-width="2.5"/><path d="M98 77l12 12 12-12-12 30Z" fill="${YL}" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/><ellipse cx="110" cy="42" rx="36" ry="7" fill="${KH2}" stroke="${INK}" stroke-width="2.5"/><path d="M92 41q2-24 18-18 16-6 18 18Z" fill="${KH}" stroke="${INK}" stroke-width="2.5"/><circle cx="103" cy="57" r="2.4" fill="${INK}"/><circle cx="117" cy="57" r="2.4" fill="${INK}"/><path d="M105 65q5 4 10 0" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>`;
+const bodyS = `<path d="M70 138h28l0 46H84l-2-24-2 24H68Z" fill="${KH2}" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/><path d="M66 84q18-10 34 0l-2 58H68Z" fill="${KH}" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/><circle cx="84" cy="54" r="20" fill="${SK}" stroke="${INK}" stroke-width="2.5"/><path d="M104 54l6 5-7 2" fill="${SK}" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/><path d="M78 76l20 4-8 22Z" fill="${YL}" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/><ellipse cx="86" cy="42" rx="36" ry="6" fill="${KH2}" stroke="${INK}" stroke-width="2.5"/><path d="M68 41q2-24 18-18 14-4 16 18Z" fill="${KH}" stroke="${INK}" stroke-width="2.5"/><circle cx="96" cy="55" r="2.4" fill="${INK}"/>`;
+const fig = inner => `<svg class="hfig" viewBox="0 0 220 200" role="img" aria-label="ภาพผู้กำกับทำสัญญาณมือ">${inner}</svg>`;
+const ar = (x, y, r) => `<path d="M-8 -7L6 0L-8 7Z" transform="translate(${x} ${y}) rotate(${r})" fill="#D1495B"/>`;
+/* หมวกลูกเสือมองจากด้านบน */
+const cap = c => `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="${c}" stroke="${INK}" stroke-width="1.6"/><circle cx="12" cy="12" r="5.6" fill="rgba(255,255,255,.42)" stroke="${INK}" stroke-width="1.2"/></svg>`;
+const N = 8;
+/* แถว: pos = ตำแหน่งลูกเสือ 12 คน (3 หมู่ หมู่ละ 4) เป็น % ของสนาม, ld = ผู้เรียก */
+const rows = (gx, gy, y0) => Array.from({length:12}, (_, i) => [50 + (i % 4 - 1.5) * gx, y0 + Math.floor(i / 4) * gy]);
+const arc = (cx, cy, rx, ry, a0, a1) => Array.from({length:12}, (_, i) => { const a = (a0 + (a1 - a0) * i / 11) * Math.PI / 180; return [cx + rx * Math.cos(a), cy + ry * Math.sin(a)]; });
+const FORM = {
+  line:{n:"แถวหน้ากระดานเดี่ยว", d:"เหยียดแขนสองข้างออกด้านข้างเสมอไหล่ แบมือ", ld:[50, 18], pos:Array.from({length:12}, (_, i) => [12 + i * 6.9, 58]), fig:fig(arm([[90, 88], [54, 88], [26, 88]], 1) + arm([[130, 88], [166, 88], [194, 88]], 1) + bodyF)},
+  col:{n:"แถวตอนเรียงหนึ่ง", d:"เหยียดแขนสองข้างไปข้างหน้าเสมอไหล่ แบมือ ฝ่ามือหันเข้าหากัน", ld:[50, 12], pos:Array.from({length:12}, (_, i) => i < 4 ? [50, 34 + i * 17] : [i % 2 ? 8 : 92, 16 + (i - 4) * 10]), only:4, fig:fig(arm([[84, 84], [122, 84], [160, 84]], 1) + bodyS + arm([[84, 98], [122, 98], [156, 98]], 1))},
+  close:{n:"แถวหน้ากระดานหมู่ปิดระยะ", d:"กำมือสองข้าง แขนไปข้างหน้า งอศอกเป็นมุมฉาก หันหน้ามือเข้าหากัน", ld:[50, 14], pos:rows(8, 13, 42), fig:fig(arm([[84, 92], [136, 92], [136, 54]], 0) + bodyS + arm([[84, 100], [118, 100], [118, 62]], 0))},
+  open:{n:"แถวหน้ากระดานหมู่เปิดระยะ", d:"กำมือสองข้าง กางแขนออกด้านข้างเสมอไหล่ งอศอกเป็นมุมฉาก", ld:[50, 12], pos:rows(8, 27, 34), fig:fig(arm([[90, 90], [48, 90], [48, 46]], 0) + arm([[130, 90], [172, 90], [172, 46]], 0) + bodyF)},
+  semi:{n:"แถวรูปครึ่งวงกลม", d:"แบมือคว่ำ โบกแขนสองข้างผ่านลำตัวช้า ๆ มาประสานกันด้านหน้า", ld:[50, 22], pos:arc(50, 22, 26, 62, 178, 2), fig:fig(bodyF + arm([[90, 90], [72, 116], [56, 138]], 1) + arm([[130, 90], [148, 116], [164, 138]], 1) + `<path d="M30 128Q44 176 94 182M190 128Q176 176 126 182" fill="none" stroke="#D1495B" stroke-width="4" stroke-dasharray="8 6"/>` + ar(98, 182, 4) + ar(122, 182, 176))},
+  ring:{n:"แถวรูปวงกลม", d:"แบมือคว่ำ โบกแขนสองข้างผ่านลำตัวช้า ๆ จากด้านหน้าไปจนมือประสานกันครบรอบ", ld:[50, 50], pos:arc(50, 50, 22, 40, 0, 330), fig:fig(`<ellipse cx="110" cy="112" rx="88" ry="76" fill="none" stroke="#D1495B" stroke-width="4" stroke-dasharray="8 6"/>` + ar(110, 188, 0) + ar(110, 36, 180) + bodyF + arm([[90, 90], [72, 116], [56, 138]], 1) + arm([[130, 90], [148, 116], [164, 138]], 1))},
+  box:{n:"แถวสี่เหลี่ยมเปิดด้านหนึ่ง", d:"งอศอก ไขว้ท่อนแขนกันด้านหน้าระดับคาง แบมือหันฝ่ามือไปข้างหน้า", ld:[50, 16], pos:[[28, 24], [28, 40], [28, 56], [28, 72], [35, 86], [45, 86], [55, 86], [65, 86], [72, 72], [72, 56], [72, 40], [72, 24]], fig:fig(bodyF + arm([[130, 92], [150, 116], [92, 74]], 1) + arm([[90, 92], [70, 116], [128, 74]], 1))},
+  ray:{n:"แถวรัศมี (ล้อเกวียน)", d:"ชูแขนขวาไปข้างหน้าทำมุมประมาณ 45° คว่ำมือ กางนิ้วทุกนิ้ว", ld:[50, 14], pos:[0, 1, 2].flatMap(k => [0, 1, 2, 3].map(i => [50 + (k - 1) * (9 + i * 8), 36 + i * (k === 1 ? 16 : 13)])), fig:fig(bodyS + arm([[86, 92], [120, 64], [148, 38]], 1, 1))}
+};
+const top_ = f => `<svg class="ftop" viewBox="0 0 200 110" role="img" aria-label="แผนผังแถวมองจากด้านบน"><circle cx="${f.ld[0] * 2}" cy="${f.ld[1] * 1.1}" r="8" fill="#D1495B" stroke="${INK}" stroke-width="1.6"/>${f.pos.slice(0, f.only || 12).map((p, i) => `<circle cx="${p[0] * 2}" cy="${p[1] * 1.1}" r="5.6" fill="${f.only ? PC[0] : PC[Math.floor(i / 4)]}" stroke="${INK}" stroke-width="1.4"/>`).join("")}</svg>`;
+const PC = ["#F4B93A", "#6DB5F0", "#F58CA0"];
+/* นกหวีด: L = ยาว, S = สั้น, _ = เว้น */
+const WH = {
+  stop:{p:"L", n:"หยุด หรือเตรียมตัวคอยฟังคำสั่ง", h:"หวีดยาว 1 ครั้ง"},
+  go:{p:"L_L", n:"เดินต่อไป หรือทำงานต่อไป", h:"หวีดยาว 2 ครั้ง"},
+  alarm:{p:"SL_SL_SL", n:"เกิดเหตุ", h:"หวีดสั้น 1 ยาว 1 สลับกันไป"},
+  chief:{p:"SSSL_SSSL", n:"เรียกนายหมู่มารับคำสั่ง", h:"หวีดสั้น 3 ยาว 1 ติดต่อกันไป"},
+  all:{p:"SSSSSSS", n:"ประชุม หรือรวมกอง", h:"หวีดสั้นติดกันหลายครั้ง"}
+};
+const W = Object.keys(WH), F_ = Object.keys(FORM), EASY = ["line", "col", "semi", "box"];
+const wv = p => `<span class="wv">${[...p].map(c => `<i class="${c === "L" ? "l" : c === "S" ? "s" : "g"}"></i>`).join("")}</span>`;
+const blow = p => { let t = 0; for (const c of p){ if (c === "_"){ t += .28; continue; } const d = c === "L" ? .85 : .16; KIT.tone(2350, d, "square", t, .05); KIT.tone(2480, d, "sine", t, .06); t += d + .1; } return t; };
+const SIT = [["stop", "ลูกเสือกำลังเดินแถวอยู่ ผู้กำกับต้องการให้ทุกคนหยุดฟัง"], ["stop", "ทุกหมู่กำลังคุยกัน ผู้กำกับต้องการเตือนให้เตรียมฟังคำสั่ง"], ["go", "พักดื่มน้ำเสร็จแล้ว ให้เดินทางไกลต่อ"], ["go", "ฟังคำอธิบายเสร็จแล้ว ให้กลับไปกางเต็นท์ต่อ"], ["alarm", "งูเลื้อยเข้ามาใกล้เต็นท์ ต้องบอกทุกคนให้รู้ตัว"], ["alarm", "เห็นไฟลุกลามใกล้ครัวของค่าย"], ["chief", "มีงานจะมอบให้แต่ละหมู่ ขอให้ตัวแทนหมู่มาฟังก่อน"], ["chief", "จะแจกแผนที่หมู่ละ 1 แผ่น ให้นายหมู่มารับ"], ["all", "ได้เวลาประชุมกอง ให้ทุกคนมารวมกัน"], ["all", "จบกิจกรรมแล้ว เรียกลูกเสือทั้งกองมารวมที่ผู้กำกับ"]];
+const PLAN = {1:["W", "H1", "W", "H1", "W", "T1", "W", "H1"], 2:["H", "S", "T", "W", "H", "R", "S", "H"], 3:["SEQ", "HF", "S", "H", "R2", "SEQ", "HF", "S"]};
+let deckW = [], deckF = [], deckS = [];
+const draw_ = (d, src) => { if (!d.length) d.push(...shuffle(src.slice())); return d.pop(); };
+function q_(k, quiet){
+  if (k === "W" || k === "SEQ"){ const w = k === "W" ? draw_(deckW, W) : pick(["go", "alarm", "chief", "all"]), o = WH[w], p = k === "SEQ" ? "L__" + o.p : o.p;
+    return mk(`${quiet ? `<div>${wv(p)}</div><small>แถบยาว = หวีดยาว · แถบสั้น = หวีดสั้น</small><br>` : `<button type="button" class="wbtn" data-play="${p}">เป่านกหวีดอีกครั้ง</button>${k === "W" ? `<div>${wv(p)}</div>` : `<div><button type="button" class="wsee" data-see="${p}">ไม่ได้ยิน? ดูแบบสัญญาณ</button></div>`}`}${k === "SEQ" ? "ผู้กำกับเป่าเตือนก่อน แล้วเป่าสัญญาณถัดมา<br>ลูกเสือต้องทำอะไร" : "สัญญาณนี้หมายความว่าอะไร"}`, o.n, shuffle(W.filter(x => x !== w && !(k === "SEQ" && x === "stop"))).map(x => WH[x].n), `${o.h} = ${o.n}`, {w, snd:p, cols:1, hint:"ฟังว่ามีเสียงสั้นหรือยาวกี่ครั้ง"}); }
+  if (k === "H" || k === "H1"){ const f = k === "H1" ? pick(EASY) : draw_(deckF, F_), o = FORM[f]; return mk(`${o.fig}ผู้กำกับทำสัญญาณนี้ ลูกเสือต้องเข้าแถวแบบใด<br><small>${o.d}</small>`, o.n, shuffle((k === "H1" ? EASY : F_).filter(x => x !== f)).map(x => FORM[x].n), `${o.n}: ${o.d}`, {f, cols:2, hint:"ดูว่ามือแบหรือกำ และแขนอยู่ด้านข้างหรือด้านหน้า"}); }
+  if (k === "T" || k === "T1"){ const f = k === "T1" ? pick(EASY) : pick(F_), o = FORM[f]; return mk(`${top_(o)}มองจากด้านบน แถวนี้เรียกว่าอะไร<br><small>วงสีแดงคือผู้เรียกแถว</small>`, o.n, shuffle((k === "T1" ? EASY : F_).filter(x => x !== f)).map(x => FORM[x].n), `รูปนี้คือ${o.n}`, {f, cols:2, hint:"นึกภาพว่าเรายืนอยู่ในแถวนั้น"}); }
+  if (k === "HF"){ const f = pick(F_), o = FORM[f]; return mk(`อยากให้ลูกเสือเข้า<b>${o.n}</b><br>ต้องทำสัญญาณมือแบบใด`, o.fig, shuffle(F_.filter(x => x !== f)).map(x => FORM[x].fig), `${o.n}: ${o.d}`, {f, cols:2, hint:"นึกถึงรูปแถวแล้วเทียบกับแขนของผู้กำกับ"}); }
+  if (k === "S"){ const s = draw_(deckS, SIT), o = WH[s[0]]; return mk(`${s[1]}<br>ควรเป่านกหวีดแบบใด`, wv(o.p), shuffle(W.filter(x => x !== s[0])).map(x => wv(WH[x].p)), `${o.h} = ${o.n}`, {w:s[0], cols:2, hint:"นึกว่าเป็นเรื่องหยุด ทำต่อ เหตุร้าย นายหมู่ หรือรวมทุกคน"}); }
+  return pick([
+    () => mk("ก่อนเป่าสัญญาณ “รวมกอง” หรือ “เกิดเหตุ”<br>ผู้กำกับต้องเป่าสัญญาณใดก่อนทุกครั้ง", WH.stop.h, [WH.go.h, WH.chief.h, WH.all.h], "เป่าหวีดยาว 1 ครั้งก่อน เพื่อให้ทุกคนเตรียมฟัง", {w:"stop", cols:1, hint:"ต้องทำให้ทุกคนเงียบและตั้งใจฟังก่อน"}),
+    () => mk("เวลาเข้าแถวตอน ใครอยู่<b>หัวแถว</b>", "นายหมู่", ["รองนายหมู่", "คนตัวเล็กที่สุด", "คนที่มาถึงก่อน"], "นายหมู่อยู่หัวแถว รองนายหมู่อยู่ท้ายแถว", {f:"col", cols:2, hint:"ผู้นำของหมู่อยู่หน้าสุด"}),
+    () => mk("เวลาเข้าแถวตอน ใครอยู่<b>ท้ายแถว</b>", "รองนายหมู่", ["นายหมู่", "ผู้กำกับ", "คนที่มาถึงทีหลัง"], "นายหมู่อยู่หัวแถว รองนายหมู่อยู่ท้ายแถว", {f:"col", cols:2, hint:"คนที่ช่วยนายหมู่ดูแลด้านหลัง"})
+  ])();
+}
+KIT.mount({
+  key:"sc4-1-signal", title:"สัญญาณลับกองลูกเสือ", subtitle:"ลูกเสือ/เนตรนารี ป.4 · สัญญาณนกหวีดและสัญญาณมือ",
+  heroHTML:"ฟังนกหวีด ดูสัญญาณมือ <em>แล้วพากองเข้าแถวให้ถูก</em>", heroDesc:"ตอบถูกแล้วลูกเสือในสนามจะทำตามสัญญาณจริง ทั้งหยุด เดินต่อ รวมกอง และเข้าแถวแบบต่าง ๆ",
+  progIcon:"📣",
+  howto:["เปิดเสียงลำโพงก่อนเล่น","ฟังเสียงหรือดูท่ามือ แล้วเลือกคำตอบ ตอบได้ 2 ครั้ง","ดูกองลูกเสือในสนามทำตามสัญญาณ"],
+  note:"เปิดเสียงไม่ได้ก็เล่นได้ มีแถบภาพแทนเสียงหวีดสั้นและหวีดยาว",
+  levels:{1:{pill:N + " สัญญาณ", color:"var(--green)", desc:"นกหวีด 5 แบบ และสัญญาณมือ 4 ท่า"}, 2:{pill:N + " สัญญาณ", color:"var(--blue)", desc:"สัญญาณมือครบ 8 ท่า และเลือกนกหวีดให้เหมาะ"}, 3:{pill:N + " สัญญาณ", color:"var(--purple)", desc:"ฟังสัญญาณซ้อน และเลือกท่ามือเอง"}},
+  classroom:{gen: lv => q_(pick(lv === 1 ? ["W", "H1", "T1"] : lv === 2 ? ["W", "H", "S", "T"] : ["H", "S", "T", "SEQ"]), true)},
+  play(level, ctx){
+    deckW = []; deckF = []; deckS = [];
+    ctx.stage.innerHTML = `<div class="scw"><div class="fld"></div><div id="qh"></div></div>`;
+    const fd = ctx.stage.querySelector(".fld"), host = ctx.stage.querySelector("#qh");
+    fd.innerHTML = Array.from({length:12}, (_, i) => `<div class="sc">${cap(PC[Math.floor(i / 4)])}</div>`).join("") + `<div class="sc ld">${cap("#D1495B")}</div><div class="nm" hidden></div>`;
+    const sc = [...fd.querySelectorAll(".sc:not(.ld)")], ld = fd.querySelector(".ld"), nm = fd.querySelector(".nm");
+    const put = (pos, l, only) => { sc.forEach((e, i) => { e.style.left = pos[i][0] + "%"; e.style.top = pos[i][1] + "%"; e.style.opacity = only && i >= only ? .25 : 1; }); ld.style.left = l[0] + "%"; ld.style.top = l[1] + "%"; };
+    const roam = () => { fd.className = "fld"; nm.hidden = true; put(sc.map((_, i) => [10 + i % 6 * 16 + rand(-4, 4), (i < 6 ? 36 : 72) + rand(-9, 9)]), [50, 12]); };
+    const act = q => { nm.hidden = false; if (q.f){ const o = FORM[q.f]; put(o.pos, o.ld, o.only); nm.textContent = o.n; return; } const w = q.w; nm.textContent = `${WH[w].h} = ${WH[w].n}`;
+      if (w === "go") fd.classList.add("walk"); if (w === "alarm"){ fd.classList.add("alert"); put(arc(50, 30, 17, 44, 200, -20), [50, 24]); } if (w === "all") put(arc(50, 22, 20, 50, 175, 5), [50, 20]);
+      if (w === "chief") put(sc.map((e, i) => i % 4 === 0 ? [40 + i / 4 * 10, 34] : [parseFloat(e.style.left), Math.max(58, parseFloat(e.style.top))]), [50, 12]); };
+    let i = 0; const plan = PLAN[level].map(k => k === "R2" ? "R" : k);
+    host.addEventListener("click", e => { const b = e.target.closest("[data-play]"), s = e.target.closest("[data-see]"); if (b) blow(b.dataset.play); if (s) s.outerHTML = wv(s.dataset.see); });
+    const next = () => { if (i >= N) return ctx.finish({targetSec:[0, 110, 130, 150][level]}); roam(); ctx.say(""); const q = q_(plan[i]); if (q.snd) ctx.after(450, () => blow(q.snd));
+      KIT.mcq(ctx, host, {label:`สัญญาณที่ ${i + 1} จาก ${N}`, html:q.html, options:q.options, answer:q.answer, cols:q.cols, explain:q.explain, hint:`💡 ${q.hint} (เหลืออีก 1 ครั้ง)`, onNext:() => { i++; ctx.progress(i, N); host.querySelectorAll("button").forEach(b => b.disabled = true); act(q); window.scrollTo({top:0, behavior:"smooth"}); ctx.after(2100, next); }}); };
+    ctx.progress(0, N); next();
+  }
+});
+if (location.hostname === "localhost") window.__sc = {gen:q_, kinds:["W", "H1", "T1", "H", "S", "T", "SEQ", "HF", "R"]};
+
+})();
+</script>
+</body>
+</html>

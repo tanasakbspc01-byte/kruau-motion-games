@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>เดินทางไกลตามเข็มทิศ · ลูกเสือ ป.4</title>
+<meta name="claude:search" content="เกมเดินทางไกลของลูกเสือ เนตรนารี ป.4 อ่านทิศจากเข็มทิศแล้วแตะช่องปลายทางบนแผนที่ มีด่านเลือกเงื่อนให้เหมาะกับงาน มี 3 ด่าน Scout compass directions and knots map game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css">
+<style>
+.hfig{display:block;width:min(52vw,210px);height:auto;margin:0 auto}
+.choice .hfig{width:min(34vw,130px)}
+.qtext small{font-size:.8em;color:var(--ink-soft);font-weight:600}
+.scw{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+#qh{display:grid;gap:14px;align-content:start;min-width:0}
+@media (min-width:900px) and (max-height:900px){.scw{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:start}.scw .fld{height:min(56vh,430px)}.scw .cmp{height:min(52vh,400px)}.scw .hfig{width:150px}.scw .choice .hfig{width:104px}.scw .ftop{width:230px}.scw .choice{min-height:56px}}
+.hk{display:grid;grid-template-columns:minmax(0,1fr) 168px;gap:14px;align-items:start}
+.hmap{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;background:#7FA65A;border:4px solid #5E8240;border-radius:20px;padding:5px}
+.hmap button{position:relative;aspect-ratio:1;border:0;border-radius:9px;background:#B8D98C;padding:0;min-width:0}
+.hmap button.w{background:#8FCBE3}.hmap button.d{background:#E5CF9A}
+.hmap button:hover{filter:brightness(1.07)}
+.hmap svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hmap .me svg{animation:bob .7s infinite alternate ease-in-out}
+@keyframes bob{to{transform:translateY(-3px)}}
+.hmap .ok{outline:4px solid #2C8A52;outline-offset:-3px}.hmap .no{outline:4px solid #D1495B;outline-offset:-3px}
+.hmap .tr{box-shadow:inset 0 0 0 99px rgba(244,185,58,.45)}
+.hinfo{display:grid;gap:10px;justify-items:center}
+.hinfo svg{width:100%;max-width:168px;height:auto}
+.hinfo p{margin:0;font-size:.92rem;color:var(--ink-soft);text-align:center;line-height:1.45}
+@media (max-width:600px){.hk{grid-template-columns:minmax(0,1fr)}.hinfo{grid-template-columns:110px minmax(0,1fr);align-items:center;justify-items:start}.hinfo p{text-align:left}.hmap{gap:2px;padding:4px}}
+@media (min-width:900px) and (max-height:900px){.hmap{width:min(100%,calc((100vh - 350px)*1.33));justify-self:end}.hk{grid-template-columns:minmax(0,1fr) 168px minmax(0,.35fr)}}
+
+</style>
+</head>
+<body>
+<script src="kit.js"></script>
+<script>
+(function(){
+const {rand, pick, shuffle, gcd} = KIT;
+const uniq4 = (right, cands) => { const o = [right]; for (const c of cands) if (o.length < 4 && c != null && c !== "" && !o.includes(c)) o.push(c); return shuffle(o); };
+/* ---------- ใช้ร่วมกัน: เกมลูกเสือ/เนตรนารี ป.4 ---------- */
+const mk = (html, right, cands, explain, o = {}) => { const op = uniq4(right, cands); return Object.assign({html, options:op, answer:op.indexOf(right), explain}, o); };
+const INK = "#3A2E1F", KH = "#C9A86A", KH2 = "#A98446", SK = "#F3C9A0", YL = "#F4B93A";
+/* รูปผู้กำกับทำสัญญาณมือ: front = มองจากด้านหน้า, side = มองจากด้านข้าง */
+const hand = (x, y, dx, dy, open, spread) => { if (!open) return `<circle cx="${x}" cy="${y}" r="9" fill="${SK}" stroke="${INK}" stroke-width="2.5"/>`; const l = Math.hypot(dx, dy) || 1, ux = dx / l, uy = dy / l; let g = ""; for (let i = -2; i <= 2; i++){ const a = i * (spread ? .36 : .13), c = Math.cos(a), s = Math.sin(a), vx = ux * c - uy * s, vy = ux * s + uy * c; g += `<line x1="${(x + (spread ? 0 : -uy * i * 2.6)).toFixed(1)}" y1="${(y + (spread ? 0 : ux * i * 2.6)).toFixed(1)}" x2="${(x + (spread ? 0 : -uy * i * 2.6) + vx * 17).toFixed(1)}" y2="${(y + (spread ? 0 : ux * i * 2.6) + vy * 17).toFixed(1)}" stroke="${SK}" stroke-width="5" stroke-linecap="round"/>`; } return g + `<circle cx="${x}" cy="${y}" r="7.5" fill="${SK}"/>`; };
+const arm = (p, open, spread) => { const [a, b, c] = p; return `<path d="M${a}L${b}L${c}" fill="none" stroke="${INK}" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/><path d="M${a}L${b}L${c}" fill="none" stroke="${SK}" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M${a}L${(a[0] + b[0] * 2) / 3} ${(a[1] + b[1] * 2) / 3}" fill="none" stroke="${KH}" stroke-width="13" stroke-linecap="round"/>` + hand(c[0], c[1], c[0] - b[0], c[1] - b[1], open, spread); };
+const bodyF = `<path d="M92 138h36l4 46h-18l-4-28-4 28H88Z" fill="${KH2}" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/><path d="M86 84q24-12 48 0l-4 58H90Z" fill="${KH}" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/><circle cx="110" cy="54" r="20" fill="${SK}" stroke="${INK}" stroke-width="2.5"/><path d="M98 77l12 12 12-12-12 30Z" fill="${YL}" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/><ellipse cx="110" cy="42" rx="36" ry="7" fill="${KH2}" stroke="${INK}" stroke-width="2.5"/><path d="M92 41q2-24 18-18 16-6 18 18Z" fill="${KH}" stroke="${INK}" stroke-width="2.5"/><circle cx="103" cy="57" r="2.4" fill="${INK}"/><circle cx="117" cy="57" r="2.4" fill="${INK}"/><path d="M105 65q5 4 10 0" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>`;
+const bodyS = `<path d="M70 138h28l0 46H84l-2-24-2 24H68Z" fill="${KH2}" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/><path d="M66 84q18-10 34 0l-2 58H68Z" fill="${KH}" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/><circle cx="84" cy="54" r="20" fill="${SK}" stroke="${INK}" stroke-width="2.5"/><path d="M104 54l6 5-7 2" fill="${SK}" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/><path d="M78 76l20 4-8 22Z" fill="${YL}" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/><ellipse cx="86" cy="42" rx="36" ry="6" fill="${KH2}" stroke="${INK}" stroke-width="2.5"/><path d="M68 41q2-24 18-18 14-4 16 18Z" fill="${KH}" stroke="${INK}" stroke-width="2.5"/><circle cx="96" cy="55" r="2.4" fill="${INK}"/>`;
+const fig = inner => `<svg class="hfig" viewBox="0 0 220 200" role="img" aria-label="ภาพผู้กำกับทำสัญญาณมือ">${inner}</svg>`;
+const ar = (x, y, r) => `<path d="M-8 -7L6 0L-8 7Z" transform="translate(${x} ${y}) rotate(${r})" fill="#D1495B"/>`;
+/* หมวกลูกเสือมองจากด้านบน */
+const cap = c => `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="${c}" stroke="${INK}" stroke-width="1.6"/><circle cx="12" cy="12" r="5.6" fill="rgba(255,255,255,.42)" stroke="${INK}" stroke-width="1.2"/></svg>`;
+const N = 8, GW = 8, GH = 6;
+const DIR = {N:["ทิศเหนือ", 0, -1], NE:["ทิศตะวันออกเฉียงเหนือ", 1, -1], E:["ทิศตะวันออก", 1, 0], SE:["ทิศตะวันออกเฉียงใต้", 1, 1], S:["ทิศใต้", 0, 1], SW:["ทิศตะวันตกเฉียงใต้", -1, 1], W:["ทิศตะวันตก", -1, 0], NW:["ทิศตะวันตกเฉียงเหนือ", -1, -1]};
+const D4 = ["N", "E", "S", "W"], D8 = Object.keys(DIR), OPP = {N:"S", S:"N", E:"W", W:"E", NE:"SW", SW:"NE", SE:"NW", NW:"SE"}, dn = k => DIR[k][0];
+const KNOT = [
+  ["เงื่อนพิรอด", ["เชือกสองเส้นขนาด<b>เท่ากัน</b> ต้องการต่อให้ยาวขึ้น", "ผูกปลายผ้าสามเหลี่ยมหรือผ้าพันแผลเข้าด้วยกัน"], "ใช้ต่อเชือกสองเส้นที่มีขนาดเท่ากัน", []],
+  ["เงื่อนขัดสมาธิ", ["มีเชือกเส้นเล็กกับเส้นใหญ่ <b>ขนาดต่างกัน</b> ต้องการต่อกัน"], "ใช้ต่อเชือกสองเส้นที่มีขนาดต่างกัน", []],
+  ["เงื่อนบ่วงสายธนู", ["ต้องการทำบ่วงที่<b>ไม่รูดเข้าหากัน</b> คล้องหลักไว้"], "เป็นบ่วงที่ไม่รูดและไม่เลื่อน", ["เงื่อนตะกรุดเบ็ด"]],
+  ["เงื่อนตะกรุดเบ็ด", ["ต้องการผูกเชือกติดกับเสา เพื่อ<b>เริ่มผูกแน่น</b>ไม้สองท่อน"], "ใช้ผูกเชือกกับหลักหรือเสา และใช้เริ่มต้นการผูกแน่น", ["เงื่อนบ่วงสายธนู", "เงื่อนผูกซุง"]],
+  ["เงื่อนผูกซุง", ["ต้องการผูกเชือก<b>ลากท่อนไม้ใหญ่</b>กลับค่าย"], "ใช้ผูกวัตถุท่อนยาวเพื่อลากไป", ["เงื่อนตะกรุดเบ็ด"]],
+  ["เงื่อนผูกร่น", ["เชือกยาวเกินไป ต้องการ<b>ทำให้สั้นลงโดยไม่ตัด</b>", "เชือกชำรุดตรงกลาง ต้องการทบช่วงที่ชำรุดไว้"], "ใช้ร่นเชือกให้สั้น หรือทบช่วงที่ชำรุด", []],
+  ["เงื่อนผูกรั้ง", ["ต้องการผูกสายเต็นท์ที่<b>ปรับให้ตึงหรือหย่อนได้</b>"], "ใช้ผูกสายเต็นท์ เลื่อนปรับให้ตึงหรือหย่อนได้", ["เงื่อนตะกรุดเบ็ด"]]
+];
+const NAV = [
+  ["ปลายเข็มของเข็มทิศชี้ไปทางทิศใด", "ทิศเหนือ", ["ทิศใต้", "ทิศตะวันออก", "ทิศตะวันตก"], "เข็มแม่เหล็กชี้ไปทางทิศเหนือเสมอ"],
+  ["เวลาอ่านเข็มทิศ ควรถือแบบใด", "ถือในแนวราบ ให้เข็มหมุนได้อิสระ", ["ถือตั้งขึ้น", "วางทับมีดหรือเหล็ก", "เขย่าไปด้วย"], "ต้องถือในแนวราบ และอยู่ห่างจากเหล็กหรือแม่เหล็ก"],
+  ["สิ่งใดทำให้เข็มทิศชี้ผิดได้", "อยู่ใกล้แม่เหล็กหรือเหล็ก", ["อยู่ใต้ร่มไม้", "อยู่ใกล้น้ำ", "ใช้ตอนกลางคืน"], "แม่เหล็กและเหล็กดึงเข็มให้ชี้ผิดทิศ"],
+  ["ดวงอาทิตย์ขึ้นทางทิศใด", "ทิศตะวันออก", ["ทิศตะวันตก", "ทิศเหนือ", "ทิศใต้"], "ดวงอาทิตย์ขึ้นทางทิศตะวันออก ตกทางทิศตะวันตก"]
+];
+const SUN = [["ตอนเช้ายืนหันหน้าเข้าหาดวงอาทิตย์", "E"], ["ตอนเย็นยืนหันหน้าเข้าหาดวงอาทิตย์", "W"]], TURN = {"ซ้ายมือ":-2, "ขวามือ":2, "ด้านหลัง":4};
+let dK = []; const take = (d, src) => { if (!d.length) d.push(...shuffle(src.slice())); return d.pop(); };
+function q_(k, lv){
+  if (k === "K"){ const o = take(dK, KNOT); return mk(`${pick(o[1])}<br><small>ควรใช้เงื่อนใด</small>`, o[0], shuffle(KNOT.filter(z => z !== o && !o[3].includes(z[0]))).map(z => z[0]), `${o[0]} ${o[2]}`, {cols:2, hint:`เงื่อนนี้${o[2]}`}); }
+  if (k === "B"){ const d = pick(lv === 1 ? D4 : D8); return mk(`เดินมาทาง<b>${dn(d)}</b><br>ถ้าจะเดินกลับทางเดิม ต้องไปทางทิศใด`, dn(OPP[d]), shuffle((lv === 1 ? D4 : D8).filter(x => x !== OPP[d])).map(dn), `ทิศตรงข้ามของ${dn(d)} คือ ${dn(OPP[d])}`, {cols:2, hint:"เดินกลับคือหันหลังกลับ ไปทิศตรงข้าม"}); }
+  if (k === "U"){ const s = pick(SUN), t = pick(Object.keys(TURN)), r = D8[(D8.indexOf(s[1]) + TURN[t] + 8) % 8]; return mk(`${s[0]}<br><b>${t}</b>ของเราคือทิศใด`, dn(r), D4.filter(x => x !== r).map(dn), `หันหน้าไปทาง${dn(s[1])} ${t}จึงเป็น${dn(r)}`, {cols:2, hint:s[1] === "E" ? "ดวงอาทิตย์ขึ้นทางทิศตะวันออก" : "ดวงอาทิตย์ตกทางทิศตะวันตก"}); }
+  const h = pick(NAV); return mk(h[0], h[1], h[2], h[3], {cols:h[1].length > 16 ? 1 : 2, hint:"นึกถึงตอนใช้เข็มทิศจริง"});
+}
+const PLAN = {1:["G4", "G4", "K", "G4", "F4", "G4", "K", "V"], 2:["G8", "K", "G8", "F8", "G8", "K", "B", "G8"], 3:["T", "K", "B", "T", "U", "G8", "K", "T"]};
+const rose = full => { const g = D8.map((k, i) => { const a = i * 45 * Math.PI / 180, r = i % 2 ? 34 : 48, x = 80 + Math.sin(a) * r, y = 80 - Math.cos(a) * r, l = a - .28, m = a + .28, q = 15; return `<path d="M80 80L${(80 + Math.sin(l) * q).toFixed(1)} ${(80 - Math.cos(l) * q).toFixed(1)}L${x.toFixed(1)} ${y.toFixed(1)}L${(80 + Math.sin(m) * q).toFixed(1)} ${(80 - Math.cos(m) * q).toFixed(1)}Z" fill="${k === "N" ? "#D1495B" : i % 2 ? "#C9A86A" : "#1F6F78"}" stroke="#3A2E1F" stroke-width="1.5" stroke-linejoin="round"/>`; }).join("");
+  const T = (t, x, y, z = 14) => `<text x="${x}" y="${y}" text-anchor="middle" font-size="${z}" font-weight="700" fill="#3A2E1F" font-family="inherit">${t}</text>`;
+  return `<svg viewBox="0 0 160 160" role="img" aria-label="เข็มทิศ ด้านบนคือทิศเหนือ"><circle cx="80" cy="80" r="55" fill="#FFF8E7" stroke="#3A2E1F" stroke-width="3"/>${g}<circle cx="80" cy="80" r="5" fill="#fff" stroke="#3A2E1F" stroke-width="2"/>${T("เหนือ", 80, 17)}${full ? T("ใต้", 80, 154) + `<g transform="translate(150 80) rotate(90)">${T("ตะวันออก", 0, 4, 13)}</g><g transform="translate(10 80) rotate(-90)">${T("ตะวันตก", 0, 4, 13)}</g>` : ""}</svg>`; };
+const IC = {
+  tree:`<svg viewBox="0 0 40 40"><rect x="17.5" y="26" width="5" height="9" fill="#8B5A33"/><path d="M20 5L33 28H7Z" fill="#3E7B52" stroke="#24513A" stroke-width="1.6" stroke-linejoin="round"/></svg>`,
+  rock:`<svg viewBox="0 0 40 40"><path d="M7 31L13 17 22 12 32 20 34 31Z" fill="#B9B4AC" stroke="#6E6860" stroke-width="1.8" stroke-linejoin="round"/></svg>`,
+  hill:`<svg viewBox="0 0 40 40"><path d="M3 33L16 11 24 23 28 17 37 33Z" fill="#9A8467" stroke="#5E4C36" stroke-width="1.8" stroke-linejoin="round"/><path d="M16 11L12 18 16 20 20 17Z" fill="#fff"/></svg>`,
+  me:`<svg viewBox="0 0 40 40"><path d="M11 37q0-16 9-16t9 16Z" fill="${KH}" stroke="${INK}" stroke-width="1.8"/><path d="M15 23l5 6 5-6Z" fill="${YL}" stroke="${INK}" stroke-width="1.2"/><circle cx="20" cy="15" r="7.5" fill="${SK}" stroke="${INK}" stroke-width="1.8"/><ellipse cx="20" cy="11" rx="13" ry="2.8" fill="${KH2}" stroke="${INK}" stroke-width="1.6"/><path d="M13.500 10.500q0-8 6.500-6.500 6.500-1.500 6.500 6.500Z" fill="${KH}" stroke="${INK}" stroke-width="1.6"/></svg>`,
+  flag:`<svg viewBox="0 0 40 40"><path d="M12 36V6" stroke="${INK}" stroke-width="3" stroke-linecap="round"/><path d="M13 7L33 13 13 20Z" fill="#D1495B" stroke="${INK}" stroke-width="1.8" stroke-linejoin="round"/></svg>`
+};
+KIT.mount({
+  key:"sc4-3-hike", title:"เดินทางไกลตามเข็มทิศ", subtitle:"ลูกเสือ/เนตรนารี ป.4 · ทิศ เข็มทิศ และเงื่อน",
+  heroHTML:"อ่านเข็มทิศ เดินตามแผนที่ <em>ใช้เงื่อนให้ถูกงาน</em>", heroDesc:"พาลูกเสือเดินทางไกลไปตามทิศที่ผู้กำกับบอก ระหว่างทางมีด่านให้เลือกเงื่อนและตอบเรื่องเข็มทิศ",
+  progIcon:"🧭",
+  howto:["อ่านคำสั่ง แล้วนับช่องจากตัวเรา ไม่นับช่องที่ยืนอยู่","แตะช่องปลายทางบนแผนที่ ตอบได้ 2 ครั้ง","เจอด่านเงื่อน ให้เลือกเงื่อนที่เหมาะกับงาน"],
+  note:"ด้านบนของแผนที่คือทิศเหนือเสมอ · เกมนี้ฝึกเลือกเงื่อน ส่วนการผูกเชือกจริงฝึกกับผู้กำกับ",
+  levels:{1:{pill:N + " ด่าน", color:"var(--green)", desc:"ทิศหลัก 4 ทิศ"}, 2:{pill:N + " ด่าน", color:"var(--blue)", desc:"ทิศครบ 8 ทิศ และทิศตรงข้าม"}, 3:{pill:N + " ด่าน", color:"var(--purple)", desc:"เดินสองช่วงต่อกัน และหาทิศจากดวงอาทิตย์"}},
+  classroom:{gen: lv => q_(pick(lv === 1 ? ["K", "V", "B"] : lv === 2 ? ["K", "B", "V"] : ["K", "B", "U"]), lv)},
+  play(level, ctx){
+    dK = []; let me = [rand(2, 5), rand(2, 3)], i = 0; const inb = (x, y) => x >= 0 && y >= 0 && x < GW && y < GH;
+    const deco = Array.from({length:GW * GH}, () => Math.random() < .3 ? pick(["tree", "tree", "tree", "rock", "hill"]) : ""), wx = rand(0, GW - 1), tone_ = Array.from({length:GW * GH}, (_, c) => c % GW === wx && Math.floor(c / GW) !== 2 ? "w" : Math.random() < .1 ? "d" : "");
+    const full = level === 1;
+    const map = (flag) => `<div class="hmap">${deco.map((d, c) => { const x = c % GW, y = Math.floor(c / GW), m = x === me[0] && y === me[1], f = flag && flag[0] === x && flag[1] === y; return `<button type="button" class="${tone_[c]}${m ? " me" : ""}" data-i="${c}" aria-label="แถว ${y + 1} ช่อง ${x + 1}${m ? " ตำแหน่งของเรา" : ""}">${m ? IC.me : f ? IC.flag : tone_[c] === "w" ? "" : d ? IC[d] : ""}</button>`; }).join("")}</div>`;
+    const wrap = (txt, flag) => ctx.stage.innerHTML = `<div class="qcard"><div class="qlabel">ด่านที่ ${i + 1} จาก ${N}</div><div class="qtext">${txt}</div></div><div class="hk">${map(flag)}<div class="hinfo">${rose(full)}<p>ด้านบนของแผนที่คือทิศเหนือ</p></div></div><div id="qh"></div>`;
+    const leg = (p, ds, lo, hi) => { for (let t = 0; t < 300; t++){ const d = pick(ds), n = rand(lo, hi), x = p[0] + DIR[d][1] * n, y = p[1] + DIR[d][2] * n; if (inb(x, y)) return {d, n, to:[x, y]}; } return null; };
+    const done = () => { i++; ctx.progress(i, N); next(); };
+    const go = legs => { const to = legs[legs.length - 1].to, txt = legs.map(l => `<b>${dn(l.d)}</b> ${l.n} ช่อง`).join("<br>แล้วเลี้ยวไปทาง "); wrap(`เดินไปทาง ${txt}<br><small>แตะช่องปลายทาง</small>`); let tr = 0, lock = false; const M = ctx.stage.querySelector(".hmap"), cell = (x, y) => M.children[y * GW + x];
+      const trail = () => { let [x, y] = me; for (const l of legs) for (let k = 0; k < l.n; k++){ x += DIR[l.d][1]; y += DIR[l.d][2]; cell(x, y).classList.add("tr"); } cell(to[0], to[1]).classList.add("ok"); };
+      const rec = s => ctx.record({q:`เดินไปทาง ${legs.map(l => `${dn(l.d)} ${l.n} ช่อง`).join(" แล้วไปทาง ")}`, a:`นับจากช่องที่อยู่ถัดไป ${legs.map(l => l.n).join(" + ")} ช่อง`, score:s});
+      M.onclick = e => { const b = e.target.closest("button"); if (!b || lock) return; const c = +b.dataset.i, x = c % GW, y = Math.floor(c / GW); if (x === me[0] && y === me[1]) return ctx.say("ตรงนี้คือตัวเรา แตะช่องปลายทางนะ");
+        if (x === to[0] && y === to[1]){ lock = true; rec(tr ? .5 : 1); ctx.correct(tr ? 50 : 100); trail(); me = to; ctx.after(1100, done); return; }
+        b.classList.add("no"); tr++; if (tr < 2){ ctx.wrong(`💡 ${dn(legs[0].d)}อยู่${{N:"ด้านบน", S:"ด้านล่าง", E:"ด้านขวา", W:"ด้านซ้าย", NE:"เฉียงขวาขึ้นบน", NW:"เฉียงซ้ายขึ้นบน", SE:"เฉียงขวาลงล่าง", SW:"เฉียงซ้ายลงล่าง"}[legs[0].d]} เริ่มนับจากช่องถัดไป (เหลืออีก 1 ครั้ง)`); return; }
+        lock = true; ctx.wrong(null); rec(0); trail(); ctx.reveal("📖 แถบสีเหลืองคือทางเดินที่ถูก"); me = to; const n = ctx.stage.querySelector("#qh"); n.innerHTML = `<div class="row"><button type="button" class="btn">ไปด่านต่อไป ▶</button></div>`; n.querySelector("button").onclick = () => { n.innerHTML = ""; done(); }; }; };
+    const next = () => { if (i >= N) return ctx.finish({targetSec:[0, 110, 130, 150][level]}); ctx.say(""); const k = PLAN[level][i], ds = k.endsWith("4") ? D4 : D8;
+      if (k[0] === "G") return go([leg(me, ds, 1, 4)]);
+      if (k === "T"){ let a, b; do { a = leg(me, D8, 1, 3); b = leg(a.to, D8.filter(x => x !== a.d && x !== OPP[a.d]), 1, 3); } while (!b || (b.to[0] === me[0] && b.to[1] === me[1])); return go([a, b]); }
+      if (k[0] === "F"){ const l = leg(me, ds, 2, 4) || leg(me, ds, 1, 4); wrap(`ธงแดงอยู่ทาง<b>ทิศใด</b>ของเรา`, l.to); const card = ctx.stage.querySelector(".qcard"), M = ctx.stage.querySelector(".hmap"); card.remove(); M.querySelectorAll("button").forEach(b => b.tabIndex = -1); const q = mk("ธงแดงอยู่ทาง<b>ทิศใด</b>ของเรา", dn(l.d), shuffle(ds.filter(x => x !== l.d)).map(dn), `ธงอยู่ทาง${dn(l.d)}`);
+        return KIT.mcq(ctx, ctx.stage.querySelector("#qh"), {label:`ด่านที่ ${i + 1} จาก ${N}`, html:q.html, options:q.options, answer:q.answer, cols:2, explain:q.explain, hint:"💡 เทียบกับเข็มทิศ ด้านบนคือทิศเหนือ (เหลืออีก 1 ครั้ง)", onNext:() => { me = l.to; done(); }}); }
+      const q = q_(k, level); ctx.stage.innerHTML = `<div id="qh"></div>`; KIT.mcq(ctx, ctx.stage.firstChild, {label:`ด่านที่ ${i + 1} จาก ${N}${k === "K" ? " · ด่านเงื่อน" : ""}`, html:q.html, options:q.options, answer:q.answer, cols:q.cols, explain:q.explain, hint:`💡 ${q.hint} (เหลืออีก 1 ครั้ง)`, onNext:done}); };
+    ctx.progress(0, N); next();
+  }
+});
+if (location.hostname === "localhost") window.__sc = {gen:k => q_(k, 2), kinds:["K", "B", "U", "V"]};
+
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>กองไฟกฎลูกเสือ · ลูกเสือ ป.4</title>
+<meta name="claude:search" content="เกมฝึกกฎของลูกเสือสามัญ 10 ข้อ คำปฏิญาณ และประวัติลูกเสือ ป.4 อ่านสถานการณ์แล้วเลือกกฎที่ตรง ตอบถูกกองไฟลุกสว่างขึ้น มี 3 ด่าน Scout law and promise campfire quiz game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css">
+<style>
+.hfig{display:block;width:min(52vw,210px);height:auto;margin:0 auto}
+.choice .hfig{width:min(34vw,130px)}
+.qtext small{font-size:.8em;color:var(--ink-soft);font-weight:600}
+.scw{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+#qh{display:grid;gap:14px;align-content:start;min-width:0}
+@media (min-width:900px) and (max-height:900px){.scw{grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:start}.scw .fld{height:min(56vh,430px)}.scw .cmp{height:min(52vh,400px)}.scw .hfig{width:150px}.scw .choice .hfig{width:104px}.scw .ftop{width:230px}.scw .choice{min-height:56px}}
+.cmp{display:block;width:100%;height:clamp(170px,28vh,260px);border-radius:22px}
+.cmp .fl{transform-origin:200px 152px;transition:transform .7s cubic-bezier(.3,1.5,.5,1)}
+.cmp .fk{transform-origin:200px 152px;animation:fk .5s infinite alternate ease-in-out}
+@keyframes fk{to{transform:scale(1.06,.94)}}
+.ordl{display:grid;gap:10px}
+.ordl button{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:center;text-align:left;border:3px solid var(--line);background:#fff;border-radius:16px;min-height:60px;padding:8px 14px;font-weight:600;font-size:1.08rem;line-height:1.45}
+.ordl button i{font-style:normal;width:36px;height:36px;border-radius:50%;border:2px dashed #C9A86A;display:grid;place-items:center;font-weight:700}
+.ordl button.ok{border-color:#5BB878;background:#EFFAF2}.ordl button.ok i{background:#5BB878;border-color:#5BB878;color:#fff}
+.ordl button.no{border-color:#D9705B;background:#FBE7E2}
+
+</style>
+</head>
+<body>
+<script src="kit.js"></script>
+<script>
+(function(){
+const {rand, pick, shuffle, gcd} = KIT;
+const uniq4 = (right, cands) => { const o = [right]; for (const c of cands) if (o.length < 4 && c != null && c !== "" && !o.includes(c)) o.push(c); return shuffle(o); };
+/* ---------- ใช้ร่วมกัน: เกมลูกเสือ/เนตรนารี ป.4 ---------- */
+const mk = (html, right, cands, explain, o = {}) => { const op = uniq4(right, cands); return Object.assign({html, options:op, answer:op.indexOf(right), explain}, o); };
+const INK = "#3A2E1F", KH = "#C9A86A", KH2 = "#A98446", SK = "#F3C9A0", YL = "#F4B93A";
+/* รูปผู้กำกับทำสัญญาณมือ: front = มองจากด้านหน้า, side = มองจากด้านข้าง */
+const hand = (x, y, dx, dy, open, spread) => { if (!open) return `<circle cx="${x}" cy="${y}" r="9" fill="${SK}" stroke="${INK}" stroke-width="2.5"/>`; const l = Math.hypot(dx, dy) || 1, ux = dx / l, uy = dy / l; let g = ""; for (let i = -2; i <= 2; i++){ const a = i * (spread ? .36 : .13), c = Math.cos(a), s = Math.sin(a), vx = ux * c - uy * s, vy = ux * s + uy * c; g += `<line x1="${(x + (spread ? 0 : -uy * i * 2.6)).toFixed(1)}" y1="${(y + (spread ? 0 : ux * i * 2.6)).toFixed(1)}" x2="${(x + (spread ? 0 : -uy * i * 2.6) + vx * 17).toFixed(1)}" y2="${(y + (spread ? 0 : ux * i * 2.6) + vy * 17).toFixed(1)}" stroke="${SK}" stroke-width="5" stroke-linecap="round"/>`; } return g + `<circle cx="${x}" cy="${y}" r="7.5" fill="${SK}"/>`; };
+const arm = (p, open, spread) => { const [a, b, c] = p; return `<path d="M${a}L${b}L${c}" fill="none" stroke="${INK}" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/><path d="M${a}L${b}L${c}" fill="none" stroke="${SK}" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M${a}L${(a[0] + b[0] * 2) / 3} ${(a[1] + b[1] * 2) / 3}" fill="none" stroke="${KH}" stroke-width="13" stroke-linecap="round"/>` + hand(c[0], c[1], c[0] - b[0], c[1] - b[1], open, spread); };
+const bodyF = `<path d="M92 138h36l4 46h-18l-4-28-4 28H88Z" fill="${KH2}" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/><path d="M86 84q24-12 48 0l-4 58H90Z" fill="${KH}" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/><circle cx="110" cy="54" r="20" fill="${SK}" stroke="${INK}" stroke-width="2.5"/><path d="M98 77l12 12 12-12-12 30Z" fill="${YL}" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/><ellipse cx="110" cy="42" rx="36" ry="7" fill="${KH2}" stroke="${INK}" stroke-width="2.5"/><path d="M92 41q2-24 18-18 16-6 18 18Z" fill="${KH}" stroke="${INK}" stroke-width="2.5"/><circle cx="103" cy="57" r="2.4" fill="${INK}"/><circle cx="117" cy="57" r="2.4" fill="${INK}"/><path d="M105 65q5 4 10 0" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>`;
+const bodyS = `<path d="M70 138h28l0 46H84l-2-24-2 24H68Z" fill="${KH2}" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/><path d="M66 84q18-10 34 0l-2 58H68Z" fill="${KH}" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/><circle cx="84" cy="54" r="20" fill="${SK}" stroke="${INK}" stroke-width="2.5"/><path d="M104 54l6 5-7 2" fill="${SK}" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/><path d="M78 76l20 4-8 22Z" fill="${YL}" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/><ellipse cx="86" cy="42" rx="36" ry="6" fill="${KH2}" stroke="${INK}" stroke-width="2.5"/><path d="M68 41q2-24 18-18 14-4 16 18Z" fill="${KH}" stroke="${INK}" stroke-width="2.5"/><circle cx="96" cy="55" r="2.4" fill="${INK}"/>`;
+const fig = inner => `<svg class="hfig" viewBox="0 0 220 200" role="img" aria-label="ภาพผู้กำกับทำสัญญาณมือ">${inner}</svg>`;
+const ar = (x, y, r) => `<path d="M-8 -7L6 0L-8 7Z" transform="translate(${x} ${y}) rotate(${r})" fill="#D1495B"/>`;
+/* หมวกลูกเสือมองจากด้านบน */
+const cap = c => `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="${c}" stroke="${INK}" stroke-width="1.6"/><circle cx="12" cy="12" r="5.6" fill="rgba(255,255,255,.42)" stroke="${INK}" stroke-width="1.2"/></svg>`;
+const N = 8;
+/* กฎของลูกเสือสามัญ 10 ข้อ · k = คำสำคัญ · s = สถานการณ์ · do = สิ่งที่ทำตามกฎข้อนั้น · x = ข้อที่ใกล้กัน ไม่ใช้เป็นตัวลวง */
+const LAW = [null,
+  {t:"ลูกเสือมีเกียรติเชื่อถือได้", k:"เกียรติ", x:[10], s:["เก็บเงินได้ 100 บาท แล้วนำไปส่งครูเพื่อหาเจ้าของ", "รับปากเพื่อนว่าจะคืนหนังสือวันศุกร์ แล้วคืนตรงวัน", "ทำแจกันแตกแล้วบอกความจริงกับแม่"], d:"พูดความจริงและรักษาสัญญา"},
+  {t:"ลูกเสือมีความจงรักภักดีต่อชาติ ศาสนา และพระมหากษัตริย์", k:"จงรักภักดี", x:[], s:["ยืนตรงเคารพธงชาติอย่างตั้งใจทุกเช้า", "ไปร่วมกิจกรรมวันสำคัญทางศาสนาของตน", "ยืนตรงเมื่อได้ยินเพลงสรรเสริญพระบารมี"], d:"ยืนตรงเคารพธงชาติ"},
+  {t:"ลูกเสือมีหน้าที่กระทำตนให้เป็นประโยชน์และช่วยเหลือผู้อื่นทุกเมื่อ", k:"ช่วยเหลือผู้อื่น", x:[4, 6], s:["เห็นคุณยายหิ้วของหนัก จึงเข้าไปช่วยถือ", "ช่วยเก็บขยะริมคลองให้ชุมชนในวันหยุด", "พาน้องอนุบาลที่หกล้มไปห้องพยาบาล"], d:"ช่วยถือของให้ผู้สูงอายุ"},
+  {t:"ลูกเสือเป็นมิตรของคนทุกคน และเป็นพี่น้องกับลูกเสือทั่วโลก", k:"มิตร", x:[3, 5], s:["ชวนเพื่อนที่เพิ่งย้ายมาใหม่มานั่งกินข้าวด้วยกัน", "ทักทายลูกเสือต่างโรงเรียนในค่ายเหมือนเป็นพี่น้อง", "เล่นกับเพื่อนต่างหมู่ได้ทุกคน ไม่แบ่งพวก"], d:"ชวนเพื่อนใหม่มาเล่นด้วยกัน"},
+  {t:"ลูกเสือเป็นผู้สุภาพเรียบร้อย", k:"สุภาพเรียบร้อย", x:[4, 7, 10], s:["พูด “ขอบคุณครับ/ค่ะ” และไหว้อย่างนอบน้อม", "แต่งเครื่องแบบสะอาดเรียบร้อย พูดจาไพเราะ", "ก้มตัวลงเล็กน้อยเมื่อเดินผ่านผู้ใหญ่"], d:"พูดจาไพเราะ มีมารยาท"},
+  {t:"ลูกเสือมีความเมตตากรุณาต่อสัตว์", k:"สัตว์", x:[3], s:["ให้น้ำลูกแมวที่หลงทางมา", "ห้ามเพื่อนที่กำลังขว้างหินใส่สุนัข", "ให้อาหารปลาที่เลี้ยงไว้ตรงเวลาทุกวัน"], d:"ดูแลสัตว์ ไม่รังแกสัตว์"},
+  {t:"ลูกเสือเชื่อฟังคำสั่งของบิดามารดา และผู้บังคับบัญชาด้วยความเคารพ", k:"เชื่อฟัง", x:[5], s:["แม่บอกให้ล้างจาน จึงรีบไปทำทันที", "นายหมู่สั่งให้เข้าแถว จึงทำตามโดยไม่เถียง", "ผู้กำกับบอกไม่ให้ลงน้ำ จึงรออยู่บนฝั่ง"], d:"ทำตามคำสั่งพ่อแม่และผู้กำกับ"},
+  {t:"ลูกเสือมีใจร่าเริง และไม่ย่อท้อต่อความลำบาก", k:"ร่าเริง", x:[3], s:["ฝนตกตอนเข้าค่าย แต่ยังยิ้มและช่วยกันกางเต็นท์จนเสร็จ", "เดินทางไกลเหนื่อยมาก แต่ร้องเพลงและเดินต่อจนถึง", "ผูกเงื่อนไม่สำเร็จหลายครั้ง ก็ยังฝึกต่อจนทำได้"], d:"ยิ้มสู้ ไม่ยอมแพ้"},
+  {t:"ลูกเสือเป็นผู้มัธยัสถ์", k:"มัธยัสถ์", x:[], s:["หยอดกระปุกออมเงินค่าขนมทุกวัน", "ใช้ดินสอจนสั้นก่อนซื้อแท่งใหม่", "ปิดไฟและปิดน้ำทุกครั้งที่ใช้เสร็จ"], d:"ใช้เงินและสิ่งของอย่างประหยัด"},
+  {t:"ลูกเสือประพฤติชอบด้วยกาย วาจา ใจ", k:"กาย วาจา ใจ", x:[1, 5, 3, 4, 7], s:["ตั้งใจทำดี พูดดี และคิดดีต่อผู้อื่นเสมอ", "ไม่ทำร้ายเพื่อน ไม่พูดคำหยาบ และไม่คิดร้ายต่อใคร"], d:"ทำดี พูดดี คิดดี"}
+];
+const IDS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], L_ = i => `ข้อ ${i} ${LAW[i].t}`;
+const oth = i => shuffle(IDS.filter(j => j !== i && !LAW[i].x.includes(j) && !LAW[j].x.includes(i)));
+const PROM = ["ด้วยเกียรติของข้า ข้าสัญญาว่า", "ข้าจะจงรักภักดีต่อชาติ ศาสนา พระมหากษัตริย์", "ข้าจะช่วยเหลือผู้อื่นทุกเมื่อ", "ข้าจะปฏิบัติตามกฎของลูกเสือ"];
+const HIST = [
+  ["ผู้พระราชทานกำเนิดลูกเสือไทยคือใคร", "รัชกาลที่ 6", ["รัชกาลที่ 5", "รัชกาลที่ 7", "รัชกาลที่ 9"], "พระบาทสมเด็จพระมงกุฎเกล้าเจ้าอยู่หัว รัชกาลที่ 6"],
+  ["วันสถาปนาคณะลูกเสือแห่งชาติตรงกับวันใด", "1 กรกฎาคม", ["1 มกราคม", "5 ธันวาคม", "12 สิงหาคม"], "ลูกเสือไทยกำเนิดเมื่อวันที่ 1 กรกฎาคม พ.ศ. 2454"],
+  ["ลูกเสือไทยกำเนิดขึ้นในปี พ.ศ. ใด", "พ.ศ. 2454", ["พ.ศ. 2475", "พ.ศ. 2500", "พ.ศ. 2325"], "1 กรกฎาคม พ.ศ. 2454"],
+  ["ใครเป็นผู้ให้กำเนิดลูกเสือโลก", "ลอร์ด เบเดน โพเอลล์ (บี.พี.)", ["นีล อาร์มสตรอง", "ไอแซก นิวตัน", "คริสโตเฟอร์ โคลัมบัส"], "บี.พี. ก่อตั้งลูกเสือที่ประเทศอังกฤษ"],
+  ["ลูกเสือเกิดขึ้นครั้งแรกในโลกที่ประเทศใด", "อังกฤษ", ["ไทย", "ญี่ปุ่น", "สหรัฐอเมริกา"], "เริ่มที่ประเทศอังกฤษ พ.ศ. 2450"],
+  ["คติพจน์ของลูกเสือสามัญคืออะไร", "จงเตรียมพร้อม", ["ทำดีที่สุด", "มองไกล", "บริการ"], "ลูกเสือสามัญใช้คติพจน์ “จงเตรียมพร้อม”"],
+  ["ลูกเสือที่เป็นหญิงเรียกว่าอะไร", "เนตรนารี", ["ยุวกาชาด", "นางฟ้าน้อย", "อาสาสมัคร"], "ตามกฎหมายลูกเสือ ลูกเสือที่เป็นหญิงเรียกว่า เนตรนารี"]
+];
+let dS = [], dK = [], dH = [], dD = [];
+const take = (d, src) => { if (!d.length) d.push(...shuffle(src.slice())); return d.pop(); };
+const SITS = IDS.flatMap(i => LAW[i].s.map(s => [i, s]));
+function q_(k){
+  if (k === "S"){ const [i, s] = take(dS, SITS); return mk(`${s}<br><small>ตรงกับกฎของลูกเสือข้อใด</small>`, L_(i), oth(i).slice(0, 3).map(L_), `${L_(i)}`, {cols:1, hint:`มองหาข้อที่มีคำว่า “${LAW[i].k}”`}); }
+  if (k === "K"){ const i = take(dK, IDS), t = LAW[i].t.replace(LAW[i].k, "________"); return mk(`กฎข้อที่ ${i}<br>${t}<br><small>เติมคำที่หายไป</small>`, LAW[i].k, shuffle(IDS.filter(j => j !== i)).map(j => LAW[j].k), L_(i), {cols:2, hint:`ตัวอย่างของข้อนี้คือ ${LAW[i].d}`}); }
+  if (k === "N"){ const i = take(dK, IDS); return mk(`กฎของลูกเสือ<b>ข้อที่ ${i}</b> คือข้อใด`, LAW[i].t, shuffle(IDS.filter(j => j !== i)).slice(0, 3).map(j => LAW[j].t), L_(i), {cols:1, hint:`ข้อนี้คือ ${LAW[i].d}`}); }
+  if (k === "D"){ const i = take(dD, IDS); return mk(`ใครกำลังทำตามกฎข้อที่ ${i}<br><small>${LAW[i].t}</small>`, pick(LAW[i].s), oth(i).slice(0, 3).map(j => pick(LAW[j].s)), `ข้อ ${i} คือ ${LAW[i].d}`, {cols:1, hint:`คำสำคัญคือ “${LAW[i].k}”`}); }
+  if (k === "M"){ const i = take(dD, IDS); return mk(`${LAW[i].d}<br><small>เป็นกฎของลูกเสือข้อที่เท่าไร</small>`, `ข้อ ${i}`, oth(i).slice(0, 3).map(j => `ข้อ ${j}`), L_(i), {cols:2, hint:`ข้อนี้มีคำว่า “${LAW[i].k}”`}); }
+  const h = take(dH, HIST); return mk(h[0], h[1], h[2], h[3], {cols:2, hint:"นึกถึงเรื่องที่เรียนตอนปฐมนิเทศลูกเสือ"});
+}
+const PLAN = {1:["S", "S", "H", "K", "S", "O", "S", "K"], 2:["S", "N", "H", "S", "O", "D", "N", "H"], 3:["D", "M", "S", "N", "H", "D", "M", "O"]};
+const scene = (logs, pow) => { const kid = (x, c, f) => `<g transform="translate(${x} 150) scale(${f} 1)"><path d="M-13 22q0-26 13-26t13 26Z" fill="${c}" stroke="#1B1430" stroke-width="2"/><circle cx="0" cy="-14" r="10" fill="${SK}" stroke="#1B1430" stroke-width="2"/><ellipse cx="0" cy="-20" rx="17" ry="4" fill="${KH2}" stroke="#1B1430" stroke-width="2"/><path d="M-8-20q0-11 8-9 8-2 8 9Z" fill="${KH}" stroke="#1B1430" stroke-width="2"/><circle cx="4" cy="-13" r="1.6" fill="#1B1430"/><path d="M1-9q3 3 6 0" fill="none" stroke="#1B1430" stroke-width="1.5"/></g>`;
+  const s = .28 + pow * .95;
+  return `<svg class="cmp" viewBox="0 0 400 190" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><rect x="-200" width="800" height="190" fill="#2A2350"/>${[[30, 24], [80, 50], [130, 18], [250, 30], [300, 14], [345, 46], [378, 22], [170, 40]].map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="1.8" fill="#FFF3C4"/>`).join("")}<path d="M332 22a16 16 0 1 0 14 24 13 13 0 0 1-14-24Z" fill="#FFE9A8"/><path d="M-200 150Q-60 96 60 132 150 92 260 130 350 100 600 150V190H-200Z" fill="#1E4A3C"/><circle cx="200" cy="150" r="${40 + pow * 90}" fill="#FFB347" opacity="${.1 + pow * .16}"/><rect x="-200" y="158" width="800" height="40" fill="#3B5B35"/><path d="M36 160L74 96 112 160Z" fill="#E07A5F" stroke="#1B1430" stroke-width="2.5"/><path d="M74 96V160L88 160Z" fill="#8A3B2E"/>${kid(140, "#C9A86A", 1)}${kid(262, "#3E7B52", -1)}${kid(302, "#C9A86A", -1)}${Array.from({length:logs}, (_, i) => `<rect x="${172 + i % 4 * 5}" y="${164 - i * 2.6}" width="46" height="8" rx="4" fill="${i % 2 ? "#8B5A33" : "#A56B3C"}" stroke="#1B1430" stroke-width="1.6" transform="rotate(${i % 2 ? 16 : -16} 200 ${164 - i * 2.6})"/>`).join("")}${pow > 0 ? `<g class="fl" style="transform:scale(${s.toFixed(2)})"><g class="fk"><path d="M200 60C214 88 240 104 236 130 232 152 216 156 200 156S168 152 164 130C162 112 178 106 182 88 192 94 196 78 200 60Z" fill="#F4743B"/><path d="M201 92C208 110 222 118 219 134 216 150 208 153 200 153S184 150 182 135C182 124 192 120 201 92Z" fill="#FFD166"/></g></g>` : ""}</svg>`; };
+KIT.mount({
+  key:"sc4-2-law", title:"กองไฟกฎลูกเสือ", subtitle:"ลูกเสือ/เนตรนารี ป.4 · กฎ 10 ข้อ คำปฏิญาณ และประวัติ",
+  heroHTML:"ทำตามกฎ 10 ข้อ <em>ช่วยกันจุดกองไฟให้สว่าง</em>", heroDesc:"อ่านเรื่องที่เกิดขึ้น แล้วเลือกว่าตรงกับกฎของลูกเสือข้อใด ตอบถูก 1 ข้อได้ฟืน 1 ท่อน กองไฟจะลุกสว่างขึ้นเรื่อย ๆ",
+  progIcon:"🔥",
+  howto:["อ่านสถานการณ์ให้จบก่อน","เลือกกฎที่ตรงที่สุด ตอบได้ 2 ครั้ง","เรียงคำปฏิญาณให้ถูกลำดับ"],
+  levels:{1:{pill:N + " ข้อ", color:"var(--green)", desc:"สถานการณ์ง่าย และเติมคำในกฎ"}, 2:{pill:N + " ข้อ", color:"var(--blue)", desc:"จำว่ากฎข้อที่เท่าไรคืออะไร"}, 3:{pill:N + " ข้อ", color:"var(--purple)", desc:"เลือกการกระทำที่ตรงกับกฎ"}},
+  classroom:{gen: lv => q_(pick(lv === 1 ? ["S", "K", "H"] : lv === 2 ? ["S", "N", "H"] : ["D", "M", "S", "N"]))},
+  play(level, ctx){
+    dS = []; dK = []; dH = []; dD = [];
+    ctx.stage.innerHTML = `<div class="scw"><div id="sn"></div><div id="qh"></div></div>`; const sn = ctx.stage.querySelector("#sn"), host = ctx.stage.querySelector("#qh"); let i = 0, logs = 0;
+    const draw = () => sn.innerHTML = scene(logs, logs / N); draw();
+    const fin = ok => { i++; if (ok){ logs++; draw(); KIT.sfx.pop(); } ctx.progress(i, N); next(); };
+    const order = () => { const idx = shuffle([0, 1, 2, 3]); let k = 0, miss = 0; host.innerHTML = `<div class="qcard"><div class="qlabel">ข้อที่ ${i + 1} จาก ${N}</div><div class="qtext">แตะคำปฏิญาณของลูกเสือ<b>เรียงตามลำดับ</b><br><small>เริ่มจากประโยคแรกที่ต้องพูด</small></div></div><div class="ordl">${idx.map(j => `<button type="button" data-i="${j}"><i></i><span>${PROM[j]}</span></button>`).join("")}</div>`;
+      host.querySelector(".ordl").onclick = e => { const b = e.target.closest("button"); if (!b || b.disabled || k > 3) return; const j = +b.dataset.i; if (j === k){ k++; b.className = "ok"; b.disabled = true; b.querySelector("i").textContent = k; KIT.sfx.tap(); if (k === 4){ const sc = miss === 0 ? 1 : miss < 3 ? .5 : 0; ctx.record({q:"เรียงคำปฏิญาณของลูกเสือ", a:PROM.map((p, n) => `${n + 1}) ${p}`).join(" "), score:sc}); if (sc) ctx.correct(sc === 1 ? 100 : 50); else ctx.reveal("📖 เรียงครบแล้ว ลองท่องอีกครั้งนะ"); ctx.after(1500, () => fin(sc > 0)); } }
+        else { miss++; b.classList.add("no"); ctx.after(450, () => b.classList.remove("no")); ctx.wrong(k === 0 ? "💡 เริ่มด้วยการให้สัญญาด้วยเกียรติ" : `💡 ต่อจาก “${PROM[k - 1]}” คืออะไร`); } }; };
+    const next = () => { if (i >= N) return ctx.finish({targetSec:[0, 130, 160, 190][level]}); ctx.say(""); const k = PLAN[level][i]; if (k === "O") return order(); const q = q_(k);
+      KIT.mcq(ctx, host, {label:`ข้อที่ ${i + 1} จาก ${N}`, html:q.html, options:q.options, answer:q.answer, cols:q.cols, explain:q.explain, hint:`💡 ${q.hint} (เหลืออีก 1 ครั้ง)`, onNext:fin}); };
+    ctx.progress(0, N); next();
+  }
+});
+if (location.hostname === "localhost") window.__sc = {gen:q_, kinds:["S", "K", "N", "D", "M", "H"]};
+
+})();
+</script>
+</body>
+</html>

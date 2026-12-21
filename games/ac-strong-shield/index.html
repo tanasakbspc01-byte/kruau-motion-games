@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>โล่ STRONG · ป้องกันการทุจริต ป.4</title>
+<meta name="claude:search" content="เกมประกอบโล่ STRONG จิตพอเพียงต้านทุจริต ป.4 อ่านเรื่องแล้วแตะตัวอักษรที่ตรงความหมาย และคำถามพลเมืองกับความรับผิดชอบ มี 3 ด่าน STRONG model shield game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css">
+<style>
+.ptw{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
+.ptr{display:grid;gap:12px;min-width:0}
+@media (min-width:900px) and (max-height:900px){.ptw{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.shb{justify-items:center}.shd{width:min(100%,420px);max-height:min(44vh,430px);display:block}
+@media (min-width:900px) and (max-height:900px){.shd{max-height:min(62vh,480px)}}
+.sg{cursor:pointer;outline:none}.sg path{fill:#EFE6D8;stroke:#8A7355;stroke-width:4;stroke-linejoin:round;transition:fill .4s}
+.sg text{text-anchor:middle;pointer-events:none;transition:fill .4s}.sg .lt{font-size:46px;font-weight:700;fill:#6B5842}.sg .nm{font-size:18px;font-weight:700;fill:#5A4935}
+.sg .nm.hid{opacity:0}.sg.on .nm{opacity:1}
+.sg.on path{fill:var(--c)}.sg.on text{fill:#fff}.sg.bad path{fill:#F3C3BA}.sg:focus-visible path{stroke:#1F4C88;stroke-width:6}
+@media (hover:hover){.sg:not(.on):hover path{fill:#FFF3CF}}
+.shd.glow{animation:gl 1.6s infinite alternate}@keyframes gl{from{filter:drop-shadow(0 0 4px #F4C542)}to{filter:drop-shadow(0 0 16px #F4C542)}}
+.tip{text-align:center;font-size:1.12rem;line-height:1.6;background:#FFF6DC;border-radius:16px;padding:10px}
+@media (prefers-reduced-motion:reduce){.shd.glow{animation:none;filter:drop-shadow(0 0 10px #F4C542)}}
+
+</style>
+</head>
+<body>
+<script src="kit.js"></script>
+<script>
+(function(){
+const {rand, pick, shuffle, gcd} = KIT;
+const uniq4 = (right, cands) => { const o = [right]; for (const c of cands) if (o.length < 4 && c != null && c !== "" && !o.includes(c)) o.push(c); return shuffle(o); };
+/* ---------- ใช้ร่วมกัน: เกมป้องกันการทุจริต ป.4 ---------- */
+const mk = (html, right, cands, explain, o = {}) => { const op = uniq4(right, cands); return Object.assign({html, options:op, answer:op.indexOf(right), explain}, o); };
+const INK = "#3A2E1F", SKN = "#F6CFA8";
+const deckOf = () => { let d = []; return src => { if (!d.length) d = shuffle(src.slice()); return d.pop(); }; };
+/* ตัวละครนักเรียน: hair = b สั้น, g ผมยาว, p ผมแกละ, t ครู · mood = ok, sad, think, wow */
+const KID = {ton:{n:"ต้นกล้า", h:"b", c:"#5B8DD9"}, fern:{n:"ใบเฟิร์น", h:"p", c:"#E87A9B"}, phu:{n:"ภูผา", h:"b", c:"#52A974"}, mali:{n:"มะลิ", h:"g", c:"#9B7FD9"}, kru:{n:"คุณครู", h:"t", c:"#D98E3F"}, pa:{n:"ป้าร้านค้า", h:"t", c:"#C65D5D"}};
+const kid = (k, x, mood = "ok", s = 1) => { const K = KID[k], HR = k === "pa" ? "#8A8078" : "#33251C";
+  const back = K.h === "g" ? `<path d="M-31-62q0-34 31-34t31 34v38h-62Z" fill="${HR}"/>` : K.h === "p" ? `<circle cx="-34" cy="-58" r="12" fill="${HR}"/><circle cx="34" cy="-58" r="12" fill="${HR}"/>` : K.h === "t" ? `<circle cx="0" cy="-98" r="13" fill="${HR}"/>` : "";
+  const mouth = {ok:`<path d="M-9-46q9 10 18 0" fill="none"/>`, sad:`<path d="M-8-41q8-8 16 0" fill="none"/>`, think:`<path d="M-6-43h12" fill="none"/>`, wow:`<ellipse cx="0" cy="-42" rx="5" ry="6" fill="#8C3B33"/>`}[mood], br = mood === "sad" ? `<path d="M-19-70l9-4M19-70l-9-4"/>` : mood === "think" ? `<path d="M-19-73h9M10-76l9 3"/>` : "";
+  return `<g transform="translate(${x} 190) scale(${s})"><g class="kb">${back}<path d="M-38 22q0-44 38-44t38 44Z" fill="${K.c}" stroke="${INK}" stroke-width="2.5"/><path d="M-10-22l10 13 10-13" fill="#fff" stroke="${INK}" stroke-width="2"/><circle cx="0" cy="-57" r="29" fill="${SKN}" stroke="${INK}" stroke-width="2.5"/><path d="M-29-58q-3-32 29-32t29 32q-9-17-29-17t-29 17Z" fill="${HR}"/><circle cx="-10" cy="-58" r="3.2" fill="${INK}"/><circle cx="10" cy="-58" r="3.2" fill="${INK}"/><g stroke="${INK}" stroke-width="2.5" stroke-linecap="round" fill="none">${mouth}${br}</g></g></g>`; };
+/* โมเดล STRONG : จิตพอเพียงต้านทุจริต · m = ความหมาย · s = เรื่องที่ตรงกับตัวนี้ */
+const ST = {
+S:{n:"พอเพียง", c:"#4CA66B", m:["ใช้เท่าที่จำเป็น รู้จักพอ ไม่อยากได้ของคนอื่น"], s:["กระเป๋าใบเดิมยังดีอยู่ จึงไม่ขอซื้อใบใหม่ตามเพื่อน", "ได้ค่าขนม 40 บาท ใช้ 30 บาท เก็บออม 10 บาท", "ตักข้าวพอดีกิน ไม่ตักเผื่อจนเหลือทิ้ง"]},
+T:{n:"โปร่งใส", c:"#4C8BD9", m:["ทำงานเปิดเผย ให้ทุกคนตรวจสอบได้"], s:["ติดบัญชีเงินห้องกับใบเสร็จไว้ให้ทุกคนดู", "นับคะแนนเลือกตั้งต่อหน้าทุกคน", "ประกาศวิธีให้คะแนนให้ทุกคนรู้ก่อนแข่ง"]},
+R:{n:"ตื่นรู้", c:"#E0A11F", m:["รู้ว่าการทุจริตเป็นภัยใกล้ตัว จึงคอยเฝ้าระวัง"], s:["ของในห้องหายบ่อย จึงช่วยกันเฝ้าสังเกตและแจ้งครู", "ไม่มองว่าการโกงเป็นเรื่องเล็ก คอยระวังไม่ให้เกิดในห้อง", "เห็นคนแจกเงินซื้อเสียง ก็รู้ทันว่าเป็นภัย และไม่นิ่งเฉย"]},
+O:{n:"มุ่งไปข้างหน้า", c:"#E07A3F", m:["พัฒนาตนเองและส่วนรวมให้ดีขึ้นเรื่อย ๆ อย่างสุจริต"], s:["เคยทำพลาด จึงปรับปรุงตัวให้ดีขึ้นกว่าเดิม", "วางแผนทำห้องเรียนให้สะอาดกว่าปีที่แล้ว", "ฝึกซ้อมทุกวันเพื่อชนะด้วยฝีมือของตัวเอง"]},
+N:{n:"ความรู้", c:"#8F6FD1", m:["เรียนรู้จนแยกได้ว่าอะไรถูก อะไรผิด อะไรส่วนตน อะไรส่วนรวม"], s:["อ่านหนังสือเรื่องการทุจริต เพื่อให้รู้ว่ามีแบบใดบ้าง", "เรียนจนแยกของส่วนตนกับของส่วนรวมได้", "ไปฟังวิทยากร ป.ป.ช. แล้วจดสิ่งที่ได้เรียน"]},
+G:{n:"เอื้ออาทร", c:"#D9587F", m:["มีน้ำใจ ช่วยเหลือกัน โดยไม่หวังสิ่งตอบแทน"], s:["แบ่งข้าวให้เพื่อนที่ลืมเอามา โดยไม่หวังอะไร", "ช่วยสอนเพื่อนที่เรียนตามไม่ทัน", "รวมสมุดไปบริจาคให้โรงเรียนที่ขาดแคลน"]}
+};
+const LT = [..."STRONG"], NM = l => `${l} ${ST[l].n}`;
+/* พลเมืองกับความรับผิดชอบต่อสังคม */
+const CV = [
+  ["ข้อใดเป็น<b>หน้าที่</b>ของนักเรียน", "ทำเวรประจำวัน", ["ได้เรียนหนังสือฟรี", "ได้รับความปลอดภัย", "ได้แสดงความคิดเห็น"], "หน้าที่คือสิ่งที่ต้องทำ ส่วนข้ออื่นเป็นสิทธิที่เราได้รับ"],
+  ["ข้อใดเป็น<b>สิทธิ</b>ของเด็กทุกคน", "ได้เรียนหนังสือ", ["ทิ้งขยะให้ถูกที่", "เคารพกฎจราจร", "รักษาของส่วนรวม"], "สิทธิคือสิ่งที่เราควรได้รับ ส่วนข้ออื่นเป็นหน้าที่"],
+  ["ใคร<b>เคารพสิทธิ</b>ของผู้อื่น", "ขออนุญาตก่อนหยิบของเพื่อน", ["อ่านสมุดบันทึกของเพื่อน", "เปิดเพลงดังตอนเพื่อนอ่านหนังสือ", "นั่งเก้าอี้ที่เพื่อนจองไว้"], "ของใครก็ต้องขออนุญาตเจ้าของก่อน"],
+  ["ทำไมห้องเรียนต้องมี<b>ข้อตกลง</b>", "ให้ทุกคนอยู่ร่วมกันอย่างสงบสุข", ["ให้หัวหน้าห้องสั่งได้ทุกอย่าง", "ให้มีคนถูกทำโทษทุกวัน", "ให้ห้องเราดูเก่งกว่าห้องอื่น"], "กติกาช่วยให้ทุกคนอยู่ร่วมกันได้"],
+  ["พลเมืองดีควรทำอย่างไรกับ<b>ขยะ</b>", "แยกขยะ แล้วทิ้งให้ถูกถัง", ["ทิ้งลงแม่น้ำ", "วางไว้หน้าบ้านคนอื่น", "รอให้คนอื่นมาเก็บ"], "ช่วยกันดูแลชุมชนคือหน้าที่ของทุกคน"],
+  ["ก๊อกน้ำโรงเรียนปิดไม่สนิท เราควรทำอย่างไร", "ปิดให้สนิท ถ้าเสียก็แจ้งครู", ["เดินผ่านไป เพราะไม่ใช่บ้านเรา", "เปิดเล่นต่ออีกหน่อย", "รอให้ภารโรงมาเห็นเอง"], "น้ำของโรงเรียนเป็นของส่วนรวม ช่วยกันประหยัด"],
+  ["ใช้ห้องสมุดแบบใดจึงเป็น<b>พลเมืองดี</b>", "อ่านเงียบ ๆ แล้วเก็บหนังสือคืนที่", ["ซ่อนเล่มที่ชอบไว้อ่านคนเดียว", "ฉีกหน้าที่ชอบเก็บไว้", "คุยกันเสียงดังให้สนุก"], "ใช้ของส่วนรวมโดยนึกถึงคนอื่น"],
+  ["หน่วยงานใดมีหน้าที่<b>ป้องกันและปราบปรามการทุจริต</b>", "ป.ป.ช.", ["กรมอุตุนิยมวิทยา", "การรถไฟแห่งประเทศไทย", "กรมป่าไม้"], "ป.ป.ช. คือคณะกรรมการป้องกันและปราบปรามการทุจริตแห่งชาติ"],
+  ["เห็นเพื่อนรังแกน้อง เราควรทำอย่างไร", "ห้ามเพื่อน และรีบบอกครู", ["ยืนหัวเราะกับเพื่อน", "ถ่ายคลิปส่งต่อกัน", "ทำเป็นไม่เห็น"], "พลเมืองดีไม่นิ่งเฉยเมื่อเห็นสิ่งผิด"],
+  ["เมื่อ<b>เสียงส่วนใหญ่</b>เลือกไม่ตรงกับเรา ควรทำอย่างไร", "ยอมรับ และร่วมมือกับทุกคน", ["ไม่ช่วยงานของห้องอีกเลย", "ขอให้โหวตใหม่จนกว่าจะชนะ", "โกรธคนที่เลือกไม่ตรงกับเรา"], "อยู่ร่วมกันต้องเคารพเสียงส่วนใหญ่"]
+];
+const dV = deckOf(), dL = deckOf(), DS = {}; LT.forEach(l => DS[l] = deckOf());
+const FB = {S:"ดูว่าใครใช้แค่พอดี", T:"ดูว่าเปิดให้ทุกคนเห็นไหม", R:"ดูว่าใครคอยระวังภัย", O:"ดูว่าทำให้ดีขึ้นกว่าเดิมไหม", N:"ดูว่าได้เรียนรู้อะไร", G:"ดูว่ามีน้ำใจให้ใคร"};
+const q_ = k => { if (k === "C"){ const c = dV(CV); return mk(c[0], c[1], c[2], c[3], {cols:1, hint:"นึกถึงคนอื่นที่อยู่ร่วมกับเรา"}); }
+  const l = dL(LT), t = k === "M" ? ST[l].m[0] : DS[l](ST[l].s); return mk(`${t}<br><small>ตรงกับตัวใดใน STRONG</small>`, NM(l), shuffle(LT.filter(x => x !== l)).slice(0, 3).map(NM), `${NM(l)} คือ ${ST[l].m[0]}`, {cols:2}); };
+/* โล่ 6 ช่อง */
+const CX = 200, TOP = 14, MID = 150, SEG = [[0, 0], [1, 0], [0, 1], [1, 1], [0, 2], [1, 2]];
+const PTH = [["M196 16Q120 46 44 40L46 122H196Z", "M204 16Q280 46 356 40L354 122H204Z"], ["M46 130H196V222H64Q50 180 46 130Z", "M354 130H204V222H336Q350 180 354 130Z"], ["M67 230H196V346Q104 312 67 230Z", "M333 230H204V346Q296 312 333 230Z"]], TP = [[120, 84], [280, 84], [124, 176], [276, 176], [148, 266], [249, 266]];
+const shield = full => `<svg class="shd" viewBox="20 4 360 354" role="group" aria-label="โล่ STRONG">${LT.map((l, i) => `<g class="sg" data-l="${l}" role="button" tabindex="0" aria-label="${full ? NM(l) : l}" style="--c:${ST[l].c}"><path d="${PTH[SEG[i][1]][SEG[i][0]]}"/><text x="${TP[i][0]}" y="${TP[i][1]}" class="lt">${l}</text><text x="${TP[i][0]}" y="${TP[i][1] + 25}" class="nm${full ? "" : " hid"}">${ST[l].n}</text></g>`).join("")}</svg>`;
+const N = 8;
+KIT.mount({
+  key:"pt4-3-strong", title:"โล่ STRONG", subtitle:"การป้องกันการทุจริต ป.4 · บทที่ 3 STRONG / จิตพอเพียงต่อต้านการทุจริต",
+  heroHTML:"ประกอบโล่ 6 ช่อง <em>ต้านทุจริต</em>", heroDesc:"อ่านเรื่องแล้วแตะช่องบนโล่ที่ตรงความหมาย ครบทั้ง 6 ตัวอักษร โล่จะส่องแสง แล้วตอบคำถามพลเมืองดีอีก 2 ข้อ",
+  progIcon:"🛡️",
+  howto:["อ่านเรื่องที่เกิดขึ้น","แตะช่องบนโล่ที่ตรงที่สุด ตอบได้ 2 ครั้ง","โล่เต็มแล้ว ตอบคำถามพลเมืองดี 2 ข้อ"],
+  levels:{1:{pill:N + " ข้อ", color:"var(--green)", desc:"จับคู่ความหมายของ STRONG"}, 2:{pill:N + " ข้อ", color:"var(--blue)", desc:"อ่านเรื่องแล้วเลือกตัวที่ตรง"}, 3:{pill:N + " ข้อ", color:"var(--purple)", desc:"โล่มีแต่ตัวอักษร ต้องจำความหมาย"}},
+  classroom:{gen: lv => q_(pick(lv === 1 ? ["M", "M", "C"] : ["T", "T", "C"]))},
+  play(level, ctx){
+    const ord = shuffle(LT.slice()), full = level < 3; let i = 0;
+    ctx.stage.innerHTML = `<div class="ptw"><div class="ptr shb">${shield(full)}</div><div class="ptr" id="qh"></div></div>`; const sh = ctx.stage.querySelector(".shd"), host = ctx.stage.querySelector("#qh"), seg = l => sh.querySelector(`[data-l="${l}"]`);
+    let cur = null, tr = 0, lock = true, sit = "";
+    const adv = () => { i++; ctx.progress(i, N); next(); };
+    const next = () => { if (i >= N) return ctx.finish({targetSec:[0, 90, 120, 130][level]}); ctx.say(""); sh.querySelectorAll(".sg").forEach(g => g.classList.remove("bad", "show"));
+      if (i >= 6){ sh.classList.add("glow"); cur = null; lock = true; const q = q_("C"); return KIT.mcq(ctx, host, {label:`พลเมืองดี · ข้อที่ ${i + 1} จาก ${N}`, html:q.html, options:q.options, answer:q.answer, cols:1, explain:q.explain, hint:`💡 ${q.hint} (เหลืออีก 1 ครั้ง)`, onNext:adv}); }
+      cur = ord[i]; tr = 0; lock = false; sit = level === 1 ? ST[cur].m[0] : DS[cur](ST[cur].s);
+      host.innerHTML = `<div class="qcard"><div class="qlabel">ข้อที่ ${i + 1} จาก ${N}</div><div class="qtext">${sit}</div></div><div class="tip">${level === 1 ? "ความหมายนี้คือช่องใดบนโล่" : "เรื่องนี้ตรงกับช่องใดบนโล่"}<br><b>แตะที่โล่ได้เลย</b></div><div id="nx" class="row"></div>`; };
+    const tap = l => { if (lock || !cur) return; const g = seg(l); if (g.classList.contains("on")) return ctx.say("ช่องนี้ส่องแสงแล้ว เลือกช่องที่ยังว่าง"); if (g.classList.contains("bad")) return;
+      const rec = s => ctx.record({q:`${sit}<br>ตรงกับตัวใดใน STRONG`, a:`${NM(cur)} คือ ${ST[cur].m[0]}`, score:s});
+      if (l === cur){ lock = true; g.classList.add("on"); rec(tr ? .5 : 1); ctx.correct(tr ? 50 : 100, `${NM(cur)}`); ctx.after(1300, adv); return; }
+      g.classList.add("bad"); tr++; if (tr < 2) return ctx.wrong(`💡 ${FB[cur]} (เหลืออีก 1 ครั้ง)`);
+      lock = true; rec(0); ctx.wrong(null); seg(cur).classList.add("on", "show"); ctx.reveal(`📖 เฉลย: ${NM(cur)} — ${ST[cur].m[0]}`); const n = host.querySelector("#nx"); n.innerHTML = `<button type="button" class="btn">ไปข้อต่อไป ▶</button>`; n.firstChild.onclick = () => { n.innerHTML = ""; adv(); }; };
+    sh.onclick = e => { const g = e.target.closest(".sg"); if (g) tap(g.dataset.l); };
+    sh.onkeydown = e => { if (e.key !== "Enter" && e.key !== " ") return; const g = e.target.closest(".sg"); if (g){ e.preventDefault(); tap(g.dataset.l); } };
+    ctx.progress(0, N); next();
+  }
+});
+if (location.hostname === "localhost") window.__sc = {gen:q_, kinds:["M", "T", "C"]};
+
+})();
+</script>
+</body>
+</html>

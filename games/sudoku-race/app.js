@@ -159,7 +159,7 @@ function drawCells() {
     if (c === n - 1) cls.push("br"); if (r === n - 1) cls.push("bb");
     if (p.shade && p.shade[i]) cls.push("shade");
     if (given) cls.push("given");
-    if (i === sel) cls.push("sel"); else if (peers.has(i)) cls.push("peer");
+    if (i === sel) cls.push("sel");
     if (B.mode === "practice" && v && v === selV && i !== sel) cls.push("same");
     if (!given && v) {
       if (helpDup && G.peers[i].some(q => cur[q] === v)) cls.push("dup");
