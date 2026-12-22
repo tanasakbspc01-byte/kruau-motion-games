@@ -11,12 +11,12 @@ MAIN = ':root{--main:#22A699;--main-deep:#15786F;--glow:#D3F4EF}'
 
 CHAPTERS = [
     # (n, folder or None, icon, color, title, [subtopics], blurb)
-    (1, None, '🪞', '#FF7A45', 'รู้จักตัวเอง', ['1.1 ฉันชอบอะไร', '1.2 ฉันถนัดอะไร', '1.3 จุดเด่นของฉัน', '1.4 สิ่งที่อยากพัฒนา']),
+    (1, 'gd4-ch1-me', '🪞', '#FF7A45', 'รู้จักตัวเอง', ['1.1 ฉันชอบอะไร', '1.2 ฉันถนัดอะไร', '1.3 จุดเด่นของฉัน', '1.4 สิ่งที่อยากพัฒนา']),
     (2, 'gd4-ch2-emotions', '💗', '#E8478B', 'อารมณ์ของฉัน', ['2.1 ชื่อของอารมณ์', '2.2 สัญญาณในร่างกาย', '2.3 วิธีสงบใจ', '2.4 เล่าให้คนที่ไว้ใจฟัง']),
-    (3, None, '🤝', '#3FA9F5', 'เพื่อนและการอยู่ร่วมกัน', ['3.1 ฟังและพูดอย่างสุภาพ', '3.2 ปฏิเสธอย่างสุภาพแต่หนักแน่น', '3.3 แก้ปัญหาเวลาทะเลาะ', '3.4 หยอกล้อหรือรังแก']),
-    (4, None, '📚', '#9B6CF0', 'เรียนเก่งด้วยนิสัยดี', ['4.1 จัดเวลาและตารางทำการบ้าน', '4.2 จดงานไม่ให้ลืม', '4.3 เตรียมตัวสอบ', '4.4 ไม่ผัดวันประกันพรุ่ง กล้าถาม']),
-    (5, None, '🛡️', '#2ECC71', 'ปลอดภัยไว้ก่อน', ['5.1 ข้อมูลส่วนตัวออนไลน์', '5.2 คนแปลกหน้า', '5.3 ร่างกายของเราเป็นของเรา', '5.4 ผู้ใหญ่ที่ไว้ใจได้']),
-    (6, None, '🌈', '#FFB020', 'ฝันและเป้าหมาย', ['6.1 ฉันฝันอยากเป็นอะไร', '6.2 ตั้งเป้าหมายเล็ก ๆ', '6.3 แบ่งเป้าหมายเป็นขั้น', '6.4 ติดตามผลและให้กำลังใจตัวเอง']),
+    (3, 'gd4-ch3-friends', '🤝', '#3FA9F5', 'เพื่อนและการอยู่ร่วมกัน', ['3.1 ฟังและพูดอย่างสุภาพ', '3.2 ปฏิเสธอย่างสุภาพแต่หนักแน่น', '3.3 แก้ปัญหาเวลาทะเลาะ', '3.4 หยอกล้อหรือรังแก']),
+    (4, 'gd4-ch4-study', '📚', '#9B6CF0', 'เรียนเก่งด้วยนิสัยดี', ['4.1 จัดเวลาและตารางทำการบ้าน', '4.2 จดงานไม่ให้ลืม', '4.3 เตรียมตัวสอบ', '4.4 ไม่ผัดวันประกันพรุ่ง กล้าถาม']),
+    (5, 'gd4-ch5-safety', '🛡️', '#2ECC71', 'ปลอดภัยไว้ก่อน', ['5.1 ข้อมูลส่วนตัวออนไลน์', '5.2 คนแปลกหน้า', '5.3 ร่างกายของเราเป็นของเรา', '5.4 ผู้ใหญ่ที่ไว้ใจได้']),
+    (6, 'gd4-ch6-dreams', '🌈', '#FFB020', 'ฝันและเป้าหมาย', ['6.1 ฉันฝันอยากเป็นอะไร', '6.2 ตั้งเป้าหมายเล็ก ๆ', '6.3 แบ่งเป้าหมายเป็นขั้น', '6.4 ติดตามผลและให้กำลังใจตัวเอง']),
 ]
 
 
@@ -72,11 +72,11 @@ GD_CSS = r'''
 .hand{display:grid;grid-template-columns:minmax(180px,34%) 1fr;gap:16px;align-items:center}
 @media (max-width:700px){.hand{grid-template-columns:1fr}}
 .hand svg{width:100%;max-height:min(50vh,360px)}
-.hand .fields{display:grid;gap:8px}
-.hand label{display:flex;gap:8px;align-items:center;font-weight:700;font-size:clamp(1rem,2.6vw,1.15rem)}
-.hand label span{flex:none;width:2.2em;height:2.2em;border-radius:50%;display:grid;place-items:center;color:#fff;background:var(--c)}
-.hand input{flex:1;min-width:0;font:inherit;font-size:clamp(1rem,2.6vw,1.15rem);padding:8px 12px;border:3px solid var(--line);border-radius:14px}
-.hand input:focus{outline:none;border-color:var(--main)}
+.fields{display:grid;gap:8px}
+.fields label{display:flex;gap:8px;align-items:center;font-weight:700;font-size:clamp(1rem,2.6vw,1.15rem)}
+.fields label span{flex:none;width:2.2em;height:2.2em;border-radius:50%;display:grid;place-items:center;color:#fff;background:var(--c)}
+.fields input,.fields textarea{flex:1;min-width:0;font:inherit;font-size:clamp(1rem,2.6vw,1.15rem);padding:8px 12px;border:3px solid var(--line);border-radius:14px}
+.fields input:focus,.fields textarea:focus{outline:none;border-color:var(--main)}
 .frame{background:#fff;border-radius:18px;border:3px solid var(--line);padding:12px 16px;font-size:clamp(1.1rem,3vw,1.35rem);line-height:2}
 .frame u{text-decoration:none;border-bottom:3px dotted var(--main);padding:0 1.6em}
 .alert{background:#FFF0F4;border:3px solid #E8478B;border-radius:18px;padding:12px 16px;font-size:clamp(1.05rem,2.8vw,1.22rem);line-height:1.6;display:flex;gap:12px;align-items:center}
@@ -85,6 +85,20 @@ GD_CSS = r'''
 .sum3 div{background:#fff;border-left:10px solid var(--c);border-radius:16px;padding:12px 16px;font-size:clamp(1.15rem,3.2vw,1.45rem);font-weight:700;line-height:1.5;box-shadow:0 3px 0 var(--line)}
 .done-chip{display:inline-block;background:var(--good);color:#fff;border-radius:999px;padding:4px 14px;font-weight:700}
 .flip{min-height:var(--fh,170px)}
+.fields label.nolbl span{display:none}
+.out{margin-top:8px;font-size:clamp(1.02rem,2.7vw,1.2rem);line-height:1.6}
+.act{background:#fff;border:3px solid var(--line);border-radius:20px;padding:12px 14px}
+.opts.s button{font-size:clamp(.98rem,2.5vw,1.1rem)}.opts.s button .e{font-size:clamp(2rem,5vw,2.6rem)}
+.tbl{width:100%;border-collapse:separate;border-spacing:0;background:#fff;border-radius:16px;overflow:hidden;border:3px solid var(--line);font-size:clamp(1rem,2.6vw,1.15rem)}
+.tbl th{background:var(--main);color:#fff;padding:8px}.tbl td{padding:8px 10px;border-top:2px solid var(--line);vertical-align:top;line-height:1.5}
+.big-e{font-size:clamp(3rem,8vw,4.4rem);line-height:1.1}
+.steps4{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:10px;counter-reset:st}
+.steps4>div{background:#fff;border:3px solid var(--c,var(--main));border-radius:18px;padding:10px 12px;text-align:center;position:relative}
+.steps4>div b{display:block;font-size:clamp(1.05rem,2.8vw,1.22rem)}
+.steps4>div .e{font-size:2.4rem;display:block}
+.hotline{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}
+.hotline div{background:#fff;border:4px solid var(--c);border-radius:20px;text-align:center;padding:10px}
+.hotline b{display:block;font-size:clamp(2.4rem,7vw,3.4rem);color:var(--c);line-height:1.1}
 '''
 
 BASE_JS = r'''
@@ -94,6 +108,30 @@ function actDone(name, box, msg) {
   Kit.score[name] = [1, 1];
   if (box) box.innerHTML = (msg || '') + ' <span class="done-chip">⭐ ทำกิจกรรมแล้ว</span>';
   if (first) { Kit.sound.good(); Kit.toast && Kit.toast('⭐ ทำกิจกรรมเสร็จ เก่งมาก!'); }
+}
+/* กิจกรรมทั่วไป: <div data-act="ชื่อ" data-min="1" data-msg="...{list}..."> มี .opts button / input / [data-done] / .out */
+function setupActs() {
+  Array.prototype.forEach.call(document.querySelectorAll('[data-act]'), function (box) {
+    var name = box.getAttribute('data-act'), min = +(box.getAttribute('data-min') || 1), out = box.querySelector('.out'),
+      single = box.hasAttribute('data-single'), btns = box.querySelectorAll('.opts button'), ins = box.querySelectorAll('input,textarea'), KEY = 'kruau-gd4-w-' + name;
+    Array.prototype.forEach.call(btns, function (b) {
+      b.onclick = function () {
+        if (single) Array.prototype.forEach.call(btns, function (x) { if (x !== b) x.classList.remove('sel'); });
+        b.classList.toggle('sel'); Kit.sound.tap();
+        var t = b.getAttribute('data-tip'); if (t && out && b.classList.contains('sel')) out.innerHTML = t;
+      };
+    });
+    try { var sv = JSON.parse(localStorage.getItem(KEY) || '[]'); sv.forEach(function (v, i) { if (ins[i]) ins[i].value = v; }); } catch (e) {}
+    var d = box.querySelector('[data-done]'); if (!d) return;
+    d.onclick = function () {
+      var sel = Array.prototype.map.call(box.querySelectorAll('.opts .sel'), function (b) { return b.getAttribute('data-v') || b.textContent.trim(); });
+      var vals = Array.prototype.map.call(ins, function (x) { return x.value.trim(); });
+      if (ins.length) try { localStorage.setItem(KEY, JSON.stringify(vals)); } catch (e) {}
+      var all = sel.concat(vals.filter(Boolean));
+      if (all.length < min) { if (out) out.innerHTML = '✍️ เลือกหรือเขียนอย่างน้อย ' + min + ' อย่างก่อนนะ'; return; }
+      actDone(name, out, (box.getAttribute('data-msg') || 'เยี่ยมมาก!').replace('{list}', '<b>' + all.join(' · ') + '</b>'));
+    };
+  });
 }
 /* จำดาวที่ได้ไว้ให้หน้ารวมแสดง (บทละ 3 ดวง) */
 (function () {
@@ -118,6 +156,7 @@ function actDone(name, box, msg) {
         if (i >= 0) { Kit.sound.tap(); Kit.go(i); }
       };
     });
+    setupActs();
     if (window.SETUP) SETUP();
   };
 })();
@@ -312,7 +351,7 @@ def build_ch2():
 <h2 class="h"><span class="e">🌟</span>ดาวที่ได้ในบทที่ 2</h2>
 <div class="card c-yellow center endpic"><img src="k9.webp" alt="ครูอู๋ชูถ้วยรางวัล"><div data-score></div></div>
 <p class="center muted">ดาวมาจาก <b>กิจกรรมที่ทำเสร็จ</b> (เช็กอินอารมณ์ ฝึกหายใจ นับ 1–10 มือแห่งความไว้ใจ) และ <b>แบบทดสอบ</b></p>
-<div class="row center"><button class="btn ghost" onclick="Kit.go(1)">🗺️ กลับสารบัญ</button><a class="btn" style="--c:var(--purple)" href="../gd4-hub/">🏠 หน้ารวมแนะแนว ป.4</a></div>
+<div class="row center"><button class="btn ghost" onclick="Kit.go(1)">🗺️ กลับสารบัญ</button><a class="btn" style="--c:var(--purple)" href="../gd4-hub/">🏠 หน้ารวมแนะแนว ป.4</a><a class="btn" href="../gd4-ch3-friends/">บทที่ 3 ▶</a></div>
 <p class="credit center">สื่อการสอนโดย ครูอู๋ ธนศักดิ์ แก้วถาวร · KruAu ห้องเรียนแสนสนุก</p>
 </div></section>''')
 
@@ -460,5 +499,7 @@ def build_hub():
 
 
 if __name__ == '__main__':
+    import gd_chapters
+    gd_chapters.build_all()
     build_ch2()
     build_hub()
