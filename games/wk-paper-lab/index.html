@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>พับพับ! ห้องแล็บกระดาษ · การงานอาชีพ ป.4</title>
+<meta name="claude:search" content="เกมพับกระดาษทีละขั้น การงานอาชีพ ป.4 หน่วยที่ 6 งานประดิษฐ์จากกระดาษ ทำพัดกระดาษ ที่คั่นหนังสือ ถ้วยกระดาษ เลือกขั้นตอนต่อไปให้ถูก เลือกกระดาษและใช้กรรไกรอย่างปลอดภัย Paper craft step game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css">
+<style>
+.cw{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
+.cr{display:grid;gap:12px;min-width:0;align-content:start}
+@media (min-width:900px) and (max-height:900px){.cw{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)}}
+/* ธีม: ห้องแล็บกระดาษ · กระดาษกราฟ สีสด เทปกาว */
+:root{--paper:#FFFFFF;--line:#CFE0F2;--orange:#FF7A59;--orange-deep:#E5533A;--ink:#2F2A4A;--ink-soft:#6B6585}
+body{background-color:#FBFDFF;background-image:linear-gradient(#DCE9F7 1px,transparent 1px),linear-gradient(90deg,#DCE9F7 1px,transparent 1px);background-size:24px 24px}
+.topbar{background:rgba(255,255,255,.95);border-bottom:3px solid #2F2A4A}
+.hero{background:#FFE066;border:3px solid #2F2A4A;box-shadow:6px 6px 0 #2F2A4A;border-radius:6px;position:relative}
+.hero::before{content:"";position:absolute;top:-12px;left:40px;width:90px;height:24px;background:rgba(127,184,240,.75);transform:rotate(-5deg)}
+.hero h1 em{color:#E5533A}
+.level,.qcard,.panel{border-radius:8px}
+.desk{position:relative;display:grid;justify-items:center;gap:6px;background:#9CD7C5;border:3px solid #2F2A4A;border-radius:10px;padding:16px 12px 14px;box-shadow:6px 6px 0 #2F2A4A;background-image:linear-gradient(rgba(255,255,255,.35) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.35) 1px,transparent 1px);background-size:20px 20px}
+.dtag{background:#fff;border:2px solid #2F2A4A;border-radius:999px;padding:4px 14px;font-weight:600}
+.dsheet{width:100%;display:grid;place-items:center;min-height:clamp(170px,28vh,280px)}
+.dsheet .pp{width:min(100%,360px);height:clamp(170px,28vh,280px)}
+.dsheet .fold{animation:fd .55s}@keyframes fd{0%{transform:perspective(500px) rotateY(80deg) scale(.9)}100%{transform:none}}
+.dsheet.wob .pp{animation:wb .45s}@keyframes wb{25%{transform:rotate(-7deg) skewX(6deg)}75%{transform:rotate(6deg) skewX(-5deg)}}
+.dsheet.done .pp{animation:dn 1s}@keyframes dn{40%{transform:scale(1.12) rotate(-4deg);filter:drop-shadow(0 0 14px #FFE066)}}
+.shelf{font-size:clamp(2.6rem,7vw,3.6rem);letter-spacing:.2em;filter:drop-shadow(3px 3px 0 rgba(47,42,74,.25))}
+.dcap{font-weight:700;font-size:1.15rem;text-align:center;background:#fff;border:2px dashed #2F2A4A;border-radius:6px;padding:4px 12px}
+.dots{display:flex;gap:6px}.dots i{width:14px;height:14px;border-radius:50%;border:2px solid #2F2A4A;background:#fff}.dots i.d{background:#2F2A4A}.dots i.n{background:#FF7A59}
+.fopts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.fo{display:grid;justify-items:center;gap:4px;background:#fff;border:3px solid #2F2A4A;border-radius:8px;padding:6px 6px 10px;box-shadow:4px 4px 0 #2F2A4A;font-weight:600;font-size:1rem;line-height:1.4;transition:transform .12s}
+.fo .pp{width:100%;height:auto;aspect-ratio:200/150}.fo:active{transform:translate(3px,3px);box-shadow:1px 1px 0 #2F2A4A}
+.fo.ok{background:#D9F5E3;border-color:#2E9E5B}.fo.no{background:#FDE0DA;opacity:.6}
+@media (hover:hover){.fo:not([disabled]):hover{background:#FFF6CF}}
+@media (max-width:640px){.fopts{grid-template-columns:1fr}.fo{grid-template-columns:110px 1fr;justify-items:start;align-items:center;text-align:left}.fo .pp{width:110px}}
+@media (prefers-reduced-motion:reduce){.dsheet .fold,.dsheet.wob .pp,.dsheet.done .pp{animation:none}}
+@media (min-width:900px) and (max-height:900px){.fopts{grid-template-columns:1fr}.fo{grid-template-columns:120px 1fr;justify-items:start;align-items:center;text-align:left;font-size:1.05rem}.fo .pp{width:120px}}
+
+</style>
+<link rel="stylesheet" href="kruau-shell.css">
+</head>
+<body>
+<script src="kit.js"></script>
+<script src="kruau-shell.js"></script>
+<script>
+(function(){
+const {rand, pick, shuffle, gcd} = KIT;
+const uniq4 = (right, cands) => { const o = [right]; for (const c of cands) if (o.length < 4 && c != null && c !== "" && !o.includes(c)) o.push(c); return shuffle(o); };
+/* ---------- ใช้ร่วมกัน: การงานอาชีพ ป.4 ---------- */
+const mk = (html, right, cands, explain, o = {}) => { const op = uniq4(right, cands); return Object.assign({html, options:op, answer:op.indexOf(right), explain}, o); };
+const deckOf = () => { let d = []; return src => { if (!d.length) d = shuffle(src.slice()); return d.pop(); }; };
+const nbsp = s => s.replace(/(\d) (?=[ก-๙])/g, "$1\u00a0");
+/* ภาพกระดาษแต่ละขั้น viewBox 0 0 200 160 */
+const PK = "#FF8FB1", PK2 = "#E2557F", BL = "#7FB8F0", BL2 = "#3E7FCC", YL = "#FFD45E", YL2 = "#E4A817", OL = `stroke="#3B3355" stroke-width="2.5" stroke-linejoin="round"`;
+const zig = (x0, w, n, y0, y1, a, b) => Array.from({length:n}, (_, k) => `<rect x="${x0 + k * w}" y="${y0}" width="${w}" height="${y1 - y0}" fill="${k % 2 ? b : a}"/>`).join("");
+const fanOpen = () => { let s = ""; for (let k = 0; k < 10; k++){ const a0 = Math.PI * (1 + k / 10), a1 = Math.PI * (1 + (k + 1) / 10), R = 78, cx = 100, cy = 132; s += `<path d="M${cx} ${cy}L${cx + R * Math.cos(a0)} ${cy + R * Math.sin(a0)}L${cx + R * Math.cos(a1)} ${cy + R * Math.sin(a1)}Z" fill="${k % 2 ? PK2 : PK}" ${OL}/>`; } return s + `<rect x="94" y="128" width="12" height="22" rx="3" fill="${YL}" ${OL}/>`; };
+const CR = {
+fan:{n:"พัดกระดาษ", e:"🪭", paper:"กระดาษสีหรือกระดาษห่อของขวัญ", no:["กระดาษแข็งหนา ๆ", "กระดาษทิชชู", "กระดาษทราย"], s:[
+  ["กระดาษสีแผ่นยาว", `<rect x="30" y="44" width="140" height="78" rx="3" fill="${PK}" ${OL}/>${[50, 80, 110, 140].map(x => `<circle cx="${x}" cy="83" r="7" fill="#fff" opacity=".8"/>`).join("")}`],
+  ["พับกลับไปกลับมาแบบหีบเพลงจนสุดแผ่น", `<g ${OL}>${zig(64, 7, 10, 40, 124, PK, PK2)}</g>`],
+  ["รวบปลายด้านล่าง แล้วพันเทปให้แน่น", `<g ${OL}>${Array.from({length:10}, (_, k) => `<path d="M${64 + k * 7} 34L${71 + k * 7} 34L${100 + (k - 4.5) * 1.2} 122L${99 + (k - 4.5) * 1.2} 122Z" fill="${k % 2 ? PK2 : PK}"/>`).join("")}<rect x="92" y="110" width="16" height="20" rx="3" fill="${YL}"/></g>`],
+  ["คลี่ด้านบนออกเป็นรูปพัด", fanOpen()]]},
+mark:{n:"ที่คั่นหนังสือ", e:"🔖", paper:"กระดาษแข็ง", no:["กระดาษทิชชู", "กระดาษว่าว", "กระดาษทราย"], s:[
+  ["กระดาษแข็งแผ่นใหญ่", `<rect x="34" y="24" width="132" height="116" rx="3" fill="${BL}" ${OL}/>`],
+  ["วัดขนาด แล้วขีดเส้นด้วยไม้บรรทัด", `<rect x="34" y="24" width="132" height="116" rx="3" fill="${BL}" ${OL}/><rect x="84" y="34" width="34" height="96" fill="none" stroke="#3B3355" stroke-width="2.5" stroke-dasharray="7 5"/><rect x="128" y="40" width="12" height="90" fill="${YL}" ${OL}/>`],
+  ["ตัดตามเส้นด้วยกรรไกร", `<rect x="83" y="30" width="34" height="100" rx="2" fill="${BL}" ${OL}/>`],
+  ["วาดลวดลายตกแต่งให้สวยงาม", `<rect x="83" y="30" width="34" height="100" rx="2" fill="${BL}" ${OL}/>${[50, 78, 106].map((y, k) => `<path d="M100 ${y - 9}l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z" fill="${[YL, "#fff", PK][k]}" stroke="#3B3355" stroke-width="1.5"/>`).join("")}`],
+  ["เจาะรูด้านบน แล้วผูกริบบิ้น", `<rect x="83" y="30" width="34" height="100" rx="2" fill="${BL}" ${OL}/>${[56, 84, 112].map((y, k) => `<path d="M100 ${y - 9}l3 6 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z" fill="${[YL, "#fff", PK][k]}" stroke="#3B3355" stroke-width="1.5"/>`).join("")}<circle cx="100" cy="38" r="4" fill="#fff" ${OL}/><path d="M100 38q-20-22-34-12M100 38q16-26 32-18" fill="none" stroke="${PK2}" stroke-width="5" stroke-linecap="round"/>`]]},
+cup:{n:"ถ้วยกระดาษ", e:"🥤", paper:"กระดาษพับสีรูปสี่เหลี่ยมจัตุรัส", no:["กระดาษแข็งหนา ๆ", "กระดาษทิชชู", "กระดาษทราย"], s:[
+  ["กระดาษพับรูปสี่เหลี่ยมจัตุรัส", `<rect x="52" y="30" width="96" height="96" fill="${YL}" ${OL}/>`],
+  ["พับครึ่งตามแนวทแยง ให้เป็นรูปสามเหลี่ยม", `<path d="M36 126H164L100 62Z" fill="${YL}" ${OL}/>`],
+  ["พับมุมขวาไปแตะขอบซ้าย", `<path d="M36 126H164L100 62Z" fill="${YL}" ${OL} opacity=".35"/><path d="M36 126H130L100 62Z" fill="${YL}" ${OL}/><path d="M130 126L130 96L52 92Z" fill="${YL2}" ${OL}/>`],
+  ["พับมุมซ้ายไปแตะขอบขวา", `<path d="M70 126H130L130 96L100 62L70 96Z" fill="${YL}" ${OL}/><path d="M130 126L130 96L52 92Z" fill="${YL2}" ${OL} opacity=".55"/><path d="M70 126L70 92L148 96Z" fill="${YL2}" ${OL}/>`],
+  ["พับปลายด้านบนลงมาทั้งหน้าและหลัง", `<path d="M66 132H134L142 92H58Z" fill="${YL}" ${OL}/><path d="M58 92H142L100 112Z" fill="${YL2}" ${OL}/><ellipse cx="100" cy="92" rx="42" ry="7" fill="#fff" ${OL}/>`]]}
+};
+const BAD = [["ขยำกระดาษให้เป็นก้อน", `<path d="M78 70l20-14 26 8 8 24-14 22-28 2-16-20Z" fill="#E6E0F2" ${OL}/><path d="M90 74l14 10-6 16M112 70l-4 20 14 8" fill="none" stroke="#3B3355" stroke-width="2"/>`], ["ตัดกระดาษเป็นชิ้นเล็ก ๆ", `${[[60, 50], [104, 40], [130, 80], [70, 96], [108, 104]].map(([x, y], k) => `<rect x="${x}" y="${y}" width="${22 + k * 3}" height="${16 + k}" transform="rotate(${k * 17 - 30} ${x} ${y})" fill="#E6E0F2" ${OL}/>`).join("")}`], ["ทากาวหนา ๆ ทั้งแผ่น", `<rect x="40" y="40" width="120" height="84" rx="3" fill="#E6E0F2" ${OL}/><path d="M48 70q20-14 40 0t40 0 26 4M54 100q24-12 48 2t48-4" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".9"/>`]];
+const svg = (b, c = "") => `<svg class="pp ${c}" viewBox="0 0 200 160" aria-hidden="true">${b}</svg>`;
+/* คำถาม: กระดาษ เครื่องมือ ความปลอดภัย */
+const QZ = [
+  ["ทำกล่องใส่ดินสอให้แข็งแรง ควรใช้กระดาษใด", "กระดาษแข็ง", ["กระดาษทิชชู", "กระดาษว่าว", "กระดาษสา บาง ๆ"], "กระดาษแข็งหนาและตั้งตัวได้ดี เหมาะกับกล่อง"],
+  ["ทำว่าวให้เบาและลอยลมได้ดี ควรใช้กระดาษใด", "กระดาษว่าว", ["กระดาษแข็ง", "กระดาษลังกล่อง", "กระดาษโปสเตอร์หนา"], "กระดาษว่าวบางและเบา ลมพาลอยได้ง่าย"],
+  ["พับดอกไม้หรือสัตว์แบบโอริงามิ ควรใช้กระดาษใด", "กระดาษพับสีรูปสี่เหลี่ยมจัตุรัส", ["กระดาษลังกล่อง", "กระดาษทิชชู", "กระดาษทราย"], "กระดาษพับสีบาง พับรอยคม และไม่ขาดง่าย"],
+  ["ทำถุงกระดาษจากของเหลือใช้ ควรใช้กระดาษใด", "หนังสือพิมพ์เก่า", ["กระดาษทิชชู", "กระดาษทราย", "ธนบัตร"], "หนังสือพิมพ์เก่านำกลับมาใช้ได้ ช่วยลดขยะ"],
+  ["ส่งกรรไกรให้เพื่อนอย่างไรจึงปลอดภัย", "หุบใบมีด แล้วยื่นด้ามให้เพื่อน", ["โยนให้เพื่อนรับ", "ยื่นปลายแหลมไปทางเพื่อน", "วางบนพื้นให้เพื่อนก้มหยิบ"], "หุบใบมีดและยื่นด้าม ปลายแหลมไม่หันไปหาใคร"],
+  ["ทากาวอย่างไรให้งานสวยเรียบร้อย", "ทาบาง ๆ ให้ทั่ว แล้วกดให้แนบ", ["ทาหนา ๆ ให้เยิ้มทั้งแผ่น", "ทาแค่จุดเดียวตรงกลาง", "ทาที่มือก่อนแล้วค่อยแปะ"], "กาวบาง ๆ แห้งเร็ว งานไม่เปื้อน ไม่ย่น"],
+  ["ทำให้รอยพับคมและตรง ควรทำอย่างไร", "ใช้เล็บหรือสันไม้บรรทัดรีดตามรอยพับ", ["ขยำกระดาษให้นิ่มก่อน", "พับแล้วไม่ต้องกดเลย", "พรมน้ำให้กระดาษเปียก"], "รีดตามรอยพับ ทำให้รอยคมและชิ้นงานเป็นทรง"],
+  ["ใช้คัตเตอร์ตัดกระดาษแข็ง ควรรองด้วยอะไร", "แผ่นรองตัด", ["ฝ่ามือของเรา", "ตักของเรา", "สมุดของเพื่อน"], "แผ่นรองตัดกันใบมีดบาดมือและกันโต๊ะเป็นรอย"],
+  ["ทำงานประดิษฐ์เสร็จแล้ว ควรทำอย่างไรต่อ", "เก็บเศษกระดาษทิ้ง และเก็บอุปกรณ์เข้าที่", ["ทิ้งเศษไว้บนโต๊ะ", "ซ่อนกรรไกรไว้ใต้โต๊ะ", "รีบออกไปเล่นก่อน"], "ช่วยให้ที่ทำงานสะอาด และไม่มีใครโดนของมีคม"],
+  ["การนำกระดาษเหลือใช้มาประดิษฐ์ มีประโยชน์อย่างไร", "ลดขยะ และประหยัดเงิน", ["ทำให้ขยะเพิ่มขึ้น", "ต้องซื้อกระดาษใหม่ทุกครั้ง", "ทำให้กระดาษแพงขึ้น"], "ของเหลือใช้กลายเป็นของมีประโยชน์ ไม่ต้องทิ้ง"]
+];
+const dQ = deckOf(), PAPERS = ["กระดาษแข็ง", "กระดาษพับสีรูปสี่เหลี่ยมจัตุรัส", "กระดาษสีหรือกระดาษห่อของขวัญ", "กระดาษทิชชู", "กระดาษทราย"];
+const PLAN = {1:["fan", "mark", "Q"], 2:["cup", "fan", "Q"], 3:["P:cup", "cup", "P:mark", "mark", "Q", "Q"]};
+const tasks = lv => { const t = []; PLAN[lv].forEach(p => { if (p === "Q") t.push({k:"Q"}); else if (p.startsWith("P:")) t.push({k:"P", c:p.slice(2)}); else for (let j = 1; j < CR[p].s.length; j++) t.push({k:"S", c:p, j}); }); return t; };
+const qq = () => { const c = dQ(QZ); return mk(c[0], c[1], c[2], c[3], {cols:1}); };
+const qp = c => mk(`จะทำ<b>${CR[c].n}</b> ${CR[c].e} ควรเลือกกระดาษใด`, CR[c].paper, CR[c].no, `${CR[c].n} ใช้${CR[c].paper}`, {cols:1});
+const qs = () => { const c = pick(Object.keys(CR)), S = CR[c].s, j = rand(1, S.length - 1), o = S.slice(1).map(x => x[0]).filter(x => x !== S[j][0]);
+  return mk(`ทำ${CR[c].n} ${CR[c].e}<br><small>ขั้นต่อจาก “${S[j - 1][0]}” คืออะไร</small>`, S[j][0], o.concat(BAD.map(b => b[0])), `ขั้นถัดไปคือ ${S[j][0]}`, {cols:1}); };
+KIT.mount({
+  key:"ca4-2-fold", title:"พับพับ! ห้องแล็บกระดาษ", subtitle:"การงานอาชีพ ป.4 · หน่วยที่ 6 งานประดิษฐ์จากกระดาษ",
+  heroHTML:"พับ ตัด แต่ง <em>ทีละขั้นจนเสร็จ</em>", heroDesc:"ดูกระดาษบนโต๊ะ แล้วเลือกภาพขั้นต่อไปให้ถูก กระดาษจะพับตามให้เห็น เลือกผิดลำดับ งานจะเบี้ยว",
+  bubble:"วันนี้ประดิษฐ์อะไรดีนะ~", progIcon:"✂️",
+  howto:["ดูกระดาษบนโต๊ะว่าทำถึงขั้นไหนแล้ว","แตะภาพขั้นต่อไปที่ถูกต้อง","ด่านยากต้องเลือกกระดาษให้เหมาะก่อนเริ่ม"],
+  levels:{1:{pill:tasks(1).length + " ขั้น", color:"var(--green)", desc:"พัดกระดาษ และที่คั่นหนังสือ"}, 2:{pill:tasks(2).length + " ขั้น", color:"var(--blue)", desc:"ถ้วยกระดาษ และพัดกระดาษ"}, 3:{pill:tasks(3).length + " ขั้น", color:"var(--purple)", desc:"เลือกกระดาษเอง และความปลอดภัย"}},
+  classroom:{gen: lv => lv === 1 ? qs() : pick([qs, qq, () => qp(pick(Object.keys(CR)))])()},
+  play(level, ctx){
+    const T = tasks(level), N = T.length; let i = 0, tr = 0, lock = true;
+    ctx.stage.innerHTML = `<div class="cw"><div class="cr"><div class="desk"><div class="dtag"></div><div class="dsheet"></div><div class="dcap"></div><div class="dots"></div></div></div><div class="cr" id="qh"></div></div>`;
+    const $ = s => ctx.stage.querySelector(s), host = $("#qh"), sheet = $(".dsheet");
+    const setDesk = (c, j) => { const C = CR[c]; $(".dtag").innerHTML = `${C.e} กำลังทำ: <b>${C.n}</b>`; sheet.innerHTML = svg(C.s[j][1], "fold"); $(".dcap").textContent = C.s[j][0]; $(".dots").innerHTML = C.s.map((_, k) => `<i class="${k < j ? "d" : k === j ? "n" : ""}"></i>`).join(""); };
+    const adv = () => { i++; ctx.progress(i, N); next(); };
+    const next = () => { if (i >= N) return ctx.finish({targetSec:[0, 80, 90, 130][level]}); ctx.say(""); const t = T[i];
+      if (t.k !== "S"){ const q = t.k === "Q" ? qq() : qp(t.c); if (t.k === "P") { $(".dtag").innerHTML = `${CR[t.c].e} งานต่อไป: <b>${CR[t.c].n}</b>`; sheet.innerHTML = `<div class="shelf">📄🗂️📰🧻</div>`; $(".dcap").textContent = "เลือกกระดาษก่อนเริ่มงาน"; $(".dots").innerHTML = ""; }
+        else { sheet.innerHTML = `<div class="shelf">✂️🧴📏</div>`; $(".dtag").innerHTML = `🦺 <b>ความปลอดภัยและการเลือกใช้</b>`; $(".dcap").textContent = "ตอบคำถามก่อนทำงานชิ้นต่อไป"; $(".dots").innerHTML = ""; }
+        return KIT.mcq(ctx, host, {label:`ขั้นที่ ${i + 1} จาก ${N}`, html:q.html, options:q.options, answer:q.answer, cols:1, explain:q.explain, hint:"💡 คิดถึงความแข็งแรงและความปลอดภัย (เหลืออีก 1 ครั้ง)", onNext:adv}); }
+      const C = CR[t.c], S = C.s; setDesk(t.c, t.j - 1); tr = 0; lock = false;
+      const rest = S.slice(t.j + 1).map(x => [x[0], x[1], 0]), bad = shuffle(BAD.slice()).map(b => [b[0], b[1], 0]), opts = shuffle([[S[t.j][0], S[t.j][1], 1]].concat(shuffle(rest).slice(0, 2)).concat(bad).slice(0, 3));
+      host.innerHTML = `<div class="qcard"><div class="qlabel">ขั้นที่ ${i + 1} จาก ${N}</div><div class="qtext">ขั้นต่อไปของ${C.n}คืออะไร</div></div><div class="fopts">${opts.map((o, k) => `<button type="button" class="fo" data-k="${k}">${svg(o[1])}<span>${o[0]}</span></button>`).join("")}</div><div id="nx" class="row"></div>`;
+      host.querySelector(".fopts").onclick = e => { const b = e.target.closest(".fo"); if (!b || lock || b.disabled) return; const o = opts[+b.dataset.k];
+        const rec = s => ctx.record({q:`${C.n}: ขั้นต่อจาก “${S[t.j - 1][0]}”`, a:S[t.j][0], score:s});
+        if (o[2]){ lock = true; b.classList.add("ok"); rec(tr ? .5 : 1); ctx.correct(tr ? 50 : 100, t.j === S.length - 1 ? `${C.e} ${C.n}เสร็จแล้ว สวยมาก!` : "พับได้เป๊ะ!"); setDesk(t.c, t.j); if (t.j === S.length - 1) sheet.classList.add("done"); ctx.after(t.j === S.length - 1 ? 1600 : 1100, () => { sheet.classList.remove("done"); adv(); }); return; }
+        tr++; b.disabled = true; b.classList.add("no"); sheet.classList.add("wob"); ctx.after(500, () => sheet.classList.remove("wob"));
+        if (tr < 2) return ctx.wrong(BAD.some(x => x[0] === o[0]) ? "งานพังแน่ ๆ ลองเลือกใหม่ (เหลืออีก 1 ครั้ง)" : "ยังข้ามขั้นไม่ได้ ดูกระดาษบนโต๊ะอีกที (เหลืออีก 1 ครั้ง)");
+        lock = true; rec(0); ctx.wrong(null); ctx.reveal(`📖 ขั้นต่อไปคือ ${S[t.j][0]}`); host.querySelectorAll(".fo").forEach((x, k) => { if (opts[k][2]) x.classList.add("ok"); }); setDesk(t.c, t.j);
+        const n = host.querySelector("#nx"); n.innerHTML = `<button type="button" class="btn">ทำต่อ ▶</button>`; n.firstChild.onclick = () => { n.innerHTML = ""; adv(); }; }; };
+    ctx.progress(0, N); next();
+  }
+});
+if (location.hostname === "localhost") window.__sc = {gen:k => k === "S" ? qs() : k === "Q" ? qq() : qp(pick(Object.keys(CR))), kinds:["S", "Q", "P"], tasks};
+
+})();
+</script>
+</body>
+</html>

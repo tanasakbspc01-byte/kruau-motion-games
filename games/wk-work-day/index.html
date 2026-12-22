@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>หนึ่งวันของคนทำงาน · การงานอาชีพ ป.4</title>
+<meta name="claude:search" content="เกมทายอาชีพจากตารางหนึ่งวัน การงานอาชีพ ป.4 หน่วยที่ 7 อาชีพในฝัน ดูเวลาและกิจกรรมแล้วทายอาชีพ เติมกิจกรรมที่หายไป และจับคู่เครื่องมือกับอาชีพ ท้องฟ้าเปลี่ยนตามเวลา A day in the life job guessing game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css">
+<style>
+.cw{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
+.cr{display:grid;gap:12px;min-width:0;align-content:start}
+@media (min-width:900px) and (max-height:900px){.cw{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)}}
+/* ธีม: ท้องฟ้าทั้งวัน · ฟ้าเปลี่ยนสีตามเวลา */
+:root{--paper:#EAF6FF;--line:#C9E3F5;--orange:#4F8FE0;--orange-deep:#2F6FC4;--ink:#1F2E4A;--ink-soft:#5A6E8C}
+body{background-color:#EAF6FF;background-image:radial-gradient(circle at 12% 18%,#fff 0 40px,transparent 41px),radial-gradient(circle at 18% 20%,#fff 0 30px,transparent 31px),radial-gradient(circle at 82% 70%,#fff 0 46px,transparent 47px),radial-gradient(circle at 88% 72%,#fff 0 30px,transparent 31px);background-attachment:fixed}
+.topbar{background:rgba(234,246,255,.94);border-bottom:2px solid #C9E3F5}
+.hero{background:linear-gradient(100deg,#1B2350 0%,#5B4FA0 35%,#F59E8B 62%,#7CC7F2 100%);color:#fff}
+.hero p{color:#F4F2FF}.hero h1 em{color:#FFE58A}.hero .bubble{color:var(--ink)}
+.sky{position:relative;border-radius:24px;padding:58px 14px 14px;min-height:300px;overflow:hidden;transition:background 1s;border:3px solid rgba(255,255,255,.7);box-shadow:0 8px 20px rgba(31,46,74,.15)}
+.sky::after{content:"";position:absolute;left:0;right:0;bottom:0;height:26px;background:#7BC46B;border-top:4px solid #5DA44F}
+.sky.night::before{content:"✦  ·  ✧    ·   ✦    ✧  ·";position:absolute;top:12px;left:20px;right:20px;color:#FFF7C8;letter-spacing:.3em;opacity:.8}
+.orb{position:absolute;font-size:2.4rem;transform:translate(-50%,-50%);transition:left 1s,top 1s;filter:drop-shadow(0 0 10px rgba(255,230,120,.9))}
+.clk{position:absolute;top:12px;right:14px;background:rgba(255,255,255,.9);border-radius:999px;padding:5px 14px;font-weight:700;font-size:1.1rem;font-variant-numeric:tabular-nums}
+.tl{list-style:none;margin:0;padding:0 0 30px;display:grid;gap:8px;position:relative;z-index:1}
+.tl li{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center;background:rgba(255,255,255,.93);border-radius:14px;padding:8px 12px;font-weight:600;font-size:1.08rem;line-height:1.45}
+.tl time{font-weight:700;background:#1F2E4A;color:#fff;border-radius:8px;padding:2px 8px;font-variant-numeric:tabular-nums}
+.tl li.hid{background:rgba(255,255,255,.45);color:#5A6E8C}.tl li.hid time{background:#8AA0BF}
+.tl li.show{animation:sh .5s}@keyframes sh{from{transform:translateX(-30px);opacity:0}}
+.tl li.gap{outline:3px dashed #F2A23A;background:#FFF6DD}
+.tl li.tool{grid-template-columns:1fr;justify-items:center;padding:18px;font-size:1.25rem}.big{font-size:3.6rem;line-height:1.1}
+.pts{margin-top:6px;font-weight:700;color:#2F6FC4}
+.jobs{display:grid;grid-template-columns:1fr 1fr;gap:10px}.jb{display:grid;justify-items:center;gap:2px;text-align:center}.je{font-size:2.1rem;line-height:1.2}
+.more:disabled{opacity:.45}
+@media (max-width:640px){.sky{min-height:0;padding-top:54px}.tl li{font-size:1rem}}
+@media (prefers-reduced-motion:reduce){.tl li.show{animation:none}.orb,.sky{transition:none}}
+
+</style>
+<link rel="stylesheet" href="kruau-shell.css">
+</head>
+<body>
+<script src="kit.js"></script>
+<script src="kruau-shell.js"></script>
+<script>
+(function(){
+const {rand, pick, shuffle, gcd} = KIT;
+const uniq4 = (right, cands) => { const o = [right]; for (const c of cands) if (o.length < 4 && c != null && c !== "" && !o.includes(c)) o.push(c); return shuffle(o); };
+/* ---------- ใช้ร่วมกัน: การงานอาชีพ ป.4 ---------- */
+const mk = (html, right, cands, explain, o = {}) => { const op = uniq4(right, cands); return Object.assign({html, options:op, answer:op.indexOf(right), explain}, o); };
+const deckOf = () => { let d = []; return src => { if (!d.length) d = shuffle(src.slice()); return d.pop(); }; };
+const nbsp = s => s.replace(/(\d) (?=[ก-๙])/g, "$1\u00a0");
+/* อาชีพ: g = กลุ่ม (ไม่ใช้เป็นตัวลวงกันเอง) · t = ตารางหนึ่งวัน · tool = เครื่องมือ */
+const JOB = [
+ {n:"ชาวนา", e:"👨‍🌾", g:"farm", t:[["05:30", "เดินไปดูระดับน้ำในแปลงนา"], ["08:00", "หว่านปุ๋ยให้ต้นข้าว"], ["12:00", "พักกินข้าวที่กระท่อมปลายนา"], ["16:00", "ซ่อมคันนาที่น้ำกัดเซาะ"]], tool:["🌾", "เคียวเกี่ยวข้าว"]},
+ {n:"แม่ค้าขายข้าวแกง", e:"👩‍🍳", g:"food", t:[["04:00", "ไปตลาดสดซื้อผักและเนื้อสัตว์"], ["06:00", "ทำกับข้าวหลายอย่างใส่ถาด"], ["10:30", "ตักข้าวราดแกงขายให้ลูกค้า"], ["15:00", "ล้างหม้อ แล้วจดรายรับรายจ่าย"]], tool:["🥄", "กระบวยตักแกง"]},
+ {n:"ครู", e:"👩‍🏫", g:"edu", t:[["07:00", "ยืนรับนักเรียนที่หน้าประตูโรงเรียน"], ["08:30", "สอนหนังสือในห้องเรียน"], ["13:00", "ตรวจการบ้านของนักเรียน"], ["16:00", "เตรียมสื่อการสอนของวันพรุ่งนี้"]], tool:["🖍️", "ชอล์กกับกระดาน"]},
+ {n:"พยาบาล", e:"🧑‍⚕️", g:"med", t:[["07:00", "รับเวรต่อจากเพื่อนที่ทำงานกลางคืน"], ["08:00", "วัดไข้และวัดความดันผู้ป่วย"], ["12:00", "ให้ยาผู้ป่วยตามที่แพทย์สั่ง"], ["15:00", "บันทึกอาการผู้ป่วยก่อนส่งเวร"]], tool:["🌡️", "ปรอทวัดไข้"]},
+ {n:"ตำรวจจราจร", e:"👮", g:"safe", t:[["06:30", "แต่งเครื่องแบบ ไปยืนประจำสี่แยก"], ["07:00", "เป่านกหวีดโบกรถหน้าโรงเรียน"], ["11:00", "ช่วยผู้สูงอายุข้ามถนน"], ["17:00", "จัดรถช่วงเลิกงานไม่ให้ติด"]], tool:["🚦", "นกหวีดกับกระบองไฟ"]},
+ {n:"ช่างซ่อมรถจักรยานยนต์", e:"🧑‍🔧", g:"tech", t:[["08:00", "เปิดร้าน จัดเครื่องมือให้พร้อม"], ["09:00", "เปลี่ยนน้ำมันเครื่องรถของลูกค้า"], ["13:00", "ปะยางรถที่โดนตะปูตำ"], ["17:00", "เช็ดคราบน้ำมัน เก็บประแจเข้ากล่อง"]], tool:["🔧", "ประแจ"]},
+ {n:"คนทำขนมปัง", e:"🧑‍🍳", g:"food", t:[["03:00", "นวดแป้งทำขนมปัง"], ["05:00", "อบขนมปังในเตาร้อน"], ["07:00", "จัดขนมปังขึ้นชั้นหน้าร้าน"], ["14:00", "คิดสูตรขนมใหม่ ชั่งแป้งและน้ำตาล"]], tool:["🥖", "ไม้นวดแป้ง"]},
+ {n:"ชาวประมง", e:"🎣", g:"sea", t:[["03:00", "ขับเรือออกไปกลางทะเล"], ["05:00", "ลากอวนขึ้นมาเก็บปลา"], ["09:00", "นำปลาขึ้นฝั่งไปส่งที่แพปลา"], ["14:00", "นั่งซ่อมอวนที่ขาด"]], tool:["🛶", "อวนจับปลา"]},
+ {n:"ทันตแพทย์", e:"🦷", g:"med", t:[["08:30", "ตรวจฟันเด็กนักเรียนทีละคน"], ["10:00", "อุดฟันซี่ที่ผุ"], ["13:00", "ขูดหินปูนให้คนไข้"], ["15:00", "สอนวิธีแปรงฟันที่ถูกต้อง"]], tool:["🪥", "กระจกส่องฟัน"]},
+ {n:"นักดับเพลิง", e:"🧑‍🚒", g:"safe", t:[["08:00", "ตรวจรถดับเพลิงและสายฉีดน้ำ"], ["10:00", "ซ้อมปีนบันไดสูงพร้อมเพื่อน"], ["14:00", "สัญญาณดัง รีบขึ้นรถไปดับไฟ"], ["18:00", "ล้างอุปกรณ์ เตรียมพร้อมออกงานใหม่"]], tool:["🧯", "สายฉีดน้ำดับเพลิง"]},
+ {n:"บุรุษไปรษณีย์", e:"📮", g:"post", t:[["08:00", "คัดแยกจดหมายตามชื่อถนน"], ["09:00", "ขี่รถไปส่งจดหมายทีละบ้าน"], ["13:00", "ให้ผู้รับเซ็นชื่อรับพัสดุ"], ["16:00", "นำพัสดุที่ไม่มีคนรับกลับที่ทำการ"]], tool:["✉️", "กระเป๋าใส่จดหมาย"]},
+ {n:"ช่างตัดผม", e:"💈", g:"beauty", t:[["09:00", "เปิดร้าน ล้างหวีและกรรไกร"], ["10:00", "ตัดผมทรงนักเรียนให้เด็กชาย"], ["13:00", "สระผมให้ลูกค้า"], ["18:00", "กวาดเศษผมบนพื้น แล้วปิดร้าน"]], tool:["💇", "ปัตตาเลี่ยน"]},
+ {n:"นักบิน", e:"🧑‍✈️", g:"fly", t:[["05:00", "อ่านรายงานสภาพอากาศก่อนบิน"], ["06:00", "เดินตรวจรอบเครื่องบิน"], ["07:00", "พาเครื่องบินขึ้นจากสนามบิน"], ["09:00", "ลงจอดที่สนามบินอีกเมือง"]], tool:["🎧", "หูฟังคุยกับหอบังคับการบิน"]}
+];
+JOB.forEach(j => j.t = j.t.map(([h, a]) => [h, nbsp(a)]));
+const hr = s => +s.slice(0, 2) + s.slice(3) / 60;
+const others = (j, k = 3) => shuffle(JOB.filter(x => x.g !== j.g)).slice(0, k);
+const dJ = deckOf();
+const PLAN = {1:"GGGGGG", 2:"GGMMMTMT", 3:"GMTGMTMG"};
+const q_ = k => { const j = dJ(JOB);
+  if (k === "T") return mk(`<span class="big">${j.tool[0]}</span><br>${j.tool[1]}<br><small>เป็นเครื่องมือของอาชีพใด</small>`, j.n, others(j).map(x => x.n), `${j.n}ใช้${j.tool[1]}`, {cols:2});
+  if (k === "M"){ const m = rand(0, 3), oo = others(j).map(x => pick(x.t)[1]); return mk(`วันทำงานของ<b>${j.n}</b> ${j.e}<br>${j.t.map((x, q) => q === m ? `${x[0]} ❓` : `${x[0]} ${x[1]}`).join("<br>")}<br><small>เวลา ${j.t[m][0]} ทำอะไร</small>`, j.t[m][1], oo, `${j.n}: ${j.t[m][0]} ${j.t[m][1]}`, {cols:1}); }
+  return mk(`${j.t.slice(0, 2).map(x => `${x[0]} ${x[1]}`).join("<br>")}<br><small>เป็นวันของอาชีพใด</small>`, j.n, others(j).map(x => x.n), j.t.map(x => `${x[0]} ${x[1]}`).join(" · "), {cols:2}); };
+/* ท้องฟ้าตามเวลา */
+const SKY = h => h < 4.5 ? ["#1B2350", "#3A3F7E", 1] : h < 6.5 ? ["#F59E8B", "#FFD9A1", 0] : h < 16 ? ["#5DB7EE", "#CDEFFF", 0] : h < 18.5 ? ["#F08A54", "#FFD08A", 0] : ["#1B2350", "#3A3F7E", 1];
+KIT.mount({
+  key:"ca4-3-day", title:"หนึ่งวันของคนทำงาน", subtitle:"การงานอาชีพ ป.4 · หน่วยที่ 7 อาชีพในฝัน",
+  heroHTML:"ตั้งแต่ตีสามถึงหัวค่ำ <em>นี่คือวันของใคร</em>", heroDesc:"ดูนาฬิกาและสิ่งที่คนคนหนึ่งทำในแต่ละช่วงเวลา แล้วทายว่าเขาทำอาชีพอะไร ยิ่งใช้เบาะแสน้อย ยิ่งได้คะแนนมาก",
+  bubble:"ตื่นเช้าเท่ากันไหมนะ~", progIcon:"⏰",
+  howto:["อ่านเวลาและกิจกรรมบนเส้นเวลา","ทายอาชีพได้ทุกเมื่อ หรือกดดูเบาะแสเพิ่ม","ด่านกลางและยาก มีเติมช่องว่างและทายเครื่องมือ"],
+  levels:{1:{pill:"6 อาชีพ", color:"var(--green)", desc:"ทายอาชีพจากตารางหนึ่งวัน"}, 2:{pill:"8 ข้อ", color:"var(--blue)", desc:"เพิ่มเติมกิจกรรมที่หายไป และเครื่องมือ"}, 3:{pill:"8 ข้อ", color:"var(--purple)", desc:"เริ่มด้วยเบาะแสเดียว ผสมทุกแบบ"}},
+  classroom:{gen: lv => q_(pick(lv === 1 ? ["G"] : ["G", "M", "T"]))},
+  play(level, ctx){
+    const P = PLAN[level], N = P.length; let i = 0;
+    ctx.stage.innerHTML = `<div class="cw"><div class="cr"><div class="sky"><div class="orb"></div><div class="clk"></div><ol class="tl"></ol></div></div><div class="cr" id="qh"></div></div>`;
+    const $ = s => ctx.stage.querySelector(s), sky = $(".sky"), tl = $(".tl"), host = $("#qh");
+    const setSky = t => { const h = hr(t), c = SKY(h); sky.style.background = `linear-gradient(${c[0]},${c[1]})`; sky.classList.toggle("night", !!c[2]); const x = Math.max(0, Math.min(1, (h - 4) / 16));
+      $(".orb").style.left = `${8 + x * 78}%`; $(".orb").style.top = `${48 - Math.sin(x * Math.PI) * 34}%`; $(".orb").textContent = c[2] ? "🌙" : "☀️"; $(".clk").textContent = `⏰ ${t} น.`; };
+    const row = (x, cls = "") => `<li class="${cls}"><time>${x[0]}</time><span>${x[1]}</span></li>`;
+    const adv = () => { i++; ctx.progress(i, N); next(); };
+    const next = () => { if (i >= N) return ctx.finish({targetSec:[0, 120, 120, 130][level]}); ctx.say(""); const k = P[i], j = dJ(JOB);
+      if (k === "T"){ tl.innerHTML = `<li class="tool"><span class="big">${j.tool[0]}</span><span>${j.tool[1]}</span></li>`; setSky("10:00"); $(".clk").textContent = "🧰 เครื่องมือประจำอาชีพ";
+        const q = mk(`<b>${j.tool[1]}</b> ${j.tool[0]}<br><small>เป็นเครื่องมือของอาชีพใด</small>`, j.n, others(j).map(x => x.n), `${j.n}ใช้${j.tool[1]}`);
+        return KIT.mcq(ctx, host, {label:`ข้อที่ ${i + 1} จาก ${N}`, html:q.html, options:q.options.map(n => `${JOB.find(x => x.n === n).e} ${n}`), answer:q.answer, cols:2, explain:q.explain, hint:"💡 นึกภาพว่าใครถือของชิ้นนี้ทำงาน (เหลืออีก 1 ครั้ง)", onNext:adv}); }
+      if (k === "M"){ const m = rand(0, 3); tl.innerHTML = j.t.map((x, q) => row(q === m ? [x[0], "❓ ❓ ❓"] : x, q === m ? "gap" : "")).join(""); setSky(j.t[m][0]);
+        const q = mk(`วันทำงานของ<b>${j.n}</b> ${j.e}<br><small>เวลา ${j.t[m][0]} น. ทำอะไร</small>`, j.t[m][1], others(j).map(x => x.t[Math.max(0, Math.min(3, m + rand(-1, 1)))][1]), `${j.n}: เวลา ${j.t[m][0]} น. ${j.t[m][1]}`);
+        return KIT.mcq(ctx, host, {label:`ข้อที่ ${i + 1} จาก ${N}`, html:q.html, options:q.options, answer:q.answer, cols:1, explain:q.explain, hint:`💡 ${j.n}ทำงานกับอะไรเป็นหลัก (เหลืออีก 1 ครั้ง)`, onNext:()=>{ tl.querySelector(".gap").outerHTML = row(j.t[m], "show"); ctx.after(500, adv); }}); }
+      /* ทายอาชีพจากเบาะแส */
+      let shown = level === 3 ? 1 : 2, lock = false; const opts = shuffle([j].concat(others(j)));
+      const draw = () => { tl.innerHTML = j.t.map((x, q) => q < shown ? row(x, q === shown - 1 ? "show" : "") : `<li class="hid"><time>??:??</time><span>🔒 เบาะแส</span></li>`).join(""); setSky(j.t[shown - 1][0]);
+        host.querySelector(".more").disabled = shown >= 4; host.querySelector(".pts").textContent = `ทายถูกตอนนี้ได้ ${[0, 100, 100, 80, 60][shown]} คะแนน`; };
+      host.innerHTML = `<div class="qcard"><div class="qlabel">ข้อที่ ${i + 1} จาก ${N}</div><div class="qtext">นี่คือวันของอาชีพใด</div><div class="pts"></div></div><div class="jobs">${opts.map((o, q) => `<button type="button" class="choice jb" data-q="${q}"><span class="je">${o.e}</span>${o.n}</button>`).join("")}</div><div class="row"><button type="button" class="btn more">🔓 ดูเบาะแสเพิ่ม</button></div><div id="nx" class="row"></div>`;
+      host.querySelector(".more").onclick = () => { if (lock || shown >= 4) return; shown++; draw(); };
+      const fin = s => { lock = true; shown = 4; draw(); host.querySelector(".more").disabled = true; ctx.record({q:`เป็นวันของอาชีพใด: ${j.t[0][0]} ${j.t[0][1]}`, a:j.n, score:s}); };
+      host.querySelector(".jobs").onclick = e => { const b = e.target.closest(".jb"); if (!b || lock || b.disabled) return; const o = opts[+b.dataset.q];
+        if (o === j){ b.classList.add("ok"); const p = [0, 100, 100, 80, 60][shown]; fin(p / 100); ctx.correct(p, `${j.e} ${j.n} ถูกต้อง!`); ctx.after(1500, adv); return; }
+        b.disabled = true; b.classList.add("no"); if (shown < 4){ shown++; draw(); return ctx.wrong("ยังไม่ใช่ เปิดเบาะแสให้อีก 1 ข้อ"); }
+        fin(0); ctx.wrong(null); host.querySelectorAll(".jb").forEach((x, q) => { if (opts[q] === j) x.classList.add("ok"); }); ctx.reveal(`📖 นี่คือวันของ${j.n} ${j.e}`);
+        const n = host.querySelector("#nx"); n.innerHTML = `<button type="button" class="btn">ข้อต่อไป ▶</button>`; n.firstChild.onclick = () => { n.innerHTML = ""; adv(); }; };
+      draw(); };
+    ctx.progress(0, N); next();
+  }
+});
+if (location.hostname === "localhost") window.__sc = {gen:q_, kinds:["G", "M", "T"], JOB};
+
+})();
+</script>
+</body>
+</html>
