@@ -8,6 +8,8 @@
 (function(){
   if (window.KRUAU_SHELL) return;
   const d = document, root = d.documentElement;
+  /* data-nozoom (set by shell.py): the game uses pointer positions (drag, aim, draw) -> never zoom it */
+  const noZoom = !!(d.currentScript && d.currentScript.hasAttribute("data-nozoom"));
   const inFrame = window.parent && window.parent !== window;
   const KEY = "kruau-player";
   const store = {
@@ -45,6 +47,7 @@
     const st = $("kStart"), game = $("kGame"), name = $("kName"), lv = $("kLevels");
     if (!st || !game || !name || !lv) return;
     root.classList.add("kx");
+    if (noZoom) root.classList.add("kx-nozoom");
 
     /* sound + fullscreen: in KruAu float at the top right, alone they sit in the game's own top bar */
     const snd = $("kSound"), t = tools(!!snd);
@@ -69,11 +72,15 @@
     box.innerHTML = "<h2>🎯 เลือกด่าน</h2>";
     hero.after(box); box.appendChild(lv);
     const panels = two ? [...two.querySelectorAll(":scope > .panel")] : [];
+    /* kit "เล่นในห้องเรียน" box (duel / team quiz) becomes a third tab instead of pushing the page down */
+    const cls = st.querySelector(":scope > .cls-panel");
+    if (two && cls && panels.length === 2){ two.appendChild(cls); panels.push(cls); }
     let pick = () => {};
-    if (panels.length === 2){
+    if (panels.length >= 2){
+      const names = ["📖 วิธีเล่น", panels.length > 2 ? "🏆 คะแนน" : "🏆 ตารางคะแนน", "🏫 เล่นทั้งห้อง"];
       const tabs = d.createElement("div");
       tabs.className = "kx-tabs"; tabs.setAttribute("role", "tablist");
-      tabs.innerHTML = '<button type="button" role="tab" aria-selected="true">📖 วิธีเล่น</button><button type="button" role="tab" aria-selected="false">🏆 ตารางคะแนน</button>';
+      tabs.innerHTML = panels.map((p, k) => `<button type="button" role="tab" aria-selected="${k === 0}">${names[k]}</button>`).join("");
       two.prepend(tabs);
       pick = i => { [...tabs.children].forEach((b, k) => { b.setAttribute("aria-selected", k === i); panels[k].classList.toggle("kx-off", k !== i); }); };
       tabs.onclick = e => { const b = e.target.closest("button"); if (b) pick([...tabs.children].indexOf(b)); };
@@ -97,6 +104,12 @@
       if (e.source === window.parent && m.type === "kruau:student" && m.nick) showWho(String(m.nick).slice(0, 20));
     });
 
+    /* the game added its own boxes to the start screen (class data, chapter picker...): left column flows, page may scroll */
+    const KNOWN = n => n === hero || n === box || n === two || n.matches(".section-title");
+    const extra = () => st.classList.toggle("kx-extra", [...st.children].some(n => !KNOWN(n)));
+    extra();
+    new MutationObserver(extra).observe(st, {childList:true});
+
     /* back from a game: show the score table */
     let played = false;
     new MutationObserver(() => {
@@ -104,21 +117,37 @@
       else if (played && !st.classList.contains("hidden")){ played = false; pick(1); }
     }).observe(game, {attributes:true, attributeFilter:["class"]});
 
-    /* play screen: scale the game area to the free space (0.7x - 1.7x); too tall even at 0.7x -> it scrolls */
+    /* play screen: scale the game area to the free space (0.85x - 1.7x); too tall even at 0.85x -> 1x and it scrolls */
     const stage = $("kStage");
     let raf = 0;
+    /* height of the column: boxes + their margins (not the auto margins that centre it) + gaps */
+    const colH = kids => kids.reduce((a, k, i) => { const c = getComputedStyle(k);
+      return a + k.getBoundingClientRect().height + (i ? parseFloat(c.marginTop) || 0 : 0) + (i < kids.length - 1 ? parseFloat(c.marginBottom) || 0 : 0); }, 0)
+      + (parseFloat(getComputedStyle(stage).rowGap) || 0) * (kids.length - 1);
     function fit(){
       raf = 0;
       if (game.classList.contains("hidden")) return;
       const kids = [...stage.children].filter(k => k.offsetParent !== null);
       stage.style.setProperty("--kx-fit", 1);
-      /* arena / canvas games use pointer positions: no zoom (the arena fills the screen through CSS) */
+      kids.forEach(k => { if (k.dataset.kxBoard){ k.style.maxWidth = k.style.marginInline = ""; delete k.dataset.kxBoard; } });
       if (!kids.length || stage.querySelector(":scope > .arena, canvas")) return;
-      const gap = parseFloat(getComputedStyle(stage).rowGap) || 0;
-      const h = kids.reduce((a, k) => a + k.getBoundingClientRect().height, 0) + gap * (kids.length - 1);
+      const room = stage.clientHeight - 8;
+      let h = colH(kids);
+      /* a square board (aspect-ratio) taller than the screen: make it as big as the screen height allows */
+      if (h > room){
+        const b = kids.find(k => { const r = getComputedStyle(k).aspectRatio; return r && r !== "auto"; });
+        if (b){
+          const r = b.getBoundingClientRect(), want = room - (h - r.height);
+          if (want >= 220){ b.dataset.kxBoard = 1; b.style.maxWidth = Math.floor(want * r.width / r.height) + "px"; b.style.marginInline = "auto"; h = colH(kids); }
+        }
+      }
+      /* drag / aim / draw games use pointer positions: never zoom them */
+      if (noZoom) return;
       const w = Math.max(...kids.map(k => k.getBoundingClientRect().width));
       if (!h || !w) return;
-      const f = Math.max(.85, Math.min(1.7, (stage.clientHeight - 8) / h, (stage.clientWidth - 8) / w));
+      let f = Math.min(1.7, room / h, Math.max(1, (stage.clientWidth - 24) / w));
+      /* needs less than 0.85x to fit: shrinking would only make text small and it would still scroll -> keep 1x */
+      if (f < .85) f = 1;
       stage.style.setProperty("--kx-fit", f.toFixed(3));
     }
     const refit = () => { if (!raf) raf = requestAnimationFrame(fit); };
@@ -127,6 +156,14 @@
       if (list.some(r => r.target === stage)) return refit();
       if (stage.scrollHeight > stage.clientHeight + 2) refit();
     }).observe(stage, {childList:true, subtree:true});
+    /* pictures loading / boxes opening change the size without a DOM change -> fit again (at most ~8 times a second) */
+    if (window.ResizeObserver){
+      let last = 0;
+      const ro = new ResizeObserver(() => { const t = Date.now(); if (t - last > 120){ last = t; refit(); } });
+      const watch = () => { ro.disconnect(); [...stage.children].forEach(k => ro.observe(k)); };
+      new MutationObserver(watch).observe(stage, {childList:true});
+      watch();
+    }
     new MutationObserver(refit).observe(game, {attributes:true, attributeFilter:["class"]});
     addEventListener("resize", refit);
     d.addEventListener("fullscreenchange", refit);

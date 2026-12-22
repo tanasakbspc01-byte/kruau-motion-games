@@ -1,0 +1,87 @@
+/* ---------- KruAu shell v1: one top bar, start screen that fits without scrolling, game area that fits the screen, fullscreen ----------
+   Applied on top of each game's own kit.css (colours, fonts and characters of the game stay the same).
+   html.kx = kit game with the shell • html.kx-frame = opened inside the KruAu page (KruAu shows the title bar) */
+
+/* tool buttons (sound, fullscreen) */
+.kx-tools{display:flex;gap:8px;align-items:center}
+.kx-tools button{width:44px;height:44px;border-radius:14px;border:2px solid var(--line,#E8D9C8);background:var(--card,#fff);color:var(--ink,#3A2E28);font-size:20px;line-height:1;cursor:pointer;box-shadow:0 3px 0 var(--line,#E8D9C8);display:grid;place-items:center;padding:0}
+.kx-tools button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line,#E8D9C8)}
+.kx-tools button:focus-visible{outline:3px solid #86B6F0;outline-offset:2px}
+.kx-tools .kx-fs svg{width:22px;height:22px}
+.kx-tools.kx-float{position:fixed;top:10px;right:12px;z-index:20}
+
+/* ---- kit games ---- */
+html.kx #kSound{display:none}
+html.kx-frame .topbar{display:none}
+html.kx body{min-height:100vh;min-height:100dvh}
+
+/* start screen: left = intro + name + levels, right = how to play / scores */
+html.kx #kStart{max-width:1180px;box-sizing:border-box;height:calc(100dvh - var(--kx-top,0px));padding:14px 18px;
+  display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,1fr);grid-template-rows:auto minmax(0,1fr);gap:14px 18px}
+html.kx-frame #kStart{padding-right:76px}
+html.kx #kStart.hidden{display:none}
+html.kx #kStart>.hero{grid-column:1;grid-row:1;grid-template-columns:auto 1fr;padding:14px 18px;gap:14px;border-radius:24px;align-items:center}
+html.kx #kStart .hero-cat{width:84px;height:84px}
+html.kx #kStart .hero h1{font-size:clamp(1.15rem,1.6vw,1.45rem);margin:0;line-height:1.35}
+html.kx #kStart .hero p{margin:2px 0 0;font-size:.98rem;line-height:1.45}
+html.kx #kStart .bubble{display:none}
+html.kx #kStart .name-row{margin-top:10px}
+html.kx #kStart .name-row[hidden],html.kx .kx-who[hidden]{display:none}
+html.kx .kx-who{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;font-weight:600;color:var(--ink-soft)}
+html.kx .kx-who b{background:var(--card);color:var(--ink);border-radius:999px;padding:7px 16px;font-size:1.15rem;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html.kx .kx-who button{border:2px solid var(--card);background:rgba(255,255,255,.55);border-radius:999px;padding:6px 14px;min-height:40px;font:inherit;font-weight:600;color:var(--ink-soft);cursor:pointer}
+html.kx .kx-who button:hover{background:var(--card)}
+html.kx #kStart>.section-title{display:none}
+html.kx .kx-levels{grid-column:1;grid-row:2;display:flex;flex-direction:column;gap:8px;min-height:0}
+html.kx .kx-levels>h2{font-size:1.15rem;margin:0}
+html.kx .kx-levels .levels{grid-template-columns:1fr;gap:10px;overflow:auto;min-height:0;padding:2px 2px 8px}
+html.kx .kx-levels .level{flex-direction:row;align-items:center;gap:14px;padding:12px 16px}
+html.kx .kx-levels .lv-top{flex:0 0 190px;display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+html.kx .kx-levels .lv-desc{flex:1;min-width:0}
+html.kx .kx-levels .lv-best{flex:0 0 auto;font-size:.85rem;text-align:right}
+html.kx #kStart>.two-col{grid-column:2;grid-row:1/3;display:flex;flex-direction:column;gap:0;min-height:0;background:var(--card);border-radius:22px;border:2px dashed var(--line);overflow:hidden}
+html.kx #kStart>.two-col>.panel{border:0;border-radius:0;flex:1;overflow:auto;min-height:0;background:transparent}
+html.kx #kStart>.two-col>.panel.kx-off{display:none}
+html.kx #kStart>.two-col>.howto>.section-title,html.kx #kStart>.two-col .lb-head>.section-title,html.kx #kStart>.two-col>.cls-panel>.section-title{display:none}
+html.kx #kStart>.two-col>.cls-panel{margin:0}
+html.kx #kStart>.two-col>.cls-panel .cls-btns{grid-template-columns:1fr}
+html.kx .kx-tabs{display:flex;gap:6px;padding:10px 10px 0}
+html.kx .kx-tabs button{flex:1;border:0;border-radius:14px;padding:9px 6px;min-height:42px;font:inherit;font-weight:700;background:var(--paper);color:var(--ink-soft);cursor:pointer;white-space:nowrap}
+html.kx .kx-tabs button[aria-selected="true"]{background:#FFE3C2;color:var(--ink)}
+
+/* start screen with the game's own extra boxes: left column flows in page order, right panel stays beside it */
+html.kx #kStart.kx-extra{height:auto;min-height:calc(100dvh - var(--kx-top,0px));grid-template-rows:none;grid-auto-rows:auto;align-content:start}
+html.kx #kStart.kx-extra>*{grid-column:1;grid-row:auto}
+html.kx #kStart.kx-extra>.two-col{grid-column:2;grid-row:1/span 30;align-self:start;position:sticky;top:12px;max-height:calc(100dvh - var(--kx-top,0px) - 24px)}
+html.kx #kStart.kx-extra .kx-levels .levels{overflow:visible}
+
+/* play screen: one HUD row, the game area takes the rest of the screen */
+html.kx #kGame:not(.hidden){height:calc(100dvh - var(--kx-top,0px));box-sizing:border-box;max-width:none;padding:10px 14px;gap:8px;display:flex;flex-direction:column}
+html.kx-frame #kGame .hud{padding-right:106px}
+html.kx #kGame .hud{flex-wrap:nowrap}
+html.kx #kGame .say{flex:none}
+html.kx #kStage{flex:1;min-height:0;max-width:none;overflow:auto;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:14px;
+  box-sizing:border-box;padding-inline:max(12px,calc((100% - 820px * var(--kx-fit,1)) / 2))}
+/* centre vertically without clipping the top when it is taller than the screen */
+html.kx #kStage>:first-child{margin-top:auto}
+html.kx #kStage>:last-child{margin-bottom:auto}
+/* children keep their own width (a game's fixed-size grid stays its size); the column is 820px, scaled with the content */
+html.kx #kStage>*{zoom:var(--kx-fit,1);flex:none;box-sizing:border-box}
+html.kx #kStage:has(>.arena){padding-inline:max(12px,calc((100% - 1280px) / 2))}
+html.kx #kStage:has(>.arena)>*{zoom:1}
+html.kx-nozoom #kStage>*{zoom:1}
+html.kx #kStage>.arena{flex:1 1 0;height:auto;min-height:300px;max-width:1280px;margin:0 auto}
+
+/* narrow or short screens (phone, iPad portrait): back to one column that scrolls */
+@media (max-width:899px),(max-height:520px){
+  html.kx #kStart{height:auto;display:flex;flex-direction:column;padding-right:18px}
+  html.kx-frame #kStart{padding-top:64px}
+  html.kx #kStart>.two-col{min-height:320px}
+  html.kx #kStart.kx-extra>.two-col{position:static;max-height:none}
+  html.kx .kx-levels .level{flex-direction:column;align-items:stretch;gap:6px}
+  html.kx .kx-levels .lv-top{flex:none;flex-direction:row;justify-content:space-between;align-items:center}
+  html.kx .kx-levels .lv-best{text-align:left}
+  html.kx #kGame .hud{flex-wrap:wrap}
+  html.kx-frame #kGame .hud{padding-right:0;padding-top:54px}
+}
+@media (max-width:560px){html.kx #kStart .hero-cat{width:64px;height:64px}}

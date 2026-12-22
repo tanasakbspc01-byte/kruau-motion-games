@@ -8,10 +8,13 @@
   และ <script src="kruau-shell.js"></script> ต่อจาก <script src="kit.js"> (เกมนอกชุด kit: ก่อน </body>)
 - บันทึก sha ต้นฉบับของ index.html ใน games.json ช่อง upstream (เหมือน bridge.py)
 
-ใช้: python3 tools/shell.py f-stroop fm-dots   (ใส่ให้เกมที่ระบุ)
+- เกมที่ใช้ตำแหน่งเมาส์/นิ้ว (ลาก เล็ง วาด) ได้ data-nozoom: ไม่ขยายด้วย zoom (ตำแหน่งที่กดจะเพี้ยน) แต่ได้หน้าตาใหม่อย่างอื่นครบ
+
+ใช้: python3 tools/shell.py --kit            (ใส่ให้เกมชุด kit ทุกเกม + อัปเดตเกมที่ใส่แล้ว)
+     python3 tools/shell.py f-stroop fm-dots   (ใส่ให้เกมที่ระบุ)
      python3 tools/shell.py                    (อัปเดตไฟล์ shell ในเกมที่ใส่ไว้แล้วเป็นรุ่นปัจจุบัน)
 """
-import json, os, sys
+import json, os, re, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from bridge import note_upstream  # noqa: E402
@@ -20,7 +23,19 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 TOOLS = os.path.join(ROOT, 'tools')
 LINK = '<link rel="stylesheet" href="kruau-shell.css">'
 TAG = '<script src="kruau-shell.js"></script>'
+TAG_NOZOOM = '<script src="kruau-shell.js" data-nozoom></script>'
+TAG_RE = re.compile(r'<script src="kruau-shell\.js"[^>]*></script>')
 KIT_TAG = '<script src="kit.js"></script>'
+# เกมที่ใช้ตำแหน่งเมาส์/นิ้ว (ลาก เล็ง วาด): ห้ามขยายด้วย zoom เพราะตำแหน่งที่กดจะเพี้ยน → ใส่ data-nozoom
+POINTER = re.compile(r'getBoundingClientRect|elementFromPoint|clientX|clientY|offsetX|pageX|pointermove|mousemove|touchmove')
+
+
+def uses_pointer(gdir):
+    for n in os.listdir(gdir):
+        if n.endswith(('.js', '.html')) and n != 'kit.js' and not n.startswith('kruau-'):
+            if POINTER.search(read(os.path.join(gdir, n))):
+                return True
+    return False
 
 
 def read(p):
@@ -41,9 +56,14 @@ def main(folders):
     book = json.load(open(path, encoding='utf-8'))
     by_folder = {v['folder']: v for v in book['games'].values()}
     gdirs = os.path.join(ROOT, 'games')
-    if not folders:
-        folders = [f for f in sorted(os.listdir(gdirs))
-                   if os.path.isfile(os.path.join(gdirs, f, 'index.html')) and TAG in read(os.path.join(gdirs, f, 'index.html'))]
+    kit = '--kit' in folders
+    folders = [f for f in folders if f != '--kit']
+    if kit:
+        folders += [f for f in sorted(os.listdir(gdirs)) if f not in folders and os.path.isfile(os.path.join(gdirs, f, 'kit.js'))
+                    and 'K.mount' in read(os.path.join(gdirs, f, 'kit.js'))]
+    if not folders or kit:
+        folders += [f for f in sorted(os.listdir(gdirs)) if f not in folders
+                    and os.path.isfile(os.path.join(gdirs, f, 'index.html')) and TAG_RE.search(read(os.path.join(gdirs, f, 'index.html')))]
     done, warn, book_changed = [], [], False
     for folder in folders:
         gdir = os.path.join(gdirs, folder)
@@ -66,15 +86,18 @@ def main(folders):
                 warn.append('%s/index.html ไม่มี </head>' % folder)
                 continue
             new = new[:i] + LINK + '\n' + new[i:]
-        if TAG not in new:
+        tag = TAG_NOZOOM if uses_pointer(gdir) else TAG
+        if TAG_RE.search(new) and tag not in new:
+            new = TAG_RE.sub(tag, new, 1)
+        if tag not in new:
             if KIT_TAG in new:
-                new = new.replace(KIT_TAG, KIT_TAG + '\n' + TAG, 1)
+                new = new.replace(KIT_TAG, KIT_TAG + '\n' + tag, 1)
             else:
                 i = new.rfind('</body>')
                 if i < 0:
                     warn.append('%s/index.html ไม่มี </body>' % folder)
                     continue
-                new = new[:i] + TAG + new[i:]
+                new = new[:i] + tag + new[i:]
         if new != html:
             g = by_folder.get(folder)
             before = json.dumps(g, sort_keys=True) if g else ''
