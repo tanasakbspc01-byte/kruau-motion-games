@@ -4,7 +4,7 @@
 
 ## 1. เป้าหมายของโปรเจกต์
 **KruAu** คือเว็บห้องเรียนของครู สำหรับนักเรียน ป.1–6 รวมเกม สื่อการสอน แบบทดสอบ และธนาคารแต้ม
-งานแบ่งเป็น 2 repo:
+งานแบ่งเป็น 2 repo (+ repo เครื่องมือทดสอบ `KruAu_dev` ดูข้อ 3):
 
 | repo | คืออะไร | ขึ้นเว็บอย่างไร |
 |---|---|---|
@@ -48,8 +48,15 @@
 | `แม่แบบเกม-claude-ai.md` | กติกาให้ผู้ใช้วางในคำสั่งโปรเจกต์ claude.ai เพื่อสร้างเกมใหม่ให้เข้ากับหน้าตาใหม่ |
 | `media/` | สื่อการสอน (ไม่ผ่าน games.json) • `lib/kit.js` kit ของ `p4-bubbles-cam`, `p5-runner-tilt` |
 
-### นอก repo (สำคัญ — ดูข้อ 6)
-- `/home/user/KruAu_dev/` — เครื่องมือทดสอบ: `build.py` (ประกอบเว็บ + ตรวจกติกา Apps Script), `gas_mock.js`, ชุดทดสอบ `test*.js`, `audit_shell.js` (ตรวจหน้าตาใหม่ทุกเกม), `fit_some.js`, `shell_frame.html` (จำลองกรอบ KruAu)
+### เครื่องมือทดสอบ — repo ส่วนตัว `tanasakbspc01-byte/KruAu_dev` (private)
+อยู่ที่ `/home/user/KruAu_dev/` (สคริปต์อ้าง path นี้ตรง ๆ ต้องสะกด `KruAu_dev` ตัวใหญ่-เล็กตามนี้)
+- `build.py` — ประกอบเว็บหลัก + ตรวจกติกา Apps Script (`//`, `/* */`, `</script`, ป้ายเวอร์ชัน = `EXPECTED_FILES`, global ซ้ำ) → `out/preview.html`
+- `gas_mock.js` + `seed.py` — จำลอง Apps Script/ชีตในเบราว์เซอร์ (ข้อมูลสังเคราะห์ รหัสหลังบ้านจำลอง `kruau1234` = ค่าเริ่มต้นตอนติดตั้ง)
+- `test*.js` — ชุดทดสอบ Playwright รายเวอร์ชัน/ฟีเจอร์ (หน้าแรก, แต้ม, ห้องแต่งตัว, ภารกิจ, bridge เกม ฯลฯ)
+- `test_shell.js` (4 เกมนำร่อง), `audit_shell.js` (ตรวจหน้าตาใหม่ทุกเกม), `fit_some.js` (ดูความพอดีจอรายเกม),
+  `shell_frame.html` / `shell_frame_old.html` (จำลองกรอบ KruAu แบบใหม่/เก่า)
+- `out/` และ `shots/` ไม่อยู่ใน git (สร้างใหม่ตอนรัน) • วิธีใช้ละเอียดใน `README.md` ของ repo นั้น
+- ห้ามย้ายไฟล์ทดสอบเข้า `game-kruau` / `kruau-motion-games`
 - `/home/claude/ac/` (`kitpage.py`, `build_ac.py`, `build_hs.py`, `build_wk.py`, `build_ar.py`) และ `/home/claude/ws/` — ตัวสร้างสื่อการสอน (อ้างใน CLAUDE.md ของ repo เกม)
 
 ## 4. สิ่งที่เสร็จแล้ว (ล่าสุด)
@@ -69,10 +76,12 @@
 - [ ] ยังไม่ใส่หน้าตาใหม่: ห้องแต่งตัว (`games/closet`), `p4-bubbles-cam`, `p5-runner-tilt` (ใช้ `lib/kit.js`)
 - [ ] เกม `rv4/5/6-ask-class` (เครื่องมือครู สุ่มถาม) ไม่ใช้หน้าเริ่มของ kit จึงไม่ได้หน้าตาใหม่ (มีปุ่มเต็มจอของตัวเองแล้ว)
 - [ ] branch `game-shell` ทั้ง 2 repo merge แล้ว — ผู้ใช้ลบเองบน GitHub ได้
+- [x] เครื่องมือทดสอบขึ้น GitHub แล้ว: repo ส่วนตัว `KruAu_dev` (ข้อ 3, 7)
 
 ## 6. บั๊กและข้อจำกัดที่รู้
-- **`/home/user/KruAu_dev/` ไม่อยู่ใน GitHub** (ไม่ใช่ git repo, 27MB) ถ้าแชตใหม่ได้เครื่องใหม่ ชุดทดสอบ/`build.py`/`audit_shell.js` จะหายไป และ `/home/claude/ac`, `/home/claude/ws` ไม่มีในเครื่องนี้แล้ว
-  → ถ้าไม่มี ให้ทดสอบด้วย Playwright ตรง ๆ และแจ้งผู้ใช้
+- แชตใหม่ที่ไม่ได้แนบ repo `KruAu_dev` จะไม่มีเครื่องมือทดสอบ → ทำตามข้อ 7 "เตรียมเครื่องมือทดสอบ" ก่อนทดสอบ
+  (ถ้าแนบผ่านระบบ อาจถูก clone ไปที่ `/home/user/kruau_dev` ตัวเล็ก — ต้องให้อยู่ที่ `/home/user/KruAu_dev` ดูข้อ 7)
+- ตัวสร้างสื่อการสอน `/home/claude/ac`, `/home/claude/ws` (อ้างใน CLAUDE.md ของ repo เกม) ไม่มีในเครื่องแล้วและไม่อยู่ใน GitHub
 - ที่จอ 1366 ในกรอบ KruAu ยังมี ~106 เกมที่หน้าเล่นต้องเลื่อนนิดหน่อย (เนื้อหาสูงเกิน ย่อต่ำกว่า 0.85 แล้วตัวหนังสือเล็กเกิน) เช่น `frog` (สระบัวใหญ่), `q-sudoku`, `wk-dream-job` (~60–150px), `g6-3-sew`, `tm4-3-timetable` — โหมดเต็มจอส่วนใหญ่พอดี
 - `rv*-random-box` หน้าเริ่มเลื่อนได้ 30–90px (ปุ่มด่านยังเห็นครบ)
 - `1_Main.gs` `APP_VERSION` = 2.19.0 ต่างจาก `js_Core` 2.24.0 — **ตั้งใจ** (แก้ 1_Main เฉพาะรอบที่แก้ไฟล์นั้น)
@@ -81,6 +90,17 @@
 - `http.server` ที่รันเบื้องหลังตายระหว่างคำสั่ง → เปิดใหม่ด้วย `nohup` ก่อนรันทดสอบ
 
 ## 7. วิธีรันโปรเจกต์
+
+### เตรียมเครื่องมือทดสอบ (ครั้งแรกในเครื่องใหม่)
+ถ้ายังไม่มี `/home/user/KruAu_dev` ให้แนบ repo `tanasakbspc01-byte/KruAu_dev` เข้า session (`add_repo`) แล้ววางให้ตรง path:
+```bash
+cd /home/user && git clone https://github.com/tanasakbspc01-byte/KruAu_dev.git KruAu_dev
+```
+ถ้าระบบ clone ไว้ที่ `/home/user/kruau_dev` (ตัวเล็ก) แล้ว ให้ย้ายชื่อแทนการ clone ซ้ำ:
+```bash
+mv /home/user/kruau_dev /home/user/KruAu_dev
+```
+แก้เครื่องมือแล้ว commit + push `main` ของ repo นี้ได้ตรง ๆ (ไม่ต้อง PR) • ตรวจรหัสผ่าน/API key ก่อน push ทุกครั้ง
 
 ### เว็บหลัก (game-kruau)
 ```bash
