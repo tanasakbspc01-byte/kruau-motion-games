@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2.4 วงกลมคนที่ไว้ใจ · แนะแนว ป.4</title>
+<meta name="claude:search" content="เกมวงกลมคนที่ไว้ใจ แนะแนว ป.4 บทที่ 2 อารมณ์ของฉัน หัวข้อ 2.4 เล่าให้คนที่ไว้ใจฟัง แยกคนที่ไว้ใจได้ และเลือกว่าปัญหาแต่ละเรื่องควรเล่าให้ใครฟัง Trusted circle game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css">
+<style>
+.cw{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
+.cr{display:grid;gap:12px;min-width:0;align-content:start}
+@media (min-width:900px) and (max-height:900px){.cw{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)}}
+/* ธีม: แสงอาทิตย์อุ่น ๆ · ส้มทอง */
+:root{--paper:#FFF7E8;--line:#F5DDB0;--orange:#F29E38;--orange-deep:#D9801A;--ink:#40301A;--ink-soft:#80694A}
+body{background-color:#FFF7E8;background-image:repeating-radial-gradient(circle at 50% -20%,rgba(242,158,56,.07) 0 30px,transparent 30px 60px)}
+.topbar{background:rgba(255,247,232,.95);border-bottom:2px solid #F5DDB0}
+.hero{background:linear-gradient(120deg,#FFC861,#FFA86B 55%,#FF8E8E);color:#fff;box-shadow:0 6px 0 #E58C42}.hero p{color:#FFF8EE}.hero h1 em{color:#fff;text-decoration:underline wavy #FFF2B0}.hero .bubble{color:var(--ink)}
+.ring{position:relative;width:min(100%,380px);aspect-ratio:1;margin:0 auto}
+.r3,.r2,.r1{position:absolute;border-radius:50%;inset:0;margin:auto}
+.r3{background:#FFE7B8;border:4px dashed #F2B25C}.r2{width:64%;height:64%;background:#FFD27F;border:4px solid #F29E38}.r1{width:30%;height:30%;background:#fff;border:4px solid #D9801A;display:grid;place-items:center;text-align:center;font-weight:700;font-size:1.05rem;line-height:1.2}.r1 span{font-size:1rem}
+.tok{position:absolute;inset:0}.pt{position:absolute;transform:translate(-50%,-50%);font-size:clamp(1.8rem,5vw,2.4rem);animation:pin .5s}@keyframes pin{from{transform:translate(-50%,-50%) scale(2);opacity:0}}
+.outz{display:flex;gap:10px;align-items:center;background:#EEE6DA;border:3px dashed #B9A68A;border-radius:18px;padding:8px 12px;min-height:56px}.outz b{white-space:nowrap;color:#80694A}.ot{display:flex;flex-wrap:wrap;gap:4px;font-size:1.7rem;filter:grayscale(.6)}
+.pe{font-size:3.2rem}
+@media (min-width:900px) and (max-height:900px){.ring{width:min(100%,calc(100vh - 360px))}}
+@media (prefers-reduced-motion:reduce){.pt{animation:none}}
+
+</style>
+<link rel="stylesheet" href="kruau-shell.css">
+</head>
+<body>
+<script src="kit.js"></script>
+<script src="kruau-shell.js"></script>
+<script>
+(function(){
+const {rand, pick, shuffle, gcd} = KIT;
+const uniq4 = (right, cands) => { const o = [right]; for (const c of cands) if (o.length < 4 && c != null && c !== "" && !o.includes(c)) o.push(c); return shuffle(o); };
+/* ---------- ใช้ร่วมกัน: การงานอาชีพ ป.4 ---------- */
+const mk = (html, right, cands, explain, o = {}) => { const op = uniq4(right, cands); return Object.assign({html, options:op, answer:op.indexOf(right), explain}, o); };
+const deckOf = () => { let d = []; return src => { if (!d.length) d = shuffle(src.slice()); return d.pop(); }; };
+const nbsp = s => s.replace(/(\d) (?=[ก-๙])/g, "$1\u00a0");
+/* คน: [อีโมจิ, ชื่อ, ไว้ใจได้ไหม, เหตุผล] */
+const PPL = [["👨‍👩‍👧", "พ่อแม่หรือผู้ปกครอง", 1, "เป็นคนที่ดูแลเราใกล้ชิดที่สุด"], ["🧑‍🏫", "ครูประจำชั้น", 1, "ครูดูแลและช่วยเหลือนักเรียนทุกคน"], ["👩‍⚕️", "ครูพยาบาลของโรงเรียน", 1, "ดูแลเมื่อเราเจ็บป่วยที่โรงเรียน"], ["👵", "ปู่ย่าตายายที่ดูแลเรา", 1, "เป็นผู้ใหญ่ในบ้านที่รักและดูแลเรา"], ["🧑‍💼", "ครูแนะแนว", 1, "ช่วยรับฟังเรื่องไม่สบายใจของนักเรียน"], ["👮", "ตำรวจ เมื่อเราหลงทางหรือมีอันตราย", 1, "มีหน้าที่ช่วยเหลือประชาชน"],
+  ["🎮", "คนที่คุยในเกมออนไลน์ ไม่เคยเจอตัวจริง", 0, "เราไม่รู้ว่าเขาเป็นใครจริง ๆ"], ["🚗", "คนแปลกหน้าที่ชวนขึ้นรถ", 0, "ไม่ไปกับคนแปลกหน้า ต้องปฏิเสธแล้วรีบบอกผู้ใหญ่"], ["🤫", "ผู้ใหญ่ที่บอกให้เก็บความลับไม่ให้พ่อแม่รู้", 0, "ผู้ใหญ่ที่ดีจะไม่ขอให้เราปิดบังพ่อแม่"], ["📢", "เพื่อนที่ชอบเอาเรื่องของคนอื่นไปเล่าต่อ", 0, "เรื่องของเราอาจถูกนำไปเล่าต่อ"], ["👤", "บัญชีแปลก ๆ ที่ส่งข้อความมาหา", 0, "ไม่รู้ว่าเป็นใคร ไม่ควรเล่าเรื่องส่วนตัว"]].map(a => [a[0], nbsp(a[1]), a[2], a[3]]);
+/* ปัญหา → คนที่ควรเล่าให้ฟัง (ตัวลวงเป็นทางที่ไม่ดี) */
+const BADW = ["🎮 เล่าให้คนในเกมออนไลน์ฟัง", "🤐 เก็บไว้คนเดียว ไม่บอกใคร", "📱 โพสต์ระบายลงโซเชียล", "👤 เล่าให้บัญชีแปลก ๆ ที่ทักมา"];
+const PROB = [["รุ่นพี่ขู่เอาเงินค่าขนมทุกวัน", "🧑‍🏫 ครูประจำชั้น", "ครูช่วยดูแลและหยุดการข่มขู่ได้"], ["ปวดท้องมากระหว่างเรียน", "👩‍⚕️ ครูพยาบาลของโรงเรียน", "ครูพยาบาลดูแลอาการเจ็บป่วยที่โรงเรียน"], ["ไม่สบายใจ เพราะพ่อแม่ทะเลาะกัน", "🧑‍💼 ครูแนะแนว หรือครูที่เราไว้ใจ", "ครูช่วยรับฟังและหาทางช่วยเหลือได้"], ["มีคนในเกมขอรูป และบอกว่าห้ามบอกพ่อแม่", "👨‍👩‍👧 พ่อแม่หรือผู้ปกครอง", "ความลับแบบนี้ต้องบอกพ่อแม่ทันที"], ["เรียนตามเพื่อนไม่ทัน จนเครียด", "🧑‍🏫 ครูประจำวิชา", "ครูช่วยอธิบายและหาวิธีเรียนให้เหมาะกับเรา"], ["หลงทางกับพ่อแม่ในห้างสรรพสินค้า", "🛎️ พนักงานที่จุดประชาสัมพันธ์", "พนักงานประกาศตามหาพ่อแม่ให้ได้"], ["เห็นเพื่อนถูกรังแกในห้องน้ำ", "🧑‍🏫 ครูเวรที่อยู่ใกล้ที่สุด", "บอกครูเร็วที่สุด เพื่อนจะได้รับความช่วยเหลือ"], ["ฝันร้ายบ่อย ๆ จนกลัวการนอน", "👨‍👩‍👧 พ่อแม่หรือผู้ปกครอง", "พ่อแม่ช่วยปลอบและดูแลเราได้"]].map(a => [nbsp(a[0]), a[1], a[2]]);
+const EXTRA = [mk("เล่าให้ผู้ใหญ่คนแรกฟังแล้ว แต่เขาไม่ว่างฟัง ควรทำอย่างไร", "เล่าให้ผู้ใหญ่ที่ไว้ใจคนอื่น จนกว่าจะมีคนช่วย", ["เลิกเล่า แล้วเก็บไว้คนเดียว", "ไปเล่าให้คนในเกมออนไลน์ฟังแทน", "โกรธแล้วไม่คุยกับผู้ใหญ่อีก"], "อย่ายอมแพ้ ผู้ใหญ่ที่ไว้ใจได้มีหลายคน", {cols:1}), mk("ทำไมเราจึงควรเล่าเรื่องไม่สบายใจให้คนที่ไว้ใจฟัง", "ใจจะเบาลง และมีคนช่วยหาทางแก้", ["จะได้มีคนช่วยไปแก้แค้นให้", "จะได้ไม่ต้องทำการบ้าน", "เพื่อให้ทุกคนรู้เรื่องของเรา"], "การเล่าให้คนที่ไว้ใจฟัง ช่วยให้เราไม่ต้องแบกปัญหาคนเดียว", {cols:1})];
+const dP = deckOf(), dQ = deckOf(), dX = deckOf();
+const qP = () => { const p = dP(PPL); return Object.assign({html:`<span class="pe">${p[0]}</span><br><b>${p[1]}</b><br><small>อยู่ในวงคนที่ไว้ใจ เล่าเรื่องไม่สบายใจได้ไหม</small>`, options:["💛 ไว้ใจได้", "🚫 ไม่ควรเล่าให้ฟัง"], answer:p[2] ? 0 : 1, explain:p[3], cols:2}, {pp:p}); };
+const qQ = () => { const q = dQ(PROB); return Object.assign(mk(`<b>${q[0]}</b><br><small>ควรเล่าให้ใครฟัง</small>`, q[1], shuffle(BADW).slice(0, 3), q[2], {cols:1}), {who:q[1]}); };
+const PLAN = {1:"PPPPPPPP", 2:"QQQQQQPP", 3:"QPQXQPQX"};
+KIT.mount({
+  key:"gd4-24-trust", title:"2.4 วงกลมคนที่ไว้ใจ", subtitle:"แนะแนว ป.4 · บทที่ 2 อารมณ์ของฉัน",
+  heroHTML:"ใครอยู่ใน <em>วงกลมของฉัน</em>", heroDesc:"เวลาไม่สบายใจ เราไม่ต้องเก็บไว้คนเดียว ช่วยกันเลือกว่าใครอยู่ในวงคนที่ไว้ใจได้ และเรื่องแต่ละเรื่องควรเล่าให้ใครฟัง",
+  bubble:"เราไม่ได้อยู่คนเดียวนะ~", progIcon:"💛",
+  howto:["อ่านชื่อคน แล้วเลือกว่าไว้ใจได้หรือไม่","คนที่ไว้ใจได้จะเข้าไปอยู่ในวงกลม","ด่าน 2–3 เลือกว่าปัญหานี้ควรเล่าให้ใครฟัง"],
+  levels:{1:{pill:"8 ข้อ", color:"var(--green)", desc:"ใครไว้ใจได้ ใครไม่ควรเล่าให้ฟัง"}, 2:{pill:"8 ข้อ", color:"var(--blue)", desc:"ปัญหานี้ ควรเล่าให้ใครฟัง"}, 3:{pill:"8 ข้อ", color:"var(--purple)", desc:"ผสมทุกแบบ และถ้าไม่มีใครฟังล่ะ"}},
+  classroom:{gen: lv => lv === 1 ? qP() : pick([qP, qQ, qQ])()},
+  play(level, ctx){
+    const P = PLAN[level], N = P.length; let i = 0, ins = 0, outs = 0;
+    ctx.stage.innerHTML = `<div class="cw"><div class="cr"><div class="ring"><div class="r3"></div><div class="r2"></div><div class="r1"><span>🙂<br>ฉัน</span></div><div class="tok"></div></div><div class="outz"><b>นอกวง</b><div class="ot"></div></div></div><div class="cr" id="qh"></div></div>`;
+    const $ = s => ctx.stage.querySelector(s), host = $("#qh");
+    const put = (e, inside) => { if (inside){ const a = ins * 47 * Math.PI / 180 - Math.PI / 2, r = 34 + (ins % 2) * 9; ins++; $(".tok").insertAdjacentHTML("beforeend", `<span class="pt" style="left:${50 + r * Math.cos(a)}%;top:${50 + r * Math.sin(a)}%">${e}</span>`); } else { outs++; $(".ot").insertAdjacentHTML("beforeend", `<span class="po">${e}</span>`); } };
+    const adv = () => { i++; ctx.progress(i, N); next(); };
+    const next = () => { if (i >= N) return ctx.finish({targetSec:[0, 70, 100, 110][level]}); ctx.say(""); const k = P[i], q = k === "P" ? qP() : k === "Q" ? qQ() : dX(EXTRA);
+      KIT.mcq(ctx, host, {label:`ข้อที่ ${i + 1} จาก ${N}`, html:q.html, options:q.options, answer:q.answer, cols:q.cols, explain:q.explain, hint:"💡 คนที่ไว้ใจได้ คือคนที่ดูแลเราและอยากให้เราปลอดภัย (เหลืออีก 1 ครั้ง)", onNext:adv});
+      host.querySelector(".choices").addEventListener("click", () => { if (!host.querySelector(".choice.right, .choice.show") || host.dataset.done == i) return; host.dataset.done = i;
+        if (q.pp) put(q.pp[0], q.pp[2]); else if (q.who) put(q.who.split(" ")[0], 1); }); };
+    ctx.progress(0, N); next();
+  }
+});
+if (location.hostname === "localhost") window.__sc = {gen:k => k === "P" ? qP() : qQ(), kinds:["P", "Q"]};
+
+})();
+</script>
+</body>
+</html>

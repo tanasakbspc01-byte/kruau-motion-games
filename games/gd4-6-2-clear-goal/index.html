@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6.2 เป้าหมายต้องชัด · แนะแนว ป.4</title>
+<meta name="claude:search" content="เกมเป้าหมายต้องชัด แนะแนว ป.4 บทที่ 6 ฝันและเป้าหมาย หัวข้อ 6.2 ตั้งเป้าหมายเล็ก ๆ ที่ทำได้จริง เลือกเป้าหมายที่บอกชัดว่าทำอะไร เท่าไร เมื่อไร และทำได้จริง ยิงธนูเข้าเป้า Clear goal archery game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css">
+<style>
+.cw{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
+.cr{display:grid;gap:12px;min-width:0;align-content:start}
+@media (min-width:900px) and (max-height:900px){.cw{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)}}
+/* ธีม: สนามยิงธนู · เขียวหญ้ากับเป้าแดงขาว */
+:root{--paper:#EFF6EC;--line:#D3E5CC;--orange:#2D7D5A;--orange-deep:#1E5E42;--ink:#1F2E26;--ink-soft:#5A6E62}
+body{background-color:#EFF6EC;background-image:repeating-linear-gradient(90deg,rgba(45,125,90,.06) 0 40px,transparent 40px 80px)}
+.topbar{background:rgba(239,246,236,.96);border-bottom:2px solid #D3E5CC}
+.hero{background:linear-gradient(180deg,#9ED7F5 0 60%,#6FBF62 60%);box-shadow:0 6px 0 #4E9452}.hero h1 em{color:#C0392B}
+.range{display:grid;justify-items:center;gap:12px;background:linear-gradient(#CFEBFB 0 55%,#8BCB79 55%);border-radius:26px;padding:18px;border:3px solid #fff}
+.tgt{position:relative;width:min(70%,230px);aspect-ratio:1;border-radius:50%;background:#fff;border:6px solid #6E4520;box-shadow:0 10px 0 #6E4520}
+.tgt i{position:absolute;inset:0;margin:auto;border-radius:50%}.tgt i:nth-child(1){width:90%;height:90%;background:#E74C3C}.tgt i:nth-child(2){width:68%;height:68%;background:#fff}.tgt i:nth-child(3){width:46%;height:46%;background:#E74C3C}.tgt i:nth-child(4){width:22%;height:22%;background:#F5C518}
+.arw{position:absolute;left:50%;top:50%;font-size:3rem;color:#1F2E26;transform:translate(160%,-160%) rotate(-10deg);opacity:0;transition:transform .45s,opacity .2s}
+.arw.hit{opacity:1;transform:translate(-30%,-80%) rotate(-10deg)}.arw.edge{opacity:1;transform:translate(10%,-140%) rotate(-10deg)}.arw.miss{opacity:1;transform:translate(150%,-40%) rotate(30deg)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.chips span{background:rgba(255,255,255,.7);border:3px dashed #5A6E62;border-radius:999px;padding:4px 12px;font-weight:700;color:#5A6E62}.chips span.on{background:#fff;border-style:solid;border-color:#2D7D5A;color:#1E5E42}
+@media (prefers-reduced-motion:reduce){.arw{transition:none}}
+
+</style>
+<link rel="stylesheet" href="kruau-shell.css">
+</head>
+<body>
+<script src="kit.js"></script>
+<script src="kruau-shell.js"></script>
+<script>
+(function(){
+const {rand, pick, shuffle, gcd} = KIT;
+const uniq4 = (right, cands) => { const o = [right]; for (const c of cands) if (o.length < 4 && c != null && c !== "" && !o.includes(c)) o.push(c); return shuffle(o); };
+/* ---------- ใช้ร่วมกัน: การงานอาชีพ ป.4 ---------- */
+const mk = (html, right, cands, explain, o = {}) => { const op = uniq4(right, cands); return Object.assign({html, options:op, answer:op.indexOf(right), explain}, o); };
+const deckOf = () => { let d = []; return src => { if (!d.length) d = shuffle(src.slice()); return d.pop(); }; };
+const nbsp = s => s.replace(/(\d) (?=[ก-๙])/g, "$1\u00a0");
+/* ความถนัด 8 ด้าน (ใช้ในเกม 1.1 และ 1.2) */
+const TAL = {
+ lang:{n:"ภาษา", e:"📖", c:"#E8794B", a:["อ่านนิทาน", "เขียนเรื่องสั้น", "เล่าเรื่องให้เพื่อนฟัง", "เล่นเกมทายคำ"]},
+ math:{n:"ตัวเลขและเหตุผล", e:"🔢", c:"#4C8BD9", a:["เล่นเกมซูโดกุ", "แข่งคิดเลขเร็ว", "ทดลองวิทยาศาสตร์", "แก้ปริศนาตรรกะ"]},
+ art:{n:"ภาพและศิลปะ", e:"🎨", c:"#D9589C", a:["วาดรูประบายสี", "ปั้นดินน้ำมัน", "ออกแบบแต่งห้อง", "ถ่ายรูปวิว"]},
+ body:{n:"ร่างกายและกีฬา", e:"⚽", c:"#3FA267", a:["เตะฟุตบอล", "เต้นตามเพลง", "ว่ายน้ำ", "ปีนเครื่องเล่นในสนาม"]},
+ music:{n:"ดนตรีและจังหวะ", e:"🎵", c:"#9B6BD9", a:["ร้องเพลง", "ตีกลอง", "จำทำนองเพลงได้เร็ว", "แต่งเพลงสั้น ๆ"]},
+ people:{n:"เข้าใจผู้คน", e:"🤝", c:"#E0A11F", a:["เป็นหัวหน้ากลุ่ม", "ช่วยเพื่อนคืนดีกัน", "ทำงานเป็นทีม", "ชวนเพื่อนใหม่คุย"]},
+ self:{n:"เข้าใจตัวเอง", e:"🪞", c:"#5AA9A6", a:["เขียนบันทึกประจำวัน", "ตั้งเป้าหมายให้ตัวเอง", "นั่งคิดคนเดียวเงียบ ๆ", "ทบทวนว่าวันนี้ทำอะไรได้ดี"]},
+ nature:{n:"ธรรมชาติ", e:"🌿", c:"#7BA83A", a:["ปลูกต้นไม้", "เลี้ยงสัตว์", "ดูนกและแมลง", "เก็บใบไม้แปลก ๆ"]}
+};
+const TK = Object.keys(TAL), ACTS = TK.flatMap(k => TAL[k].a.map(a => ({a, k})));
+const AIC = {"อ่านนิทาน":"📚", "เขียนเรื่องสั้น":"✍️", "เล่าเรื่องให้เพื่อนฟัง":"🗣️", "เล่นเกมทายคำ":"🔤", "เล่นเกมซูโดกุ":"🧩", "แข่งคิดเลขเร็ว":"➗", "ทดลองวิทยาศาสตร์":"🧪", "แก้ปริศนาตรรกะ":"🧠", "วาดรูประบายสี":"🖍️", "ปั้นดินน้ำมัน":"🧱", "ออกแบบแต่งห้อง":"🛋️", "ถ่ายรูปวิว":"📷", "เตะฟุตบอล":"⚽", "เต้นตามเพลง":"💃", "ว่ายน้ำ":"🏊", "ปีนเครื่องเล่นในสนาม":"🧗", "ร้องเพลง":"🎤", "ตีกลอง":"🥁", "จำทำนองเพลงได้เร็ว":"🎶", "แต่งเพลงสั้น ๆ":"🎼", "เป็นหัวหน้ากลุ่ม":"🚩", "ช่วยเพื่อนคืนดีกัน":"🤝", "ทำงานเป็นทีม":"👫", "ชวนเพื่อนใหม่คุย":"💬", "เขียนบันทึกประจำวัน":"📔", "ตั้งเป้าหมายให้ตัวเอง":"🎯", "นั่งคิดคนเดียวเงียบ ๆ":"🧘", "ทบทวนว่าวันนี้ทำอะไรได้ดี":"🌟", "ปลูกต้นไม้":"🌱", "เลี้ยงสัตว์":"🐶", "ดูนกและแมลง":"🦋", "เก็บใบไม้แปลก ๆ":"🍂"};
+const qTal = () => { const x = pick(ACTS); return mk(`${AIC[x.a]} <b>${x.a}</b><br><small>เป็นความถนัดด้านใด</small>`, `${TAL[x.k].e} ${TAL[x.k].n}`, shuffle(TK.filter(k => k !== x.k)).slice(0, 3).map(k => `${TAL[k].e} ${TAL[k].n}`), `${x.a} เป็นความถนัดด้าน${TAL[x.k].n}`, {cols:2}); };
+/* [เป้าลอย ๆ, เป้าชัด, ทำอะไร, เท่าไร, เมื่อไร, [เป้าทำไม่ได้จริง]] */
+const GL = [["อยากเก่งคณิต", "ฝึกโจทย์คณิตวันละ 5 ข้อ ทุกวันจนถึงวันสอบ", "ฝึกโจทย์คณิต", "วันละ 5 ข้อ", "ทุกวันจนถึงวันสอบ", "ฝึกโจทย์คณิตวันละ 500 ข้อ ทุกวัน"], ["อยากอ่านหนังสือเยอะ ๆ", "อ่านนิทานสัปดาห์ละ 1 เล่ม ตลอดเดือนนี้", "อ่านนิทาน", "สัปดาห์ละ 1 เล่ม", "ตลอดเดือนนี้", "อ่านหนังสือให้จบ 50 เล่มภายในพรุ่งนี้"], ["อยากแข็งแรง", "กระโดดเชือกวันละ 100 ครั้ง ทุกเย็นหลังเลิกเรียน", "กระโดดเชือก", "วันละ 100 ครั้ง", "ทุกเย็นหลังเลิกเรียน", "วิ่งวันละ 50 กิโลเมตร ทุกวัน"], ["อยากมีเงินเก็บ", "หยอดกระปุกวันละ 5 บาท ให้ได้ 150 บาทในเดือนนี้", "หยอดกระปุก", "วันละ 5 บาท", "ภายในเดือนนี้", "เก็บเงินให้ได้ 1 ล้านบาทในเดือนนี้"], ["อยากให้ห้องสะอาด", "เก็บที่นอนและโต๊ะทุกเช้า ก่อนไปโรงเรียน", "เก็บที่นอนและโต๊ะ", "ทุกเช้า", "ก่อนไปโรงเรียน", "ทำความสะอาดทั้งบ้านวันละ 10 รอบ"], ["อยากพูดอังกฤษเก่ง", "ท่องศัพท์วันละ 3 คำ ตลอดภาคเรียนนี้", "ท่องศัพท์", "วันละ 3 คำ", "ตลอดภาคเรียนนี้", "ท่องศัพท์ให้ได้ทั้งพจนานุกรมในสัปดาห์นี้"], ["อยากวาดรูปเก่ง", "วาดรูปวันละ 1 รูป เป็นเวลา 2 สัปดาห์", "วาดรูป", "วันละ 1 รูป", "2 สัปดาห์", "วาดรูปให้สวยเท่าศิลปินดังภายใน 1 วัน"], ["อยากนอนเร็วขึ้น", "เข้านอนก่อน 3 ทุ่มทุกคืน ตลอดสัปดาห์นี้", "เข้านอน", "ก่อน 3 ทุ่ม", "ทุกคืนสัปดาห์นี้", "ไม่นอนดึกอีกเลยตลอดชีวิต"]].map(a => a.map(x => typeof x === "string" ? nbsp(x) : x));
+const VAG = ["จะพยายามให้มากขึ้นกว่าเดิมเรื่อย ๆ ไปเลย", "จะตั้งใจทำให้ดีที่สุดเท่าที่จะทำได้ในสักวัน", "จะค่อย ๆ ลองไปเรื่อย ๆ แล้วแต่โอกาส", "สักวันหนึ่งข้างหน้าคงจะทำได้เองแน่นอน"];
+const dG = deckOf();
+const qA = () => { const g = dG(GL), vg = `${g[0]} ${pick(VAG)}`, o = shuffle([g[1], vg]); return Object.assign({html:`เป้าหมายข้อใด<b>ชัดเจนกว่า</b>`, options:o, answer:o.indexOf(g[1]), explain:`เป้าหมายชัดบอก ทำอะไร (${g[2]}) เท่าไร (${g[3]}) เมื่อไร (${g[4]})`, cols:1}, {g}); };
+const qB = () => { const g = dG(GL); return Object.assign(mk(`เปลี่ยนเป้าหมาย “<b>${g[0]}</b>” ให้ชัดและทำได้จริง`, g[1], [g[5], `${g[0]} ${pick(VAG)}`, pick(GL.filter(x => x !== g))[5]], `บอกชัดว่าทำอะไร เท่าไร เมื่อไร และทำได้จริง`, {cols:1}), {g}); };
+const qC = () => { const g = dG(GL), o = shuffle([g[1], g[5]]); return Object.assign({html:`เป้าหมายข้อใด<b>ทำได้จริง</b>สำหรับเด็ก ป.4`, options:o, answer:o.indexOf(g[1]), explain:`“${g[5]}” ยากเกินจริง เป้าหมายที่ดีต้องท้าทายแต่ทำได้`, cols:1}, {g}); };
+const PLAN = {1:"AAAAAA", 2:"AABABBAB", 3:"ACBACBCB"};
+KIT.mount({
+  key:"gd4-62-goal", title:"6.2 เป้าหมายต้องชัด", subtitle:"แนะแนว ป.4 · บทที่ 6 ฝันและเป้าหมาย",
+  heroHTML:"เล็งให้ตรง <em>เป้าหมายต้องชัด</em>", heroDesc:"เป้าหมายที่ดีบอกชัดว่า ทำอะไร เท่าไร เมื่อไร และทำได้จริง เลือกเป้าหมายที่ดีกว่าเพื่อยิงธนูเข้ากลางเป้า",
+  bubble:"เล็ง… ปล่อย!", progIcon:"🎯",
+  howto:["อ่านเป้าหมายทุกข้อ","เลือกข้อที่บอกชัด ทำอะไร เท่าไร เมื่อไร","ด่าน 3 ต้องเป็นเป้าที่ทำได้จริงด้วย"],
+  levels:{1:{pill:"6 ข้อ", color:"var(--green)", desc:"เป้าลอย ๆ หรือ เป้าชัด"}, 2:{pill:"8 ข้อ", color:"var(--blue)", desc:"เปลี่ยนเป้าลอย ๆ ให้ชัด"}, 3:{pill:"8 ข้อ", color:"var(--purple)", desc:"ชัด และทำได้จริง"}},
+  classroom:{gen: lv => ({1:qA, 2:qB, 3:qC})[lv]()},
+  play(level, ctx){
+    const P = PLAN[level], N = P.length; let i = 0;
+    ctx.stage.innerHTML = `<div class="cw"><div class="cr"><div class="range"><div class="tgt"><i></i><i></i><i></i><i></i><b class="arw">➶</b></div><div class="chips"><span class="ch1">ทำอะไร</span><span class="ch2">เท่าไร</span><span class="ch3">เมื่อไร</span></div></div></div><div class="cr" id="qh"></div></div>`;
+    const $ = s => ctx.stage.querySelector(s), host = $("#qh"), arw = $(".arw");
+    const next = () => { if (i >= N) return ctx.finish({targetSec:[0, 60, 80, 100][level]}); ctx.say(""); const q = ({A:qA, B:qB, C:qC})[P[i]](), g = q.g; arw.className = "arw"; ["ทำอะไร", "เท่าไร", "เมื่อไร"].forEach((t, k) => { const c = $(`.ch${k + 1}`); c.textContent = t; c.classList.remove("on"); });
+      KIT.mcq(ctx, host, {label:`ข้อที่ ${i + 1} จาก ${N}`, html:q.html, options:q.options, answer:q.answer, cols:1, explain:q.explain, hint:"💡 เป้าหมายข้อไหนวัดได้ว่าทำสำเร็จแล้ว (เหลืออีก 1 ครั้ง)", onNext:() => { i++; ctx.progress(i, N); next(); }});
+      host.querySelector(".choices").addEventListener("click", e => { const b = e.target.closest(".choice"); if (!b) return;
+        if (b.classList.contains("right") || host.querySelector(".choice.show")){ if (arw.classList.contains("hit")) return; arw.className = `arw ${b.classList.contains("right") ? "hit" : "edge"}`; [g[2], g[3], g[4]].forEach((t, k) => { const c = $(`.ch${k + 1}`); const my = i; ctx.after(300 + k * 250, () => { if (my !== i) return; c.textContent = `✓ ${t}`; c.classList.add("on"); }); }); }
+        else if (b.classList.contains("wrong")){ arw.className = "arw miss"; ctx.after(600, () => { if (arw.classList.contains("miss")) arw.className = "arw"; }); } }); };
+    ctx.progress(0, N); next();
+  }
+});
+if (location.hostname === "localhost") window.__sc = {gen:k => ({A:qA, B:qB, C:qC})[k](), kinds:["A", "B", "C"]};
+
+})();
+</script>
+</body>
+</html>

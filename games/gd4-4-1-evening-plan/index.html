@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4.1 ตารางเย็นนี้ · แนะแนว ป.4</title>
+<meta name="claude:search" content="เกมจัดตารางเย็นนี้ แนะแนว ป.4 บทที่ 4 เรียนเก่งด้วยนิสัยดี หัวข้อ 4.1 จัดเวลาและตารางทำการบ้าน วางกิจกรรมลงช่วงเวลาให้ถูกกติกา ทำการบ้านก่อนเล่น เข้านอนตรงเวลา Evening schedule puzzle.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css">
+<style>
+.cw{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
+.cr{display:grid;gap:12px;min-width:0;align-content:start}
+@media (min-width:900px) and (max-height:900px){.cw{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)}}
+/* ธีม: ท้องฟ้ายามเย็น · ส้มม่วง */
+:root{--paper:#FFF1E6;--line:#F6D8C2;--orange:#F2784B;--orange-deep:#D45A2E;--ink:#3B2A35;--ink-soft:#7C6370}
+body{background-color:#FFF1E6;background-image:linear-gradient(180deg,#FFD9B8 0%,#FFF1E6 30%,#EFE3FA 100%);background-attachment:fixed}
+.topbar{background:rgba(255,241,230,.95);border-bottom:2px solid #F6D8C2}
+.hero{background:linear-gradient(180deg,#FF9A62,#F76D84 55%,#8E6FD8);color:#fff;box-shadow:0 6px 0 #6E52B8}.hero p{color:#FFF3EC}.hero h1 em{color:#FFE27A}.hero .bubble{color:var(--ink)}
+.tline{position:relative;display:grid;gap:8px;background:#fff;border-radius:24px;padding:14px;border:3px solid #F6D8C2;box-shadow:0 8px 20px rgba(120,70,60,.1)}
+.tline.good{border-color:#4DBB7F;box-shadow:0 0 0 5px #CFF1DC}
+.sun{font-weight:700;color:#D45A2E}
+.slot{display:grid;grid-template-columns:76px 1fr;gap:10px;align-items:center;text-align:left;border:3px dashed #E9C9B4;background:#FFF8F2;border-radius:14px;padding:8px 10px;font-weight:600;font-size:1.08rem;min-height:52px;color:var(--ink)}
+.slot time{font-weight:700;background:#3B2A35;color:#fff;border-radius:8px;padding:3px 0;text-align:center;font-variant-numeric:tabular-nums}
+.slot.full{border-style:solid;border-color:#F2784B;background:#FFE6D8}.slot.fx{border-style:solid;border-color:#B9A8D9;background:#EFE8FB;opacity:1}.slot.bin{border-color:#9AA0A8;background:#EEF0F2}.slot.bin time{background:#6B727C}
+.slot span{min-width:0}
+.rules{margin:6px 0 0;padding-left:0;list-style:none;display:grid;gap:6px;text-align:left;font-size:1.05rem;font-weight:600}
+.rules li::before{content:"▫️ "}.rules li.ok{color:#23874F}.rules li.ok::before{content:"✅ "}.rules li.no{color:#C0392B}.rules li.no::before{content:"❌ "}
+.deck{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cardx{border:3px solid #F2784B;background:#fff;border-radius:14px;padding:10px;font-weight:700;font-size:1.05rem;line-height:1.35;color:var(--ink);box-shadow:0 4px 0 #F6D8C2}
+.cardx.sel{background:#F2784B;color:#fff;transform:translateY(-3px)}.cardx.used{opacity:.35;box-shadow:none}
+@media (max-width:640px){.slot{grid-template-columns:62px 1fr;font-size:1rem}}
+
+</style>
+<link rel="stylesheet" href="kruau-shell.css">
+</head>
+<body>
+<script src="kit.js"></script>
+<script src="kruau-shell.js"></script>
+<script>
+(function(){
+const {rand, pick, shuffle, gcd} = KIT;
+const uniq4 = (right, cands) => { const o = [right]; for (const c of cands) if (o.length < 4 && c != null && c !== "" && !o.includes(c)) o.push(c); return shuffle(o); };
+/* ---------- ใช้ร่วมกัน: การงานอาชีพ ป.4 ---------- */
+const mk = (html, right, cands, explain, o = {}) => { const op = uniq4(right, cands); return Object.assign({html, options:op, answer:op.indexOf(right), explain}, o); };
+const deckOf = () => { let d = []; return src => { if (!d.length) d = shuffle(src.slice()); return d.pop(); }; };
+const nbsp = s => s.replace(/(\d) (?=[ก-๙])/g, "$1\u00a0");
+/* แต่ละโจทย์: s = ช่วงเวลา (fx = กิจกรรมที่ล็อกไว้), c = การ์ดให้วาง, bin = การ์ดที่ไม่ควรใส่ในตาราง, r = กติกา */
+const IC = {"ทำการบ้าน":"📝", "เล่นเกม":"🎮", "กินข้าวเย็น":"🍚", "เข้านอน":"😴", "ช่วยแม่กวาดบ้าน":"🧹", "อาบน้ำ":"🛁", "ดูการ์ตูน":"📺", "อ่านหนังสือสอบ":"📖", "เตะบอลกับเพื่อน":"⚽", "เตรียมกระเป๋า":"🎒", "เรียนว่ายน้ำ":"🏊", "รดน้ำต้นไม้":"🪴", "เล่นมือถือบนเตียงถึงเที่ยงคืน":"📱", "เล่นเกมโดยไม่ทำการบ้าน":"🕹️"};
+const B = (a, b) => p => p(a) >= 0 && p(b) >= 0 && p(a) < p(b), AT = (a, k) => p => p(a) === k, LAST = a => p => p(a) === p.n - 1, OUT = a => p => p(a) === -1;
+const PZ = {1:[
+ {s:["16:00", "17:00", "18:00", "20:30"], c:["ทำการบ้าน", "เล่นเกม", "กินข้าวเย็น", "เข้านอน"], r:[["ทำการบ้านก่อนเล่นเกม", B("ทำการบ้าน", "เล่นเกม")], ["กินข้าวเย็นพร้อมครอบครัว 18:00", AT("กินข้าวเย็น", 2)], ["เข้านอนเป็นอย่างสุดท้าย", LAST("เข้านอน")]]},
+ {s:["16:00", "17:00", "18:00", "20:30"], c:["ช่วยแม่กวาดบ้าน", "ทำการบ้าน", "กินข้าวเย็น", "เข้านอน"], r:[["ถึงบ้านแล้วทำการบ้านทันที (16:00)", AT("ทำการบ้าน", 0)], ["กินข้าวเย็น 18:00", AT("กินข้าวเย็น", 2)], ["เข้านอนเป็นอย่างสุดท้าย", LAST("เข้านอน")]]},
+ {s:["16:00", "17:00", "19:00", "20:30"], c:["อาบน้ำ", "ดูการ์ตูน", "อ่านหนังสือสอบ", "เข้านอน"], r:[["อ่านหนังสือสอบก่อนดูการ์ตูน", B("อ่านหนังสือสอบ", "ดูการ์ตูน")], ["อาบน้ำหลังดูการ์ตูน ตัวจะสะอาดก่อนนอน", B("ดูการ์ตูน", "อาบน้ำ")], ["เข้านอนเป็นอย่างสุดท้าย", LAST("เข้านอน")]]}],
+2:[
+ {s:["16:00", "17:00", "18:00", "19:00", "20:00", "20:30"], fx:{5:"เข้านอน"}, c:["ทำการบ้าน", "เตะบอลกับเพื่อน", "กินข้าวเย็น", "อาบน้ำ", "เตรียมกระเป๋า"], r:[["ทำการบ้านก่อนเตะบอล", B("ทำการบ้าน", "เตะบอลกับเพื่อน")], ["กินข้าวเย็น 18:00", AT("กินข้าวเย็น", 2)], ["อาบน้ำหลังเตะบอล", B("เตะบอลกับเพื่อน", "อาบน้ำ")], ["เตรียมกระเป๋าเป็นอย่างสุดท้ายก่อนนอน", AT("เตรียมกระเป๋า", 4)]]},
+ {s:["16:00", "17:00", "18:00", "19:00", "20:00", "20:30"], fx:{5:"เข้านอน"}, c:["รดน้ำต้นไม้", "ทำการบ้าน", "กินข้าวเย็น", "ดูการ์ตูน", "อาบน้ำ"], r:[["รดน้ำต้นไม้ตอนแดดอ่อน 17:00", AT("รดน้ำต้นไม้", 1)], ["ทำการบ้านก่อนดูการ์ตูน", B("ทำการบ้าน", "ดูการ์ตูน")], ["กินข้าวเย็น 18:00", AT("กินข้าวเย็น", 2)], ["อาบน้ำเป็นอย่างสุดท้ายก่อนนอน", AT("อาบน้ำ", 4)]]}],
+3:[
+ {s:["16:00", "17:00", "18:00", "19:00", "20:00", "21:00"], fx:{1:"เรียนว่ายน้ำ", 5:"เข้านอน"}, c:["ทำการบ้าน", "กินข้าวเย็น", "อาบน้ำ", "เตรียมกระเป๋า"], bin:["เล่นมือถือบนเตียงถึงเที่ยงคืน"], r:[["ทำการบ้านก่อนไปเรียนว่ายน้ำ", B("ทำการบ้าน", "เรียนว่ายน้ำ")], ["อาบน้ำทันทีหลังว่ายน้ำ (18:00)", AT("อาบน้ำ", 2)], ["กินข้าวเย็นหลังอาบน้ำ", B("อาบน้ำ", "กินข้าวเย็น")], ["ไม่ใส่กิจกรรมที่ทำให้นอนดึก", OUT("เล่นมือถือบนเตียงถึงเที่ยงคืน")]]},
+ {s:["16:00", "17:00", "18:00", "19:00", "20:00", "21:00"], fx:{2:"กินข้าวเย็น", 5:"เข้านอน"}, c:["อ่านหนังสือสอบ", "ช่วยแม่กวาดบ้าน", "อาบน้ำ", "เล่นเกม"], bin:["เล่นเกมโดยไม่ทำการบ้าน"], r:[["อ่านหนังสือสอบก่อนเล่นเกม", B("อ่านหนังสือสอบ", "เล่นเกม")], ["ช่วยแม่กวาดบ้านก่อนกินข้าว", B("ช่วยแม่กวาดบ้าน", "กินข้าวเย็น")], ["อาบน้ำเป็นอย่างสุดท้ายก่อนนอน", AT("อาบน้ำ", 4)], ["ไม่ใส่กิจกรรมที่ทิ้งหน้าที่", OUT("เล่นเกมโดยไม่ทำการบ้าน")]]}]};
+const q_ = () => pick([mk("ควรทำการบ้านเมื่อไร จึงจะดีที่สุด", "ทำให้เสร็จก่อน แล้วค่อยเล่น", ["เล่นให้เต็มที่ก่อน แล้วค่อยทำตอนดึก", "ตื่นเช้ามารีบทำก่อนเข้าแถว", "รอให้เพื่อนส่งมาให้ดูก่อน"], "ทำหน้าที่ให้เสร็จก่อน จะเล่นได้สบายใจ", {cols:1}), mk("เด็ก ป.4 ควรนอนหลับให้ได้คืนละประมาณกี่ชั่วโมง", "9–11 ชั่วโมง", ["4–5 ชั่วโมง", "6 ชั่วโมงก็พอ", "นอนกี่ชั่วโมงก็ได้"], "เด็กวัยเรียนควรนอนประมาณ 9–11 ชั่วโมง ร่างกายและสมองจะพร้อมเรียน", {cols:2}), mk("ทำไมเราจึงควรจัดตารางเวลา", "จะได้มีเวลาทั้งทำงาน เล่น และพักผ่อน", ["จะได้เล่นได้นานที่สุด", "จะได้ไม่ต้องทำการบ้าน", "เพราะครูสั่งเท่านั้น"], "ตารางเวลาช่วยให้ทำครบทุกอย่างโดยไม่รีบ", {cols:1})]);
+KIT.mount({
+  key:"gd4-41-sched", title:"4.1 ตารางเย็นนี้", subtitle:"แนะแนว ป.4 · บทที่ 4 เรียนเก่งด้วยนิสัยดี",
+  heroHTML:"เลิกเรียนแล้ว <em>เย็นนี้ทำอะไรก่อนดี</em>", heroDesc:"แตะการ์ดกิจกรรม แล้วแตะช่องเวลาเพื่อวาง จัดให้ถูกทุกกติกา จากนั้นกดตรวจตาราง ด่านยากมีการ์ดที่ไม่ควรใส่ในตาราง ต้องทิ้งลงถังด้วย",
+  bubble:"เย็นนี้มีหลายอย่างต้องทำ~", progIcon:"⏰",
+  howto:["อ่านกติกาของวันนี้","แตะการ์ด แล้วแตะช่องเวลาที่จะวาง (แตะซ้ำเพื่อเอาออก)","วางครบแล้วกด “ตรวจตาราง”"],
+  levels:{1:{pill:"3 วัน", color:"var(--green)", desc:"4 ช่วงเวลา 3 กติกา"}, 2:{pill:"2 วัน", color:"var(--blue)", desc:"6 ช่วงเวลา 4 กติกา"}, 3:{pill:"2 วัน", color:"var(--purple)", desc:"มีการ์ดที่ต้องทิ้ง"}},
+  classroom:{gen:q_},
+  play(level, ctx){
+    const L = PZ[level], N = L.length; let i = 0;
+    ctx.stage.innerHTML = `<div class="cw"><div class="cr"><div class="tline"></div></div><div class="cr" id="qh"></div></div>`;
+    const $ = s => ctx.stage.querySelector(s), host = $("#qh"), tl = $(".tline");
+    const next = () => { if (i >= N) return ctx.finish({targetSec:[0, 120, 150, 180][level]}); ctx.say(""); const z = L[i], fx = z.fx || {}, place = {}, cards = shuffle(z.c.concat(z.bin || [])); let sel = null, tries = 0, lock = false;
+      const pos = Object.assign(c => { for (const k in place) if (place[k] === c) return k === "bin" ? -1 : +k; for (const k in fx) if (fx[k] === c) return +k; return z.bin && z.bin.includes(c) && !Object.values(place).includes(c) ? -2 : -3; }, {n:z.s.length});
+      const draw = () => { tl.innerHTML = `<div class="sun">🌇 เย็นวันที่ ${i + 1}</div>` + z.s.map((t, k) => `<button type="button" class="slot ${fx[k] ? "fx" : place[k] ? "full" : ""}" data-k="${k}" ${fx[k] ? "disabled" : ""}><time>${t}</time><span>${fx[k] ? `${IC[fx[k]]} ${fx[k]} 🔒` : place[k] ? `${IC[place[k]]} ${place[k]}` : "แตะเพื่อวางการ์ด"}</span></button>`).join("") + (z.bin ? `<button type="button" class="slot bin" data-k="bin"><time>🗑️</time><span>${place.bin ? `${IC[place.bin]} ${place.bin}` : "ไม่ใส่ในตาราง"}</span></button>` : "");
+        const used = Object.values(place); host.querySelector(".deck").innerHTML = cards.map(c => `<button type="button" class="cardx ${used.includes(c) ? "used" : ""} ${sel === c ? "sel" : ""}" data-c="${c}" ${used.includes(c) ? "disabled" : ""}>${IC[c]} ${c}</button>`).join(""); };
+      host.innerHTML = `<div class="qcard"><div class="qlabel">วันที่ ${i + 1} จาก ${N} · กติกาของวันนี้</div><ul class="rules">${z.r.map(r => `<li>${r[0]}</li>`).join("")}</ul></div><div class="deck"></div><div id="nx" class="row"><button type="button" class="btn chk">✔ ตรวจตาราง</button></div>`;
+      host.querySelector(".deck").onclick = e => { const b = e.target.closest(".cardx"); if (!b || b.disabled || lock) return; sel = sel === b.dataset.c ? null : b.dataset.c; draw(); };
+      tl.onclick = e => { const b = e.target.closest(".slot"); if (!b || b.disabled || lock) return; const k = b.dataset.k; if (place[k] && !sel){ delete place[k]; draw(); return; } if (!sel) return ctx.say("แตะการ์ดก่อน แล้วค่อยแตะช่องเวลา");
+        if (k === "bin" && !(z.bin)) return; place[k] = sel; sel = null; draw(); };
+      host.querySelector(".chk").onclick = () => { if (lock) return; const need = z.s.length - Object.keys(fx).length + (z.bin ? 1 : 0); if (Object.keys(place).length < need) return ctx.say(`ยังวางไม่ครบ อีก ${need - Object.keys(place).length} ช่อง`);
+        const res = z.r.map(r => r[1](pos)); host.querySelectorAll(".rules li").forEach((li, k) => li.className = res[k] ? "ok" : "no"); tries++;
+        if (res.every(Boolean)){ lock = true; tl.classList.add("good"); const s = tries === 1 ? 1 : tries === 2 ? .5 : 0; ctx.record({q:`จัดตารางเย็นวันที่ ${i + 1}`, a:z.r.map(r => r[0]).join(" · "), score:s}); ctx.correct(Math.round(s * 100), "ตารางเยี่ยม ทำครบ ได้พัก ได้นอนตรงเวลา"); i++; ctx.progress(i, N);
+          host.querySelector("#nx").innerHTML = `<button type="button" class="btn">ไปวันต่อไป ▶</button>`; host.querySelector("#nx .btn").onclick = e => { e.target.disabled = true; tl.classList.remove("good"); next(); }; return; }
+        ctx.wrong(`กติกาที่มีกากบาทยังไม่ผ่าน ลองสลับการ์ดใหม่${tries >= 2 ? " (ตอนนี้ได้คะแนนน้อยลงแล้ว)" : ""}`); };
+      draw(); };
+    ctx.progress(0, N); next();
+  }
+});
+if (location.hostname === "localhost") window.__sc = {gen:q_, kinds:["Q"], PZ};
+
+})();
+</script>
+</body>
+</html>

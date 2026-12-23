@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6.4 สมุดดาวรายสัปดาห์ · แนะแนว ป.4</title>
+<meta name="claude:search" content="เกมสมุดดาวรายสัปดาห์ แนะแนว ป.4 บทที่ 6 ฝันและเป้าหมาย หัวข้อ 6.4 ติดตามผลและให้กำลังใจตัวเอง อ่านตารางดาวทั้งสัปดาห์ นับดาว หาวันที่พลาด และเลือกคำพูดให้กำลังใจตัวเอง Habit tracker reading game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css">
+<style>
+.cw{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
+.cr{display:grid;gap:12px;min-width:0;align-content:start}
+@media (min-width:900px) and (max-height:900px){.cw{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)}}
+/* ธีม: สมุดดาว · กระดาษกริดฟ้ากับดาวทอง */
+:root{--paper:#F3F7FF;--line:#D6E2F7;--orange:#E6A100;--orange-deep:#BF8400;--ink:#1F2A44;--ink-soft:#5B6782}
+body{background-color:#F3F7FF;background-image:linear-gradient(#DDE7FA 1px,transparent 1px),linear-gradient(90deg,#DDE7FA 1px,transparent 1px);background-size:26px 26px}
+.topbar{background:rgba(243,247,255,.96);border-bottom:3px solid #E6A100}
+.hero{background:#1F2A44;color:#fff;box-shadow:0 6px 0 #E6A100;background-image:radial-gradient(#FFE27A 1.4px,transparent 1.5px);background-size:34px 34px}.hero p{color:#DCE4F5}.hero h1 em{color:#FFD24D}.hero .bubble{color:var(--ink)}
+.nbk{background:#fff;border:3px solid #1F2A44;border-radius:6px 22px 22px 6px;border-left:16px solid #E6A100;padding:12px;box-shadow:6px 6px 0 #D6E2F7}
+.nh{font-weight:700;font-size:1.15rem;margin-bottom:8px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.nh small{color:#5B6782}
+.tb2{overflow-x:auto}.tb2 table{width:100%;border-collapse:collapse;font-size:1rem}
+.tb2 th,.tb2 td{border:2px solid #D6E2F7;padding:6px 2px;text-align:center}.tb2 th{background:#F3F7FF}.tb2 .hn{text-align:left;padding:6px 8px;white-space:normal;min-width:110px;font-size:.92rem}
+.tb2 td{font-size:1.3rem}.tb2 .sm{font-weight:700;color:#BF8400;font-size:1.1rem}
+@media (max-width:640px){.tb2 td{font-size:1rem;padding:4px 0}.tb2 .hn{min-width:80px;font-size:.8rem}}
+
+</style>
+<link rel="stylesheet" href="kruau-shell.css">
+</head>
+<body>
+<script src="kit.js"></script>
+<script src="kruau-shell.js"></script>
+<script>
+(function(){
+const {rand, pick, shuffle, gcd} = KIT;
+const uniq4 = (right, cands) => { const o = [right]; for (const c of cands) if (o.length < 4 && c != null && c !== "" && !o.includes(c)) o.push(c); return shuffle(o); };
+/* ---------- ใช้ร่วมกัน: การงานอาชีพ ป.4 ---------- */
+const mk = (html, right, cands, explain, o = {}) => { const op = uniq4(right, cands); return Object.assign({html, options:op, answer:op.indexOf(right), explain}, o); };
+const deckOf = () => { let d = []; return src => { if (!d.length) d = shuffle(src.slice()); return d.pop(); }; };
+const nbsp = s => s.replace(/(\d) (?=[ก-๙])/g, "$1\u00a0");
+/* ความถนัด 8 ด้าน (ใช้ในเกม 1.1 และ 1.2) */
+const TAL = {
+ lang:{n:"ภาษา", e:"📖", c:"#E8794B", a:["อ่านนิทาน", "เขียนเรื่องสั้น", "เล่าเรื่องให้เพื่อนฟัง", "เล่นเกมทายคำ"]},
+ math:{n:"ตัวเลขและเหตุผล", e:"🔢", c:"#4C8BD9", a:["เล่นเกมซูโดกุ", "แข่งคิดเลขเร็ว", "ทดลองวิทยาศาสตร์", "แก้ปริศนาตรรกะ"]},
+ art:{n:"ภาพและศิลปะ", e:"🎨", c:"#D9589C", a:["วาดรูประบายสี", "ปั้นดินน้ำมัน", "ออกแบบแต่งห้อง", "ถ่ายรูปวิว"]},
+ body:{n:"ร่างกายและกีฬา", e:"⚽", c:"#3FA267", a:["เตะฟุตบอล", "เต้นตามเพลง", "ว่ายน้ำ", "ปีนเครื่องเล่นในสนาม"]},
+ music:{n:"ดนตรีและจังหวะ", e:"🎵", c:"#9B6BD9", a:["ร้องเพลง", "ตีกลอง", "จำทำนองเพลงได้เร็ว", "แต่งเพลงสั้น ๆ"]},
+ people:{n:"เข้าใจผู้คน", e:"🤝", c:"#E0A11F", a:["เป็นหัวหน้ากลุ่ม", "ช่วยเพื่อนคืนดีกัน", "ทำงานเป็นทีม", "ชวนเพื่อนใหม่คุย"]},
+ self:{n:"เข้าใจตัวเอง", e:"🪞", c:"#5AA9A6", a:["เขียนบันทึกประจำวัน", "ตั้งเป้าหมายให้ตัวเอง", "นั่งคิดคนเดียวเงียบ ๆ", "ทบทวนว่าวันนี้ทำอะไรได้ดี"]},
+ nature:{n:"ธรรมชาติ", e:"🌿", c:"#7BA83A", a:["ปลูกต้นไม้", "เลี้ยงสัตว์", "ดูนกและแมลง", "เก็บใบไม้แปลก ๆ"]}
+};
+const TK = Object.keys(TAL), ACTS = TK.flatMap(k => TAL[k].a.map(a => ({a, k})));
+const AIC = {"อ่านนิทาน":"📚", "เขียนเรื่องสั้น":"✍️", "เล่าเรื่องให้เพื่อนฟัง":"🗣️", "เล่นเกมทายคำ":"🔤", "เล่นเกมซูโดกุ":"🧩", "แข่งคิดเลขเร็ว":"➗", "ทดลองวิทยาศาสตร์":"🧪", "แก้ปริศนาตรรกะ":"🧠", "วาดรูประบายสี":"🖍️", "ปั้นดินน้ำมัน":"🧱", "ออกแบบแต่งห้อง":"🛋️", "ถ่ายรูปวิว":"📷", "เตะฟุตบอล":"⚽", "เต้นตามเพลง":"💃", "ว่ายน้ำ":"🏊", "ปีนเครื่องเล่นในสนาม":"🧗", "ร้องเพลง":"🎤", "ตีกลอง":"🥁", "จำทำนองเพลงได้เร็ว":"🎶", "แต่งเพลงสั้น ๆ":"🎼", "เป็นหัวหน้ากลุ่ม":"🚩", "ช่วยเพื่อนคืนดีกัน":"🤝", "ทำงานเป็นทีม":"👫", "ชวนเพื่อนใหม่คุย":"💬", "เขียนบันทึกประจำวัน":"📔", "ตั้งเป้าหมายให้ตัวเอง":"🎯", "นั่งคิดคนเดียวเงียบ ๆ":"🧘", "ทบทวนว่าวันนี้ทำอะไรได้ดี":"🌟", "ปลูกต้นไม้":"🌱", "เลี้ยงสัตว์":"🐶", "ดูนกและแมลง":"🦋", "เก็บใบไม้แปลก ๆ":"🍂"};
+const qTal = () => { const x = pick(ACTS); return mk(`${AIC[x.a]} <b>${x.a}</b><br><small>เป็นความถนัดด้านใด</small>`, `${TAL[x.k].e} ${TAL[x.k].n}`, shuffle(TK.filter(k => k !== x.k)).slice(0, 3).map(k => `${TAL[k].e} ${TAL[k].n}`), `${x.a} เป็นความถนัดด้าน${TAL[x.k].n}`, {cols:2}); };
+const DY = ["จ.", "อ.", "พ.", "พฤ.", "ศ.", "ส.", "อา."], DF = ["วันจันทร์", "วันอังคาร", "วันพุธ", "วันพฤหัสบดี", "วันศุกร์", "วันเสาร์", "วันอาทิตย์"];
+const HB = [["📖", "อ่านหนังสือ 15 นาที"], ["🤸", "ออกกำลังกาย"], ["😴", "เข้านอนก่อน 3 ทุ่ม"], ["🪥", "แปรงฟันก่อนนอน"], ["🧹", "เก็บห้องของตัวเอง"], ["💧", "ดื่มน้ำวันละ 8 แก้ว"]];
+const TALK = [["ทำได้ __ จาก 7 วันแล้ว สัปดาห์หน้าจะลองเพิ่มอีก 1 วัน", ["ทำได้ไม่ครบ 7 วัน แปลว่าฉันล้มเหลวแล้ว", "ไม่ต้องทำต่อแล้ว เพราะยังไงก็ไม่ได้ทุกวัน", "เพื่อนทำได้มากกว่า ฉันไม่เก่งเลย"]], ["ไม่เป็นไร พลาดบางวันได้ เริ่มใหม่พรุ่งนี้", ["พลาดแล้ว เลิกจดสมุดดาวไปเลยดีกว่า", "ฉันมันไม่มีความพยายามเลยสักนิด", "โกหกว่าทำครบ แล้วระบายดาวให้เต็ม"]]];
+const FIX = [["ลืมทำเพราะไม่มีใครเตือน", "ตั้งนาฬิกาเตือน หรือติดโน้ตไว้ที่โต๊ะ", ["รอให้แม่เตือนทุกวัน ถ้าไม่เตือนก็ไม่ทำ", "ยอมแพ้ เพราะเป็นคนขี้ลืมอยู่แล้ว", "ระบายดาวให้ครบไว้ก่อน แล้วค่อยทำทีหลัง"]], ["วันเสาร์อาทิตย์ชอบพลาด เพราะไปเที่ยว", "วางแผนทำตอนเช้าก่อนออกจากบ้าน", ["ไม่ต้องทำวันเสาร์อาทิตย์ก็ได้", "ไม่ไปเที่ยวกับครอบครัวอีกเลย", "ทำชดเชยวันจันทร์ทีเดียว 3 รอบ"]]].map(a => [a[0], nbsp(a[1]), a[2]]);
+/* สร้างตารางดาว: ทุกนิสัยต่างจำนวนกัน มีวันหนึ่งที่ไม่ได้ดาวเลย */
+const mkChart = n => { for (let t = 0; t < 500; t++){ const hs = shuffle(HB.slice()).slice(0, n), off = rand(0, 6), cnt = shuffle([3, 4, 5, 6]).slice(0, n);
+  const g = hs.map((h, r) => { const d = shuffle([0, 1, 2, 3, 4, 5, 6].filter(x => x !== off)).slice(0, cnt[r]); return DY.map((_, c) => d.includes(c)); });
+  const zero = DY.map((_, c) => g.every(row => !row[c])); if (zero.filter(Boolean).length === 1) return {hs, g, off, cnt:g.map(r => r.filter(Boolean).length)}; } };
+const qs = (C, kind) => { const n = C.hs.length, tot = C.cnt.reduce((a, b) => a + b, 0);
+  if (kind === "count"){ const r = rand(0, n - 1), v = C.cnt[r]; return mk(`นิสัย <b>${C.hs[r][0]} ${C.hs[r][1]}</b> ได้ดาวกี่ดวง`, `${v} ดวง`, [v - 1, v + 1, 7 - v === v ? v + 2 : 7 - v].map(x => `${x} ดวง`), `นับดาวในแถว${C.hs[r][1]} ได้ ${v} ดวง`, {cols:2}); }
+  if (kind === "zero") return mk(`วันไหน<b>ไม่ได้ดาวเลย</b>สักดวง`, DF[C.off], shuffle(DF.filter((_, k) => k !== C.off)).slice(0, 3), `${DF[C.off]} ไม่มีดาวเลย`, {cols:2});
+  if (kind === "best"){ const m = C.cnt.indexOf(Math.max(...C.cnt)); return mk(`นิสัยไหนทำได้<b>ดีที่สุด</b>`, `${C.hs[m][0]} ${C.hs[m][1]}`, C.hs.filter((_, k) => k !== m).map(h => `${h[0]} ${h[1]}`).concat(HB.filter(h => !C.hs.includes(h)).slice(0, 3 - (n - 1)).map(h => `${h[0]} ${h[1]}`)), `${C.hs[m][1]} ได้ ${C.cnt[m]} ดวง มากที่สุด`, {cols:1}); }
+  if (kind === "total") return mk(`สัปดาห์นี้ได้ดาว<b>รวมทั้งหมด</b>กี่ดวง`, `${tot} ดวง`, [tot - 2, tot + 1, tot + 3].map(x => `${x} ดวง`), `รวมดาว ${C.cnt.join(" + ")} = ${tot} ดวง`, {cols:2});
+  if (kind === "talk"){ const r = C.cnt.indexOf(Math.min(...C.cnt)), t = pick(TALK); return mk(`${C.hs[r][1]} ได้แค่ ${C.cnt[r]} ดวง<br><small>ควรบอกตัวเองว่าอย่างไร</small>`, t[0].replace("__", C.cnt[r]), t[1], "ให้กำลังใจตัวเอง และมองว่าทำได้ดีขึ้นทีละนิด", {cols:1}); }
+  const f = pick(FIX); return mk(`ดาวหาย เพราะ<b>${f[0]}</b><br><small>ควรแก้อย่างไร</small>`, f[1], f[2], "ปรับแผนให้ทำได้ง่ายขึ้น ดีกว่ายอมแพ้", {cols:1}); };
+const PLAN = {1:[1, ["count", "zero", "count", "talk", "count", "zero"]], 2:[2, ["count", "best", "zero", "total", "talk", "count", "best", "fix"]], 3:[3, ["best", "zero", "total", "talk", "count", "fix", "best", "talk"]]};
+const q_ = () => qs(mkChart(2), pick(["count", "zero", "best", "talk", "fix"]));
+KIT.mount({
+  key:"gd4-64-stars", title:"6.4 สมุดดาวรายสัปดาห์", subtitle:"แนะแนว ป.4 · บทที่ 6 ฝันและเป้าหมาย",
+  heroHTML:"ติดตามผล <em>แล้วให้กำลังใจตัวเอง</em>", heroDesc:"สมุดดาวบอกว่าสัปดาห์นี้เราทำตามเป้าหมายได้กี่วัน อ่านตารางดาวให้ดี นับดาว หาวันที่พลาด แล้วเลือกคำพูดที่ให้กำลังใจตัวเอง",
+  bubble:"มาดูดาวของสัปดาห์นี้~", progIcon:"⭐",
+  howto:["อ่านตารางดาว: แถวคือนิสัย คอลัมน์คือวัน","ตอบคำถามจากตาราง","เลือกคำพูดที่ให้กำลังใจตัวเอง"],
+  levels:{1:{pill:"6 ข้อ", color:"var(--green)", desc:"ตาราง 1 นิสัย"}, 2:{pill:"8 ข้อ", color:"var(--blue)", desc:"ตาราง 2 นิสัย"}, 3:{pill:"8 ข้อ", color:"var(--purple)", desc:"ตาราง 3 นิสัย และแก้แผน"}},
+  classroom:{gen:q_},
+  play(level, ctx){
+    const [n, P] = PLAN[level], N = P.length; let i = 0, C = null;
+    ctx.stage.innerHTML = `<div class="cw"><div class="cr"><div class="nbk"><div class="nh">⭐ สมุดดาวของ${ctx.name || "ฉัน"} <small class="wk2"></small></div><div class="tb2"></div></div></div><div class="cr" id="qh"></div></div>`;
+    const $ = s => ctx.stage.querySelector(s), host = $("#qh");
+    const draw = () => { $(".tb2").innerHTML = `<table><tr><th></th>${DY.map(d => `<th>${d}</th>`).join("")}<th>รวม</th></tr>${C.hs.map((h, r) => `<tr><th class="hn">${h[0]} ${h[1]}</th>${C.g[r].map(v => `<td>${v ? "⭐" : "▫️"}</td>`).join("")}<td class="sm">?</td></tr>`).join("")}</table>`; };
+    const next = () => { if (i >= N) return ctx.finish({targetSec:[0, 70, 100, 110][level]}); ctx.say(""); if (i % 4 === 0){ C = mkChart(n); $(".wk2").textContent = `สัปดาห์ที่ ${i / 4 + 1}`; draw(); }
+      const q = qs(C, P[i]); KIT.mcq(ctx, host, {label:`ข้อที่ ${i + 1} จาก ${N}`, html:q.html, options:q.options, answer:q.answer, cols:q.cols, explain:q.explain, hint:"💡 ใช้นิ้วชี้ไล่นับดาวในตารางทีละช่อง (เหลืออีก 1 ครั้ง)", onNext:() => { i++; ctx.progress(i, N); next(); }});
+      host.querySelector(".choices").addEventListener("click", () => { if (P[i] === "count" || P[i] === "total") if (host.querySelector(".choice.right, .choice.show")) $(".tb2").querySelectorAll(".sm").forEach((s, r) => s.textContent = C.cnt[r]); }); };
+    ctx.progress(0, N); next();
+  }
+});
+if (location.hostname === "localhost") window.__sc = {gen:q_, kinds:["Q"]};
+
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1.2 ประตูความถนัด 8 บาน · แนะแนว ป.4</title>
+<meta name="claude:search" content="เกมประตูความถนัด 8 บาน แนะแนว ป.4 บทที่ 1 รู้จักตัวเอง หัวข้อ 1.2 ฉันถนัดอะไร จับคู่กิจกรรมกับความถนัด ภาษา ตัวเลข ศิลปะ ร่างกาย ดนตรี ผู้คน ตัวเอง ธรรมชาติ Multiple intelligences doors game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css">
+<style>
+.cw{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
+.cr{display:grid;gap:12px;min-width:0;align-content:start}
+@media (min-width:900px) and (max-height:900px){.cw{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)}}
+/* ธีม: ทางเดินประตูหลากสี · พื้นไม้ */
+:root{--paper:#FBF6EE;--line:#EADFCB;--orange:#8C5A3C;--orange-deep:#6B4228;--ink:#33261D;--ink-soft:#7A6656}
+body{background-color:#FBF6EE;background-image:repeating-linear-gradient(90deg,rgba(140,90,60,.06) 0 80px,rgba(140,90,60,.02) 80px 160px)}
+.topbar{background:rgba(251,246,238,.96);border-bottom:2px solid #EADFCB}
+.hero{background:linear-gradient(90deg,#E8794B 0 12.5%,#4C8BD9 12.5% 25%,#D9589C 25% 37.5%,#3FA267 37.5% 50%,#9B6BD9 50% 62.5%,#E0A11F 62.5% 75%,#5AA9A6 75% 87.5%,#7BA83A 87.5%);color:#fff;box-shadow:0 6px 0 #6B4228}.hero h1,.hero p{text-shadow:0 2px 6px rgba(0,0,0,.45)}.hero p{color:#fff}.hero h1 em{color:#FFF27A}.hero .bubble{color:var(--ink);text-shadow:none}
+.hall{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;background:linear-gradient(#F3E6D2 0 78%,#C9A27A 78%);border-radius:22px;padding:14px 12px 22px;border:3px solid #EADFCB}
+.door{position:relative;display:grid;justify-items:center;align-content:center;gap:4px;aspect-ratio:.62;border:4px solid #33261D;border-radius:40px 40px 6px 6px;background:var(--c);color:#fff;font-weight:700;padding:6px;transform-origin:left;transition:transform .5s;box-shadow:inset 0 0 0 6px rgba(255,255,255,.25)}
+.dl{position:absolute;right:12%;top:55%;width:10px;height:10px;border-radius:50%;background:#FFE27A;border:2px solid #33261D}
+.de{font-size:clamp(1.8rem,5vw,2.6rem)}.dn{font-size:clamp(.78rem,2vw,1rem);line-height:1.25;text-align:center}
+.door.open{transform:perspective(600px) rotateY(-55deg);box-shadow:20px 0 30px rgba(255,230,120,.8)}.door.no{animation:dn .4s}@keyframes dn{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.hintq{margin-top:8px;font-weight:700;color:#8C5A3C}
+@media (prefers-reduced-motion:reduce){.door{transition:none}.door.no{animation:none}}
+
+</style>
+<link rel="stylesheet" href="kruau-shell.css">
+</head>
+<body>
+<script src="kit.js"></script>
+<script src="kruau-shell.js"></script>
+<script>
+(function(){
+const {rand, pick, shuffle, gcd} = KIT;
+const uniq4 = (right, cands) => { const o = [right]; for (const c of cands) if (o.length < 4 && c != null && c !== "" && !o.includes(c)) o.push(c); return shuffle(o); };
+/* ---------- ใช้ร่วมกัน: การงานอาชีพ ป.4 ---------- */
+const mk = (html, right, cands, explain, o = {}) => { const op = uniq4(right, cands); return Object.assign({html, options:op, answer:op.indexOf(right), explain}, o); };
+const deckOf = () => { let d = []; return src => { if (!d.length) d = shuffle(src.slice()); return d.pop(); }; };
+const nbsp = s => s.replace(/(\d) (?=[ก-๙])/g, "$1\u00a0");
+/* ความถนัด 8 ด้าน (ใช้ในเกม 1.1 และ 1.2) */
+const TAL = {
+ lang:{n:"ภาษา", e:"📖", c:"#E8794B", a:["อ่านนิทาน", "เขียนเรื่องสั้น", "เล่าเรื่องให้เพื่อนฟัง", "เล่นเกมทายคำ"]},
+ math:{n:"ตัวเลขและเหตุผล", e:"🔢", c:"#4C8BD9", a:["เล่นเกมซูโดกุ", "แข่งคิดเลขเร็ว", "ทดลองวิทยาศาสตร์", "แก้ปริศนาตรรกะ"]},
+ art:{n:"ภาพและศิลปะ", e:"🎨", c:"#D9589C", a:["วาดรูประบายสี", "ปั้นดินน้ำมัน", "ออกแบบแต่งห้อง", "ถ่ายรูปวิว"]},
+ body:{n:"ร่างกายและกีฬา", e:"⚽", c:"#3FA267", a:["เตะฟุตบอล", "เต้นตามเพลง", "ว่ายน้ำ", "ปีนเครื่องเล่นในสนาม"]},
+ music:{n:"ดนตรีและจังหวะ", e:"🎵", c:"#9B6BD9", a:["ร้องเพลง", "ตีกลอง", "จำทำนองเพลงได้เร็ว", "แต่งเพลงสั้น ๆ"]},
+ people:{n:"เข้าใจผู้คน", e:"🤝", c:"#E0A11F", a:["เป็นหัวหน้ากลุ่ม", "ช่วยเพื่อนคืนดีกัน", "ทำงานเป็นทีม", "ชวนเพื่อนใหม่คุย"]},
+ self:{n:"เข้าใจตัวเอง", e:"🪞", c:"#5AA9A6", a:["เขียนบันทึกประจำวัน", "ตั้งเป้าหมายให้ตัวเอง", "นั่งคิดคนเดียวเงียบ ๆ", "ทบทวนว่าวันนี้ทำอะไรได้ดี"]},
+ nature:{n:"ธรรมชาติ", e:"🌿", c:"#7BA83A", a:["ปลูกต้นไม้", "เลี้ยงสัตว์", "ดูนกและแมลง", "เก็บใบไม้แปลก ๆ"]}
+};
+const TK = Object.keys(TAL), ACTS = TK.flatMap(k => TAL[k].a.map(a => ({a, k})));
+const AIC = {"อ่านนิทาน":"📚", "เขียนเรื่องสั้น":"✍️", "เล่าเรื่องให้เพื่อนฟัง":"🗣️", "เล่นเกมทายคำ":"🔤", "เล่นเกมซูโดกุ":"🧩", "แข่งคิดเลขเร็ว":"➗", "ทดลองวิทยาศาสตร์":"🧪", "แก้ปริศนาตรรกะ":"🧠", "วาดรูประบายสี":"🖍️", "ปั้นดินน้ำมัน":"🧱", "ออกแบบแต่งห้อง":"🛋️", "ถ่ายรูปวิว":"📷", "เตะฟุตบอล":"⚽", "เต้นตามเพลง":"💃", "ว่ายน้ำ":"🏊", "ปีนเครื่องเล่นในสนาม":"🧗", "ร้องเพลง":"🎤", "ตีกลอง":"🥁", "จำทำนองเพลงได้เร็ว":"🎶", "แต่งเพลงสั้น ๆ":"🎼", "เป็นหัวหน้ากลุ่ม":"🚩", "ช่วยเพื่อนคืนดีกัน":"🤝", "ทำงานเป็นทีม":"👫", "ชวนเพื่อนใหม่คุย":"💬", "เขียนบันทึกประจำวัน":"📔", "ตั้งเป้าหมายให้ตัวเอง":"🎯", "นั่งคิดคนเดียวเงียบ ๆ":"🧘", "ทบทวนว่าวันนี้ทำอะไรได้ดี":"🌟", "ปลูกต้นไม้":"🌱", "เลี้ยงสัตว์":"🐶", "ดูนกและแมลง":"🦋", "เก็บใบไม้แปลก ๆ":"🍂"};
+const qTal = () => { const x = pick(ACTS); return mk(`${AIC[x.a]} <b>${x.a}</b><br><small>เป็นความถนัดด้านใด</small>`, `${TAL[x.k].e} ${TAL[x.k].n}`, shuffle(TK.filter(k => k !== x.k)).slice(0, 3).map(k => `${TAL[k].e} ${TAL[k].n}`), `${x.a} เป็นความถนัดด้าน${TAL[x.k].n}`, {cols:2}); };
+/* คนในเรื่อง: [เรื่อง, ด้าน] */
+const PPL = [["ฟ้าฟังเพลงครั้งเดียว ก็ร้องตามจังหวะได้ถูกต้อง", "music"], ["ต้นชอบอ่านหนังสือ และเล่าเรื่องให้น้องฟังได้สนุก", "lang"], ["ภูคิดเลขในใจได้เร็ว และชอบหาเหตุผลว่าทำไม", "math"], ["แบมวาดการ์ตูนสวย และจัดห้องได้น่าอยู่", "art"], ["เจวิ่งเร็ว ทรงตัวเก่ง และชอบเล่นกีฬาทุกชนิด", "body"], ["มะลิชวนเพื่อนที่ทะเลาะกันมาคืนดีได้เสมอ", "people"], ["นาวารู้ว่าตัวเองชอบอะไร และตั้งเป้าหมายให้ตัวเองได้", "self"], ["พลอยจำชื่อต้นไม้ในโรงเรียนได้ทุกต้น และดูแลแปลงผัก", "nature"]].map(a => [nbsp(a[0]), a[1]]);
+const DL = {1:["lang", "art", "body", "nature"], 2:["lang", "math", "art", "body", "music", "people"], 3:TK};
+const PLAN = {1:"AAAAAAA", 2:"AAAAAAAA", 3:"AAAPAPAP"};
+KIT.mount({
+  key:"gd4-12-doors", title:"1.2 ประตูความถนัด 8 บาน", subtitle:"แนะแนว ป.4 · บทที่ 1 รู้จักตัวเอง",
+  heroHTML:"ทุกคนเก่ง <em>คนละแบบ</em>", heroDesc:"ทางเดินนี้มีประตูความถนัดหลายบาน อ่านกิจกรรมหรือเรื่องของเพื่อน แล้วแตะประตูที่ตรงกับความถนัดนั้น ประตูจะเปิดออก",
+  bubble:"ประตูไหนดีนะ~", progIcon:"🚪",
+  howto:["อ่านกิจกรรมหรือเรื่องของเพื่อน","แตะประตูความถนัดที่ตรงที่สุด","ทุกด้านสำคัญเท่ากัน ไม่มีด้านไหนเก่งกว่า"],
+  levels:{1:{pill:"7 ข้อ", color:"var(--green)", desc:"ประตู 4 บาน"}, 2:{pill:"8 ข้อ", color:"var(--blue)", desc:"ประตู 6 บาน"}, 3:{pill:"8 ข้อ", color:"var(--purple)", desc:"ประตูครบ 8 บาน และเรื่องของเพื่อน"}},
+  classroom:{gen:qTal},
+  play(level, ctx){
+    const D = DL[level], P = PLAN[level], N = P.length; let i = 0;
+    ctx.stage.innerHTML = `<div class="cw"><div class="cr"><div class="hall">${D.map(k => `<button type="button" class="door" data-k="${k}" style="--c:${TAL[k].c}"><span class="dl"></span><span class="de">${TAL[k].e}</span><span class="dn">${TAL[k].n}</span></button>`).join("")}</div></div><div class="cr" id="qh"></div></div>`;
+    const $ = s => ctx.stage.querySelector(s), host = $("#qh"), hall = $(".hall");
+    const next = () => { if (i >= N) return ctx.finish({targetSec:[0, 70, 80, 100][level]}); ctx.say(""); hall.querySelectorAll(".door").forEach(d => d.classList.remove("open", "no"));
+      let txt, k; if (P[i] === "P"){ const p = pick(PPL.filter(x => D.includes(x[1]))); txt = p[0]; k = p[1]; } else { const x = pick(ACTS.filter(a => D.includes(a.k))); txt = `${AIC[x.a]} ${x.a}`; k = x.k; }
+      let tr = 0, lock = false; host.innerHTML = `<div class="qcard"><div class="qlabel">ข้อที่ ${i + 1} จาก ${N}</div><div class="qtext">${txt}</div><div class="hintq">${P[i] === "P" ? "เพื่อนคนนี้ถนัดด้านใด" : "กิจกรรมนี้ใช้ความถนัดด้านใด"} แตะประตูได้เลย</div></div><div id="nx" class="row"></div>`;
+      hall.onclick = e => { const d = e.target.closest(".door"); if (!d || lock) return;
+        const rec = s => ctx.record({q:txt, a:`ด้าน${TAL[k].n}`, score:s});
+        if (d.dataset.k === k){ lock = true; d.classList.add("open"); rec(tr ? .5 : 1); ctx.correct(tr ? 50 : 100, `${TAL[k].e} ด้าน${TAL[k].n}`); i++; ctx.progress(i, N); ctx.after(1200, next); return; }
+        tr++; d.classList.add("no"); ctx.after(500, () => d.classList.remove("no")); if (tr < 2) return ctx.wrong("ประตูนี้ล็อกอยู่ ลองบานอื่น (เหลืออีก 1 ครั้ง)");
+        lock = true; rec(0); ctx.wrong(null); hall.querySelector(`.door[data-k="${k}"]`).classList.add("open"); ctx.reveal(`📖 คือด้าน${TAL[k].n}`); const n = host.querySelector("#nx"); n.innerHTML = `<button type="button" class="btn">ข้อต่อไป ▶</button>`; n.firstChild.onclick = () => { n.innerHTML = ""; i++; ctx.progress(i, N); next(); }; }; };
+    ctx.progress(0, N); next();
+  }
+});
+if (location.hostname === "localhost") window.__sc = {gen:qTal, kinds:["Q"]};
+
+})();
+</script>
+</body>
+</html>

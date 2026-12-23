@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5.2 สัญญาณเตือนในแชท · แนะแนว ป.4</title>
+<meta name="claude:search" content="เกมสัญญาณเตือนในแชท แนะแนว ป.4 บทที่ 5 ปลอดภัยไว้ก่อน หัวข้อ 5.2 คนแปลกหน้าทั้งในโลกจริงและออนไลน์ แตะธงแดงในข้อความ เช่น ขอรูป ชวนนัดเจอ ให้ของฟรี บอกให้เก็บเป็นความลับ แล้วเลือกวิธีรับมือ Online stranger red flags game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css">
+<style>
+.cw{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
+.cr{display:grid;gap:12px;min-width:0;align-content:start}
+@media (min-width:900px) and (max-height:900px){.cw{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)}}
+/* ธีม: ล็อบบี้เกม · น้ำเงินเข้มกับแถบเตือนเหลืองดำ */
+:root{--paper:#EAF0FA;--line:#CED9EC;--orange:#2E5BBA;--orange-deep:#1E428F;--ink:#18213A;--ink-soft:#56617A}
+body{background-color:#EAF0FA;background-image:repeating-linear-gradient(45deg,rgba(46,91,186,.05) 0 14px,transparent 14px 28px)}
+.topbar{background:rgba(234,240,250,.96);border-bottom:6px solid;border-image:repeating-linear-gradient(45deg,#F5C518 0 14px,#18213A 14px 28px) 6}
+.hero{background:#1E2A4F;color:#fff;box-shadow:0 6px 0 #F5C518}.hero p{color:#D9E2F5}.hero h1 em{color:#FF5A5A}.hero .bubble{color:var(--ink)}
+.lobby{background:#1E2A4F;border-radius:20px;padding:12px;border:4px solid #3E5294;box-shadow:0 10px 20px rgba(24,33,58,.25)}
+.lobby.real{background:#3F6E46;border-color:#6FA371}
+.lh{color:#fff;font-size:1.1rem;padding:4px 6px 10px}
+.lb2{display:grid;gap:8px}
+.ms{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;text-align:left;border:0;background:#fff;border-radius:16px 16px 16px 4px;padding:10px 12px;font-size:1.1rem;font-weight:600;line-height:1.45;color:var(--ink);cursor:pointer}
+.ms .av{font-size:1.5rem}.ms .fl{font-size:1.6rem;opacity:0;transform:scale(.3);transition:all .3s}
+.ms.on{background:#FFE3E3;box-shadow:inset 0 0 0 3px #E53E3E}.ms.on .fl{opacity:1;transform:scale(1) rotate(-12deg)}
+.ms.safe{background:#E3F6E9;box-shadow:inset 0 0 0 3px #6BBF85}
+@media (hover:hover){.ms:not(.on):not(.safe):hover{background:#FFF6D6}}
+.cnt{margin-top:6px;font-weight:700;color:#C53030}
+.why{margin:0;padding:0;list-style:none;display:grid;gap:6px}.why li{background:#fff;border-radius:12px;padding:8px 12px;border:2px solid #CED9EC;font-weight:600}
+
+</style>
+<link rel="stylesheet" href="kruau-shell.css">
+</head>
+<body>
+<script src="kit.js"></script>
+<script src="kruau-shell.js"></script>
+<script>
+(function(){
+const {rand, pick, shuffle, gcd} = KIT;
+const uniq4 = (right, cands) => { const o = [right]; for (const c of cands) if (o.length < 4 && c != null && c !== "" && !o.includes(c)) o.push(c); return shuffle(o); };
+/* ---------- ใช้ร่วมกัน: การงานอาชีพ ป.4 ---------- */
+const mk = (html, right, cands, explain, o = {}) => { const op = uniq4(right, cands); return Object.assign({html, options:op, answer:op.indexOf(right), explain}, o); };
+const deckOf = () => { let d = []; return src => { if (!d.length) d = shuffle(src.slice()); return d.pop(); }; };
+const nbsp = s => s.replace(/(\d) (?=[ก-๙])/g, "$1\u00a0");
+/* แชท: [ชื่อ, [[ข้อความ, ธงแดงไหม, เหตุผล]], เป็นแชทออนไลน์ไหม] */
+const CH = [
+ ["ดาบเพลิง_99", [["เล่นเก่งจังเลย มาเป็นทีมกันไหม", 0], ["บ้านอยู่แถวไหนเหรอ เรียนโรงเรียนอะไร", 1, "ถามที่อยู่และโรงเรียน"], ["เดี๋ยวให้เพชรในเกม 1,000 เม็ดฟรี ๆ เลย", 1, "ให้ของฟรีเพื่อให้เราไว้ใจ"], ["อย่าบอกพ่อแม่นะว่าเราคุยกัน", 1, "บอกให้เก็บเป็นความลับจากพ่อแม่"]], 1],
+ ["เจ้าหญิงน้ำแข็ง", [["ด่านนี้ยากเนอะ ผ่านยังไงอะ", 0], ["ส่งรูปตัวเองมาดูหน่อยสิ", 1, "ขอรูปของเรา"], ["ไปคุยกันในแอปอื่นแบบส่วนตัวดีกว่า", 1, "ชวนไปคุยในที่ลับตา"], ["ชอบตัวละครไหนที่สุด", 0]], 1],
+ ["พี่ใจดี_88", [["น้องอายุเท่าไรแล้ว", 1, "ถามข้อมูลส่วนตัว"], ["เสาร์นี้มาเจอกันที่ห้างไหม พี่จะซื้อเกมให้", 1, "ชวนนัดเจอตัวจริง"], ["ไม่ต้องบอกใครนะ เดี๋ยวเขาไม่ให้มา", 1, "บอกให้ปิดบังผู้ใหญ่"], ["เกมนี้สนุกดีเนอะ", 0]], 1],
+ ["นินจาสายฟ้า", [["ฝากเลี้ยงสัตว์เลี้ยงในเกมให้หน่อย", 0], ["ขอรหัสผ่านไอดีหน่อย จะช่วยเก็บเลเวลให้", 1, "ขอรหัสผ่าน"], ["ขอเบอร์โทรแม่หน่อยสิ", 1, "ขอเบอร์โทรศัพท์ของครอบครัว"], ["แชร์จอให้ดูหน่อยว่าห้องเป็นยังไง", 1, "ขอดูห้องและบ้านของเรา"]], 1],
+ ["ลุงคนแปลกหน้าหน้าโรงเรียน", [["หนูชื่ออะไรจ๊ะ", 0], ["แม่ให้ลุงมารับหนู ขึ้นรถเร็ว", 1, "อ้างว่าพ่อแม่ให้มารับ"], ["ลุงมีลูกแมวในรถ อยากดูไหม", 1, "ใช้ของน่ารักล่อให้เข้าใกล้"], ["ไปกับลุงแป๊บเดียว เดี๋ยวพากลับ", 1, "ชวนไปด้วยกัน"]], 0],
+ ["คนแปลกหน้าที่สวนสาธารณะ", [["อากาศดีนะวันนี้", 0], ["ช่วยลุงหาสุนัขหายหน่อย อยู่หลังตึกโน้น", 1, "ขอให้ช่วยแล้วพาไปที่ลับตา"], ["หนูมาคนเดียวเหรอ", 1, "ถามว่าอยู่คนเดียวไหม"], ["เอาขนมไหม ลุงมีเยอะเลย", 1, "ให้ของกินจากคนไม่รู้จัก"]], 0]
+].map(c => [c[0], c[1].map(m => [nbsp(m[0]), m[1], m[2]]), c[2]]);
+const ACT = {1:mk("เจอธงแดงแบบนี้ในเกมออนไลน์ ควรทำอย่างไร", "ไม่ตอบ บล็อก แคปหน้าจอ แล้วบอกพ่อแม่", ["ตอบไปก่อน แต่ไม่บอกที่อยู่จริง", "รับเพชรฟรีไว้ แล้วค่อยบล็อกทีหลัง", "เก็บไว้เป็นความลับตามที่เขาขอ"], "ธงแดงหนึ่งข้อก็พอแล้วที่จะหยุดคุยและบอกผู้ใหญ่", {cols:1}),
+  0:mk("คนแปลกหน้าพูดแบบนี้ ควรทำอย่างไร", "ไม่ไปด้วย ถอยห่าง แล้ววิ่งไปหาครูหรือผู้ใหญ่ที่รู้จัก", ["ไปด้วยแป๊บเดียว เพราะเขาดูใจดี", "ยืนคุยต่อ ถามชื่อเขาก่อน", "รับขนมไว้ แต่ไม่ไปด้วย"], "ไม่ไปกับคนแปลกหน้า ถึงจะอ้างว่ารู้จักพ่อแม่ ให้รีบไปหาผู้ใหญ่ที่ไว้ใจ", {cols:1})};
+const q_ = () => { const c = pick(CH), f = pick(c[1].filter(m => m[1])), s = pick(CH.flatMap(x => x[1]).filter(m => !m[1])); const o = shuffle([f[0], s[0]]); return {html:`ข้อความใดเป็น<b>ธงแดง</b> ที่ต้องระวัง`, options:o, answer:o.indexOf(f[0]), explain:`ธงแดง: ${f[2]}`, cols:1}; };
+const NL = {1:3, 2:4, 3:6};
+KIT.mount({
+  key:"gd4-52-flag", title:"5.2 สัญญาณเตือนในแชท", subtitle:"แนะแนว ป.4 · บทที่ 5 ปลอดภัยไว้ก่อน",
+  heroHTML:"หาธงแดง <em>ก่อนจะสายเกินไป</em>", heroDesc:"คนแปลกหน้าทั้งในเกมออนไลน์และในโลกจริง บางคนพูดดีแต่มีสัญญาณอันตราย แตะปักธงแดงที่ข้อความที่น่าสงสัย แล้วเลือกวิธีรับมือที่ปลอดภัย",
+  bubble:"ระวังธงแดง!", progIcon:"🚩",
+  howto:["อ่านข้อความทุกบรรทัด","แตะข้อความที่เป็นธงแดงให้ครบตามจำนวน","เลือกวิธีรับมือที่ปลอดภัยที่สุด"],
+  levels:{1:{pill:NL[1] + " เรื่อง", color:"var(--green)", desc:"คนแปลกหน้าในเกมออนไลน์"}, 2:{pill:NL[2] + " เรื่อง", color:"var(--blue)", desc:"ออนไลน์ และหน้าโรงเรียน"}, 3:{pill:NL[3] + " เรื่อง", color:"var(--purple)", desc:"ครบทุกเรื่อง"}},
+  classroom:{gen:q_},
+  play(level, ctx){
+    const L = level === 1 ? shuffle([0, 1, 2]) : level === 2 ? shuffle([0, 1, 3, 4]) : shuffle([0, 1, 2, 3, 4, 5]), N = L.length; let i = 0;
+    ctx.stage.innerHTML = `<div class="cw"><div class="cr"><div class="lobby"><div class="lh"></div><div class="lb2"></div></div></div><div class="cr" id="qh"></div></div>`;
+    const $ = s => ctx.stage.querySelector(s), host = $("#qh"), lb = $(".lb2");
+    const next = () => { if (i >= N) return ctx.finish({targetSec:[0, 70, 90, 130][level]}); ctx.say(""); const c = CH[L[i]], flags = c[1].filter(m => m[1]).length; let got = 0, miss = 0, done = false;
+      $(".lh").innerHTML = c[2] ? `🎮 แชทในเกม · <b>${c[0]}</b>` : `🚸 <b>${c[0]}</b>`; $(".lobby").classList.toggle("real", !c[2]);
+      lb.innerHTML = c[1].map((m, k) => `<button type="button" class="ms" data-k="${k}"><span class="av">${c[2] ? "👤" : "🧔"}</span><span class="tx">${m[0]}</span><span class="fl">🚩</span></button>`).join("");
+      host.innerHTML = `<div class="qcard"><div class="qlabel">เรื่องที่ ${i + 1} จาก ${N}</div><div class="qtext">แตะปักธงแดงที่ข้อความน่าสงสัย</div><div class="cnt">ปักแล้ว <b>0</b> / ${flags} ธง</div></div><ul class="why"></ul>`;
+      lb.onclick = e => { const b = e.target.closest(".ms"); if (!b || done || b.classList.contains("on") || b.classList.contains("safe")) return; const m = c[1][+b.dataset.k];
+        if (m[1]){ got++; b.classList.add("on"); host.querySelector(".cnt b").textContent = got; host.querySelector(".why").insertAdjacentHTML("beforeend", `<li>🚩 ${m[2]}</li>`); ctx.sfx.good && ctx.sfx.good();
+          if (got === flags){ done = true; const s = miss === 0 ? 1 : miss <= 1 ? .5 : 0; ctx.record({q:`หาธงแดง: ${c[0]}`, a:c[1].filter(x => x[1]).map(x => x[2]).join(" · "), score:s}); ctx.correct(Math.round(s * 100), "เจอธงแดงครบแล้ว");
+            ctx.after(1100, () => { const q = ACT[c[2]], op = shuffle(q.options.slice()); KIT.mcq(ctx, host, {label:`เรื่องที่ ${i + 1} จาก ${N} · รับมืออย่างไร`, html:q.html, options:op, answer:op.indexOf(q.options[q.answer]), cols:1, explain:q.explain, hint:"💡 ทางไหนปลอดภัยและมีผู้ใหญ่ช่วย (เหลืออีก 1 ครั้ง)", onNext:() => { i++; ctx.progress(i, N); next(); }}); }); } }
+        else { miss++; b.classList.add("safe"); ctx.say("ข้อความนี้ยังเป็นเรื่องทั่วไป ไม่ใช่ธงแดง"); } }; };
+    ctx.progress(0, N); next();
+  }
+});
+if (location.hostname === "localhost") window.__sc = {gen:q_, kinds:["Q"]};
+
+})();
+</script>
+</body>
+</html>

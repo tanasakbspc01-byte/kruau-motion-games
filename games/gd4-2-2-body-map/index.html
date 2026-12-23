@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2.2 แผนที่ร่างกาย · แนะแนว ป.4</title>
+<meta name="claude:search" content="เกมแผนที่ร่างกาย แนะแนว ป.4 บทที่ 2 อารมณ์ของฉัน หัวข้อ 2.2 สัญญาณในร่างกาย แตะส่วนของร่างกายที่เกิดสัญญาณ และบอกอารมณ์จากสัญญาณในร่างกาย Body map emotion signals game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css">
+<style>
+.cw{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
+.cr{display:grid;gap:12px;min-width:0;align-content:start}
+@media (min-width:900px) and (max-height:900px){.cw{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)}}
+/* ธีม: ห้องแล็บสแกนเนอร์ · ฟ้าอมเขียว */
+:root{--paper:#E6F7F8;--line:#BDE3E6;--orange:#13A3B0;--orange-deep:#0B7F8A;--ink:#14363B;--ink-soft:#4E7378}
+body{background-color:#E6F7F8;background-image:linear-gradient(rgba(19,163,176,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(19,163,176,.08) 1px,transparent 1px);background-size:30px 30px}
+.topbar{background:rgba(230,247,248,.95);border-bottom:2px solid #BDE3E6}
+.hero{background:linear-gradient(120deg,#0E8C99,#25C0C9 55%,#A3EEE9);color:#fff;box-shadow:0 6px 0 #0B6F78}.hero p{color:#EFFFFE}.hero h1 em{color:#FFF27A}.hero .bubble{color:var(--ink)}
+.scan{position:relative;display:grid;justify-items:center;background:#0F2E35;border-radius:26px;padding:16px 10px 10px;border:4px solid #25C0C9;overflow:hidden;box-shadow:0 0 0 6px #BDE3E6}
+.scan::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(37,192,201,.13) 1px,transparent 1px),linear-gradient(90deg,rgba(37,192,201,.13) 1px,transparent 1px);background-size:22px 22px}
+.beam{position:absolute;left:0;right:0;height:40px;background:linear-gradient(transparent,rgba(120,255,240,.35),transparent);animation:bm 3.2s infinite linear;pointer-events:none;z-index:2}@keyframes bm{from{top:-40px}to{top:100%}}
+.fig{position:relative;z-index:1;width:min(100%,280px);height:clamp(300px,52vh,470px)}
+.pz{cursor:pointer;outline:none}.pz path,.pz circle,.pz ellipse{fill:#F6CFA8;stroke:#7FF3E6;stroke-width:2.5;transition:fill .25s}
+.pz[data-p="head"] .hair{fill:#3A2A22}.pz[data-p="chest"] path:first-child{fill:#4C9BE8}.pz[data-p="belly"] path{fill:#3E86D4}.pz[data-p="leg"] path{fill:#2F4C7A}.pz .shoe{fill:#E8E8E8}.pz .hrt{fill:#FF7C93}.pz[data-p="eye"] ellipse{fill:#fff}.pz .dot{fill:#14363B;stroke:none}.pz[data-p="mouth"] path{fill:#C9586A}
+.fig.live .pz:hover path,.fig.live .pz:hover circle,.fig.live .pz:hover ellipse{stroke:#FFF27A;stroke-width:4}
+.pz:focus-visible path,.pz:focus-visible circle,.pz:focus-visible ellipse{stroke:#FFF27A;stroke-width:5}
+.pz.ok path,.pz.ok circle,.pz.ok ellipse{fill:#5BE09A!important;stroke:#fff}.pz.no path,.pz.no circle,.pz.no ellipse{fill:#FF8B7B!important}
+.pz.glow{animation:gw 1s infinite alternate}@keyframes gw{to{filter:drop-shadow(0 0 10px #FFF27A) brightness(1.25)}}
+.slab{position:relative;z-index:1;color:#A3EEE9;font-weight:700;margin-top:4px}
+.hintq{margin-top:8px;font-weight:700;color:#0B7F8A}
+@media (prefers-reduced-motion:reduce){.beam,.pz.glow{animation:none}}
+
+</style>
+<link rel="stylesheet" href="kruau-shell.css">
+</head>
+<body>
+<script src="kit.js"></script>
+<script src="kruau-shell.js"></script>
+<script>
+(function(){
+const {rand, pick, shuffle, gcd} = KIT;
+const uniq4 = (right, cands) => { const o = [right]; for (const c of cands) if (o.length < 4 && c != null && c !== "" && !o.includes(c)) o.push(c); return shuffle(o); };
+/* ---------- ใช้ร่วมกัน: การงานอาชีพ ป.4 ---------- */
+const mk = (html, right, cands, explain, o = {}) => { const op = uniq4(right, cands); return Object.assign({html, options:op, answer:op.indexOf(right), explain}, o); };
+const deckOf = () => { let d = []; return src => { if (!d.length) d = shuffle(src.slice()); return d.pop(); }; };
+const nbsp = s => s.replace(/(\d) (?=[ก-๙])/g, "$1\u00a0");
+/* ส่วนของร่างกาย */
+const PART = {head:"หัว", eye:"ตา", face:"แก้มและหน้า", mouth:"ปาก", neck:"คอ", chest:"หัวใจ", belly:"ท้อง", hand:"มือ", leg:"ขา"};
+const SIG = [["head", "ปวดหัวตุบ ๆ คิดวนไปวนมา"], ["eye", "น้ำตาคลอ มองอะไรไม่ชัด"], ["face", "หน้าแดง ร้อนผ่าว"], ["mouth", "ยิ้มกว้างจนหุบไม่ได้"], ["neck", "คอตีบ พูดไม่ออก"], ["chest", "หัวใจเต้นตึกตักแรงมาก"], ["belly", "ปวดท้อง เหมือนมีผีเสื้อบินในท้อง"], ["hand", "กำมือแน่น"], ["hand", "มือเย็น เหงื่อออก"], ["leg", "ขาสั่น อยากวิ่งหนี"], ["leg", "อยากกระโดดโลดเต้น"], ["mouth", "กัดฟันแน่น"]].map(a => [a[0], nbsp(a[1])]);
+const EMO = {"ดีใจ":["😄", "p"], "ตื่นเต้น":["🤩", "pw"], "กังวล":["😟", "w"], "กลัว":["😨", "w"], "เสียใจ":["😢", "s"], "โกรธ":["😠", "a"], "อาย":["😳", "e"]};
+const NM = Object.keys(EMO), far = n => NM.filter(x => x !== n && ![...EMO[x][1]].some(g => EMO[n][1].includes(g)));
+const COMBO = [[["face", "hand", "mouth"], ["หน้าร้อนผ่าว", "กำมือแน่น", "กัดฟัน"], "โกรธ"], [["eye", "neck"], ["น้ำตาคลอ", "คอตีบ พูดไม่ออก"], "เสียใจ"], [["chest", "leg", "hand"], ["ใจเต้นแรง", "ขาสั่นอยากวิ่งหนี", "มือเย็น"], "กลัว"], [["head", "belly"], ["ปวดหัว คิดวนซ้ำ", "ปวดท้อง นอนไม่หลับ"], "กังวล"], [["mouth", "leg"], ["ยิ้มไม่หุบ", "อยากกระโดดโลดเต้น"], "ดีใจ"], [["face", "eye"], ["หน้าแดง", "ไม่กล้าสบตาใคร อยากมุดหายไป"], "อาย"]];
+const FIG = `<svg class="fig" viewBox="0 0 240 400" role="group" aria-label="ภาพร่างกาย">
+<g class="pz" data-p="leg"><path d="M86 268h30l-2 112H88ZM124 268h30l-2 112h-26Z"/><path d="M82 380h34v14H78ZM124 380h34l4 14h-38Z" class="shoe"/></g>
+<g class="pz" data-p="belly"><path d="M74 205h92v68H74Z"/></g>
+<g class="pz" data-p="chest"><path d="M74 140q0-14 14-14h64q14 0 14 14v65H74Z"/><path class="hrt" d="M131 160c6-10 20-6 18 5-2 9-18 18-18 18s-16-9-18-18c-2-11 12-15 18-5Z"/></g>
+<g class="pz" data-p="hand"><path d="M74 142 44 230h18l24-70ZM166 142l30 88h-18l-24-70Z"/><circle cx="50" cy="240" r="15"/><circle cx="190" cy="240" r="15"/></g>
+<g class="pz" data-p="neck"><path d="M106 108h28v20h-28Z"/></g>
+<g class="pz" data-p="head"><path d="M66 62q0-50 54-50t54 50q-8-22-54-22t-54 22Z" class="hair"/></g>
+<g class="pz" data-p="face"><path d="M68 62q0-22 52-22t52 22v6q0 44-52 44T68 68Z"/></g>
+<g class="pz" data-p="eye"><ellipse cx="100" cy="68" rx="13" ry="10"/><ellipse cx="140" cy="68" rx="13" ry="10"/><circle cx="100" cy="68" r="4" class="dot"/><circle cx="140" cy="68" r="4" class="dot"/></g>
+<g class="pz" data-p="mouth"><path d="M104 88q16 14 32 0v8q-16 12-32 0Z"/></g></svg>`;
+const dS = deckOf(), dC = deckOf();
+const qSig = () => { const s = dS(SIG); return Object.assign(mk(`<b>${s[1]}</b><br><small>เกิดที่ส่วนใดของร่างกาย</small>`, PART[s[0]], shuffle(Object.keys(PART).filter(p => p !== s[0])).slice(0, 3).map(p => PART[p]), `สัญญาณนี้เกิดที่${PART[s[0]]}`, {cols:2}), {part:s[0], sig:s[1]}); };
+const qCombo = () => { const c = dC(COMBO); return Object.assign(mk(`${c[1].map(x => `• ${x}`).join("<br>")}<br><small>ร่างกายแบบนี้ บอกว่ากำลังรู้สึกอย่างไร</small>`, `${EMO[c[2]][0]} ${c[2]}`, shuffle(far(c[2])).slice(0, 3).map(x => `${EMO[x][0]} ${x}`), `สัญญาณเหล่านี้มักบอกว่ากำลัง${c[2]}`, {cols:2}), {parts:c[0], emo:c[2]}); };
+const PLAN = {1:"TTTTTTTT", 2:"TTTTCCCC", 3:"TCTCTCTC"};
+KIT.mount({
+  key:"gd4-22-body", title:"2.2 แผนที่ร่างกาย", subtitle:"แนะแนว ป.4 · บทที่ 2 อารมณ์ของฉัน",
+  heroHTML:"ร่างกาย <em>ส่งสัญญาณบอกอารมณ์</em>", heroDesc:"เวลาเรารู้สึกอะไร ร่างกายจะบอกเราก่อนเสมอ อ่านสัญญาณแล้วแตะส่วนของร่างกายบนเครื่องสแกน หรือบอกให้ได้ว่าร่างกายกำลังบอกอารมณ์ใด",
+  bubble:"เครื่องสแกนพร้อมแล้ว~", progIcon:"🩺",
+  howto:["อ่านสัญญาณที่ร่างกายบอก","แตะส่วนของร่างกายบนภาพให้ถูกจุด","ด่าน 2–3 บอกอารมณ์จากสัญญาณหลายอย่าง"],
+  levels:{1:{pill:"8 ข้อ", color:"var(--green)", desc:"แตะส่วนของร่างกายให้ถูกจุด"}, 2:{pill:"8 ข้อ", color:"var(--blue)", desc:"แตะร่างกาย แล้วบอกอารมณ์"}, 3:{pill:"8 ข้อ", color:"var(--purple)", desc:"สลับกันทุกข้อ"}},
+  classroom:{gen: lv => lv === 1 ? qSig() : pick([qSig, qCombo])()},
+  play(level, ctx){
+    const P = PLAN[level], N = P.length; let i = 0;
+    ctx.stage.innerHTML = `<div class="cw"><div class="cr"><div class="scan"><div class="beam"></div>${FIG}<div class="slab">🩺 เครื่องสแกนอารมณ์</div></div></div><div class="cr" id="qh"></div></div>`;
+    const $ = s => ctx.stage.querySelector(s), host = $("#qh"), fig = $(".fig"), pz = p => fig.querySelector(`.pz[data-p="${p}"]`);
+    const clear = () => fig.querySelectorAll(".pz").forEach(g => g.classList.remove("ok", "no", "glow", "on"));
+    const adv = () => { i++; ctx.progress(i, N); next(); };
+    const next = () => { if (i >= N) return ctx.finish({targetSec:[0, 80, 100, 110][level]}); ctx.say(""); clear(); fig.classList.remove("live");
+      if (P[i] === "C"){ const q = qCombo(); q.parts.forEach(p => pz(p).classList.add("glow")); return KIT.mcq(ctx, host, {label:`ข้อที่ ${i + 1} จาก ${N}`, html:q.html, options:q.options, answer:q.answer, cols:2, explain:q.explain, hint:"💡 ส่วนที่กระพริบบนภาพบอกอะไรเรา (เหลืออีก 1 ครั้ง)", onNext:adv}); }
+      const q = qSig(); let tr = 0, lock = false; fig.classList.add("live");
+      host.innerHTML = `<div class="qcard"><div class="qlabel">ข้อที่ ${i + 1} จาก ${N}</div><div class="qtext">${q.sig}</div><div class="hintq">แตะส่วนของร่างกายบนภาพ ที่เกิดสัญญาณนี้</div></div><div id="nx" class="row"></div>`;
+      fig.onclick = e => { const g = e.target.closest(".pz"); if (!g || lock) return; const p = g.dataset.p;
+        if (p === q.part){ lock = true; g.classList.add("ok"); ctx.record({q:`${q.sig} — เกิดที่ส่วนใด`, a:PART[p], score:tr ? .5 : 1}); ctx.correct(tr ? 50 : 100, `ใช่แล้ว ที่${PART[p]}`); fig.classList.remove("live"); ctx.after(1000, adv); return; }
+        tr++; g.classList.add("no"); ctx.after(600, () => g.classList.remove("no")); if (tr < 2) return ctx.wrong(`ตรงนั้นคือ${PART[p]} ลองอีกครั้ง (เหลืออีก 1 ครั้ง)`);
+        lock = true; fig.classList.remove("live"); pz(q.part).classList.add("ok", "on"); ctx.record({q:`${q.sig} — เกิดที่ส่วนใด`, a:PART[q.part], score:0}); ctx.wrong(null); ctx.reveal(`📖 สัญญาณนี้เกิดที่${PART[q.part]}`);
+        const n = host.querySelector("#nx"); n.innerHTML = `<button type="button" class="btn">ข้อต่อไป ▶</button>`; n.firstChild.onclick = () => { n.innerHTML = ""; adv(); }; };
+      fig.onkeydown = null; };
+    fig.querySelectorAll(".pz").forEach(g => { g.setAttribute("tabindex", "0"); g.setAttribute("role", "button"); g.setAttribute("aria-label", PART[g.dataset.p]); g.onkeydown = e => { if (e.key === "Enter" || e.key === " "){ e.preventDefault(); g.dispatchEvent(new MouseEvent("click", {bubbles:true})); } }; });
+    ctx.progress(0, N); next();
+  }
+});
+if (location.hostname === "localhost") window.__sc = {gen:k => k === "C" ? qCombo() : qSig(), kinds:["T", "C"]};
+
+})();
+</script>
+</body>
+</html>

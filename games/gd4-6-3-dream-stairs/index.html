@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6.3 บันไดสู่ฝัน · แนะแนว ป.4</title>
+<meta name="claude:search" content="เกมบันไดสู่ฝัน แนะแนว ป.4 บทที่ 6 ฝันและเป้าหมาย หัวข้อ 6.3 แบ่งเป้าหมายเป็นขั้น เรียงขั้นตอนไปสู่เป้าหมายแล้วปีนบันไดทีละขั้น และรับมือกับอุปสรรค Goal steps ladder game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css">
+<style>
+.cw{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
+.cr{display:grid;gap:12px;min-width:0;align-content:start}
+@media (min-width:900px) and (max-height:900px){.cw{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)}}
+/* ธีม: ภูเขาและบันได · ม่วงอมฟ้ายามเย็น */
+:root{--paper:#F1F0FB;--line:#DAD7F2;--orange:#5D5FD8;--orange-deep:#4345B5;--ink:#26254A;--ink-soft:#66658C}
+body{background-color:#F1F0FB;background-image:linear-gradient(135deg,transparent 0 70%,rgba(93,95,216,.08) 70% 72%,transparent 72%),linear-gradient(225deg,transparent 0 75%,rgba(93,95,216,.06) 75% 77%,transparent 77%);background-attachment:fixed}
+.topbar{background:rgba(241,240,251,.96);border-bottom:2px solid #DAD7F2}
+.hero{background:linear-gradient(180deg,#A7B4F5,#D7C9F7 60%,#F7D7E4);box-shadow:0 6px 0 #8C8FE0}.hero h1 em{color:#4345B5}
+.mtn{position:relative;display:grid;justify-items:center;align-content:start;gap:8px;min-height:clamp(300px,46vh,430px);border-radius:26px;padding:12px;background:linear-gradient(160deg,transparent 0 45%,#8C8FE0 45% 46%,#B9B8EE 46%),linear-gradient(#E3E8FF,#F7F2FF);border:3px solid #fff;overflow:hidden}
+.mtn.top .flag{animation:fw .6s 2}@keyframes fw{50%{transform:scale(1.12) rotate(-3deg)}}
+.flag{position:relative;z-index:2;background:#fff;border-radius:999px;padding:5px 14px;font-weight:700;box-shadow:0 4px 0 #DAD7F2}
+.lad{position:relative;flex:1;width:min(78%,300px);height:clamp(230px,36vh,340px);display:flex;flex-direction:column;justify-content:space-between;padding:6px 0 6px;border-left:8px solid #8A5A2B;border-right:8px solid #8A5A2B}
+.rung{position:relative;height:calc((100% - 12px)/5.2);display:grid;place-items:center;border-top:7px solid #B07A43}
+.rung span{font-size:.92rem;font-weight:700;color:#26254A;text-align:center;line-height:1.25;padding:2px 6px;opacity:0;transition:opacity .4s}.rung.on span{opacity:1;background:rgba(255,255,255,.88);border-radius:8px}
+.clm{position:absolute;left:50%;bottom:0;transform:translateX(-50%);font-size:2.4rem;transition:bottom .6s;z-index:2;pointer-events:none}
+.lad.storm{animation:stm .5s 3}@keyframes stm{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.stp{display:grid;gap:8px}.sb{display:flex;align-items:center;gap:10px;text-align:left;border:3px solid #DAD7F2;background:#fff;border-radius:14px;padding:10px 12px;font-weight:600;font-size:1.08rem;line-height:1.4;color:var(--ink)}
+.sb b{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;border:2px dashed #5D5FD8;color:#4345B5}.sb.ok{background:#E6F6EC;border-color:#4CB87A}.sb.ok b{background:#4CB87A;color:#fff;border-style:solid}.sb.no{border-color:#E57373;background:#FCE5E2}
+@media (prefers-reduced-motion:reduce){.mtn.top .flag,.lad.storm{animation:none}.clm{transition:none}}
+
+</style>
+<link rel="stylesheet" href="kruau-shell.css">
+</head>
+<body>
+<script src="kit.js"></script>
+<script src="kruau-shell.js"></script>
+<script>
+(function(){
+const {rand, pick, shuffle, gcd} = KIT;
+const uniq4 = (right, cands) => { const o = [right]; for (const c of cands) if (o.length < 4 && c != null && c !== "" && !o.includes(c)) o.push(c); return shuffle(o); };
+/* ---------- ใช้ร่วมกัน: การงานอาชีพ ป.4 ---------- */
+const mk = (html, right, cands, explain, o = {}) => { const op = uniq4(right, cands); return Object.assign({html, options:op, answer:op.indexOf(right), explain}, o); };
+const deckOf = () => { let d = []; return src => { if (!d.length) d = shuffle(src.slice()); return d.pop(); }; };
+const nbsp = s => s.replace(/(\d) (?=[ก-๙])/g, "$1\u00a0");
+/* ความถนัด 8 ด้าน (ใช้ในเกม 1.1 และ 1.2) */
+const TAL = {
+ lang:{n:"ภาษา", e:"📖", c:"#E8794B", a:["อ่านนิทาน", "เขียนเรื่องสั้น", "เล่าเรื่องให้เพื่อนฟัง", "เล่นเกมทายคำ"]},
+ math:{n:"ตัวเลขและเหตุผล", e:"🔢", c:"#4C8BD9", a:["เล่นเกมซูโดกุ", "แข่งคิดเลขเร็ว", "ทดลองวิทยาศาสตร์", "แก้ปริศนาตรรกะ"]},
+ art:{n:"ภาพและศิลปะ", e:"🎨", c:"#D9589C", a:["วาดรูประบายสี", "ปั้นดินน้ำมัน", "ออกแบบแต่งห้อง", "ถ่ายรูปวิว"]},
+ body:{n:"ร่างกายและกีฬา", e:"⚽", c:"#3FA267", a:["เตะฟุตบอล", "เต้นตามเพลง", "ว่ายน้ำ", "ปีนเครื่องเล่นในสนาม"]},
+ music:{n:"ดนตรีและจังหวะ", e:"🎵", c:"#9B6BD9", a:["ร้องเพลง", "ตีกลอง", "จำทำนองเพลงได้เร็ว", "แต่งเพลงสั้น ๆ"]},
+ people:{n:"เข้าใจผู้คน", e:"🤝", c:"#E0A11F", a:["เป็นหัวหน้ากลุ่ม", "ช่วยเพื่อนคืนดีกัน", "ทำงานเป็นทีม", "ชวนเพื่อนใหม่คุย"]},
+ self:{n:"เข้าใจตัวเอง", e:"🪞", c:"#5AA9A6", a:["เขียนบันทึกประจำวัน", "ตั้งเป้าหมายให้ตัวเอง", "นั่งคิดคนเดียวเงียบ ๆ", "ทบทวนว่าวันนี้ทำอะไรได้ดี"]},
+ nature:{n:"ธรรมชาติ", e:"🌿", c:"#7BA83A", a:["ปลูกต้นไม้", "เลี้ยงสัตว์", "ดูนกและแมลง", "เก็บใบไม้แปลก ๆ"]}
+};
+const TK = Object.keys(TAL), ACTS = TK.flatMap(k => TAL[k].a.map(a => ({a, k})));
+const AIC = {"อ่านนิทาน":"📚", "เขียนเรื่องสั้น":"✍️", "เล่าเรื่องให้เพื่อนฟัง":"🗣️", "เล่นเกมทายคำ":"🔤", "เล่นเกมซูโดกุ":"🧩", "แข่งคิดเลขเร็ว":"➗", "ทดลองวิทยาศาสตร์":"🧪", "แก้ปริศนาตรรกะ":"🧠", "วาดรูประบายสี":"🖍️", "ปั้นดินน้ำมัน":"🧱", "ออกแบบแต่งห้อง":"🛋️", "ถ่ายรูปวิว":"📷", "เตะฟุตบอล":"⚽", "เต้นตามเพลง":"💃", "ว่ายน้ำ":"🏊", "ปีนเครื่องเล่นในสนาม":"🧗", "ร้องเพลง":"🎤", "ตีกลอง":"🥁", "จำทำนองเพลงได้เร็ว":"🎶", "แต่งเพลงสั้น ๆ":"🎼", "เป็นหัวหน้ากลุ่ม":"🚩", "ช่วยเพื่อนคืนดีกัน":"🤝", "ทำงานเป็นทีม":"👫", "ชวนเพื่อนใหม่คุย":"💬", "เขียนบันทึกประจำวัน":"📔", "ตั้งเป้าหมายให้ตัวเอง":"🎯", "นั่งคิดคนเดียวเงียบ ๆ":"🧘", "ทบทวนว่าวันนี้ทำอะไรได้ดี":"🌟", "ปลูกต้นไม้":"🌱", "เลี้ยงสัตว์":"🐶", "ดูนกและแมลง":"🦋", "เก็บใบไม้แปลก ๆ":"🍂"};
+const qTal = () => { const x = pick(ACTS); return mk(`${AIC[x.a]} <b>${x.a}</b><br><small>เป็นความถนัดด้านใด</small>`, `${TAL[x.k].e} ${TAL[x.k].n}`, shuffle(TK.filter(k => k !== x.k)).slice(0, 3).map(k => `${TAL[k].e} ${TAL[k].n}`), `${x.a} เป็นความถนัดด้าน${TAL[x.k].n}`, {cols:2}); };
+/* เป้าหมาย: [ชื่อ, อีโมจิ, [ขั้นตามลำดับ], อุปสรรค [สถานการณ์, ดี, [ไม่ดี ×3]]] */
+const GO = [["ว่ายน้ำได้ 25 เมตร", "🏊", ["ฝึกหายใจใต้น้ำ", "ฝึกลอยตัว", "ฝึกเตะขา", "ฝึกใช้แขนพร้อมเตะขา", "ว่ายให้ได้ 25 เมตร"], ["ฝึกเตะขาแล้วยังจมอยู่", "ขอครูช่วยดูท่า แล้วฝึกต่อทีละนิด", ["เลิกเรียนว่ายน้ำไปเลยตั้งแต่วันนี้", "บอกตัวเองว่าคงไม่มีวันว่ายเป็นแน่นอน", "ข้ามไปว่าย 25 เมตรเลยโดยไม่ต้องฝึก"]]],
+ ["ทำเค้กวันเกิดให้แม่", "🎂", ["หาสูตรและจดรายการของ", "ไปซื้อวัตถุดิบกับพ่อ", "ผสมและอบโดยมีผู้ใหญ่ช่วย", "แต่งหน้าเค้ก", "มอบเค้กให้แม่"], ["ไปซื้อของแล้ว ร้านไม่มีครีม", "ใช้ผลไม้แต่งหน้าเค้กแทน", ["ยกเลิกทำเค้กทั้งหมดเลยดีกว่า", "โกรธร้านค้า แล้วไม่ทำอะไรต่อ", "ร้องไห้ แล้วบอกแม่ว่าไม่มีของขวัญให้"]]],
+ ["ส่งภาพเข้าประกวด", "🖼️", ["อ่านกติกาการประกวด", "ร่างภาพด้วยดินสอ", "ลงสี", "ตรวจความเรียบร้อย", "ส่งผลงานทันกำหนด"], ["ลงสีแล้วเลอะไปนิดหนึ่ง", "ค่อย ๆ แก้ หรือเปลี่ยนรอยเลอะเป็นลวดลาย", ["ขยำภาพทิ้ง แล้วไม่ส่งประกวดเลย", "ส่งไปทั้งอย่างนั้นโดยไม่ตรวจอะไร", "บอกว่าเพื่อนทำเลอะ แล้วโกรธเพื่อน"]]],
+ ["ปลูกผักบุ้งกินเอง", "🥬", ["เตรียมดินใส่กระถาง", "หว่านเมล็ด", "รดน้ำทุกวัน", "ถอนวัชพืช", "เก็บผักบุ้งมาทำกับข้าว"], ["ไปเที่ยว 2 วัน ไม่มีคนรดน้ำ", "ฝากพ่อแม่หรือเพื่อนบ้านช่วยรดน้ำ", ["ปล่อยไว้ เดี๋ยวฝนก็ตกเอง", "เลิกปลูกผัก เพราะต้องไปเที่ยว", "รดน้ำทีเดียวเยอะ ๆ จนน้ำท่วมกระถาง"]]],
+ ["อ่านหนังสือจบ 1 เล่ม", "📘", ["เลือกหนังสือที่สนใจ", "แบ่งอ่านวันละ 1 บท", "จดสิ่งที่ชอบในแต่ละบท", "อ่านบทสุดท้ายให้จบ", "เล่าเรื่องให้เพื่อนฟัง"], ["วันหนึ่งไม่ได้อ่านเพราะการบ้านเยอะ", "พรุ่งนี้อ่านต่อตามแผน ไม่ต้องเริ่มใหม่", ["เลิกอ่านไปเลย เพราะแผนพังแล้ว", "อ่านรวดเดียวจนถึงตีสองให้ทัน", "เริ่มอ่านใหม่ตั้งแต่หน้าแรก"]]]].map(g => [g[0], g[1], g[2].map(nbsp), [nbsp(g[3][0]), nbsp(g[3][1]), g[3][2].map(nbsp)]]);
+const LV = {1:{g:2, k:4}, 2:{g:2, k:5}, 3:{g:3, k:5}};
+const dG = deckOf();
+const q_ = () => { const g = pick(GO), j = rand(0, g[2].length - 2); return mk(`เป้าหมาย: ${g[1]} <b>${g[0]}</b><br><small>ขั้นต่อจาก “${g[2][j]}” คืออะไร</small>`, g[2][j + 1], g[2].filter((_, k) => k !== j + 1 && k !== j).slice(0, 3), `ลำดับ: ${g[2].join(" → ")}`, {cols:1}); };
+KIT.mount({
+  key:"gd4-63-ladder", title:"6.3 บันไดสู่ฝัน", subtitle:"แนะแนว ป.4 · บทที่ 6 ฝันและเป้าหมาย",
+  heroHTML:"เป้าหมายใหญ่ <em>ปีนทีละขั้น</em>", heroDesc:"แบ่งเป้าหมายใหญ่เป็นขั้นเล็ก ๆ แตะขั้นตอนเรียงจากขั้นแรกไปขั้นสุดท้าย ตัวละครจะปีนบันไดขึ้นไปทีละขั้น ด่านยากมีอุปสรรคมาขวางกลางทาง",
+  bubble:"ปีนขึ้นไปเลย~", progIcon:"🪜",
+  howto:["อ่านเป้าหมายบนยอดบันได","แตะขั้นตอนเรียงจากขั้นแรกไปขั้นสุดท้าย","ด่าน 3 เจออุปสรรค เลือกวิธีไปต่อ"],
+  levels:{1:{pill:"2 เป้าหมาย", color:"var(--green)", desc:"บันได 4 ขั้น"}, 2:{pill:"2 เป้าหมาย", color:"var(--blue)", desc:"บันได 5 ขั้น"}, 3:{pill:"3 เป้าหมาย", color:"var(--purple)", desc:"5 ขั้น และมีอุปสรรค"}},
+  classroom:{gen:q_},
+  play(level, ctx){
+    const L = LV[level], N = L.g; let i = 0;
+    ctx.stage.innerHTML = `<div class="cw"><div class="cr"><div class="mtn"><div class="flag"></div><div class="lad"></div></div></div><div class="cr" id="qh"></div></div>`;
+    const $ = s => ctx.stage.querySelector(s), host = $("#qh"), lad = $(".lad");
+    const next = () => { if (i >= N) return ctx.finish({targetSec:[0, 60, 80, 130][level]}); ctx.say(""); const g = dG(GO), steps = L.k === 4 ? [g[2][0], g[2][1], g[2][2], g[2][4]] : g[2], K = steps.length; let k = 0, miss = 0, obs = level === 3, obsDone = false;
+      $(".flag").innerHTML = `🚩 ${g[1]} ${g[0]}`; lad.innerHTML = steps.map((_, j) => `<div class="rung" data-j="${K - 1 - j}"><span></span></div>`).join("") + `<div class="clm">🧒</div>`;
+      const o = shuffle(steps.map((s, j) => [s, j]));
+      const draw = () => { host.innerHTML = `<div class="qcard"><div class="qlabel">เป้าหมายที่ ${i + 1} จาก ${N}</div><div class="qtext">แตะขั้นที่ <b>${k + 1}</b> จาก ${K}</div></div><div class="stp">${o.map(([s, j]) => `<button type="button" class="sb ${j < k ? "ok" : ""}" data-j="${j}" ${j < k ? "disabled" : ""}><b>${j < k ? j + 1 : ""}</b>${s}</button>`).join("")}</div>`;
+        host.querySelector(".stp").onclick = e => { const b = e.target.closest(".sb"); if (!b || b.disabled) return; const j = +b.dataset.j;
+          if (j !== k){ miss++; b.classList.add("no"); ctx.after(400, () => b.classList.remove("no")); return ctx.wrong(`ขั้นที่ ${k + 1} ต้องทำก่อนนะ ลองนึกว่าอะไรต้องมาก่อน`); }
+          k++; const r = lad.querySelector(`.rung[data-j="${k - 1}"] span`); r.textContent = steps[k - 1]; r.parentElement.classList.add("on"); lad.querySelector(".clm").style.bottom = `${k / K * 86}%`; ctx.sfx.good && ctx.sfx.good();
+          if (obs && !obsDone && k === 2){ obsDone = true; return obstacle(); }
+          if (k === K) return done(); draw(); }; };
+      const obstacle = () => { const q = mk(`⚡ อุปสรรค! <b>${g[3][0]}</b><br><small>จะไปต่ออย่างไร</small>`, g[3][1], g[3][2], "อุปสรรคไม่ได้แปลว่าต้องยอมแพ้ หาทางไปต่อทีละขั้น", {cols:1}); lad.classList.add("storm");
+        KIT.mcq(ctx, host, {label:`เป้าหมายที่ ${i + 1} จาก ${N} · อุปสรรค`, html:q.html, options:q.options, answer:q.answer, cols:1, explain:q.explain, onNext:() => { lad.classList.remove("storm"); draw(); }}); };
+      const done = () => { const s = miss === 0 ? 1 : miss <= 2 ? .5 : 0; ctx.record({q:`เรียงขั้นตอน: ${g[0]}`, a:steps.join(" → "), score:s}); ctx.correct(Math.round(s * 100), `ถึงยอดแล้ว! ${g[1]} ${g[0]}`); $(".mtn").classList.add("top"); i++; ctx.progress(i, N);
+        host.innerHTML = `<div id="nx" class="row"><button type="button" class="btn">เป้าหมายต่อไป ▶</button></div>`; host.querySelector(".btn").onclick = e => { e.target.disabled = true; $(".mtn").classList.remove("top"); next(); }; };
+      draw(); };
+    ctx.progress(0, N); next();
+  }
+});
+if (location.hostname === "localhost") window.__sc = {gen:q_, kinds:["Q"]};
+
+})();
+</script>
+</body>
+</html>

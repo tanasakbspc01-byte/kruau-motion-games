@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ทบทวนบท 1 เกมโชว์ฉันเอง · แนะแนว ป.4</title>
+<meta name="claude:search" content="เกมทบทวนท้ายบท แนะแนว ป.4 บทที่ 1 รู้จักตัวเอง ล้อหมุนเกมโชว์ ทบทวนความชอบ ความถนัด จุดเด่น และความคิดเติบโต Chapter 1 review game show.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css">
+<style>
+/* หน้าเล่นกะทัดรัด: สูงไม่เกิน 480px ที่กว้าง 820px */
+.rv{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;align-items:start}
+.rv .vis{position:relative;height:150px;border-radius:20px;overflow:hidden}
+.rv #qh{display:grid;gap:8px;min-width:0}
+.rv .qcard{padding:10px 14px}.rv .qlabel{font-size:1rem}.rv .qtext{font-size:1.15rem;line-height:1.45}
+.rv .choices{gap:8px}.rv .choice{min-height:48px;padding:6px 12px;font-size:1.02rem;line-height:1.35}
+.rv .mcq-next .btn{min-height:46px;padding:6px 18px}
+.rv .tagc{display:inline-block;border-radius:999px;padding:2px 10px;font-size:1rem;font-weight:700;color:#fff;margin-bottom:2px}
+@media (min-width:700px){.rv{grid-template-columns:240px minmax(0,1fr)}.rv .vis{height:300px}}
+/* ธีม: เวทีเกมโชว์ · ม่วงแดงกับไฟทอง */
+body{background-color:#2A1740;background-image:radial-gradient(circle at 50% -10%,rgba(255,200,80,.25),transparent 55%),repeating-conic-gradient(from 0deg at 50% -20%,rgba(255,255,255,.04) 0 6deg,transparent 6deg 12deg)}
+.topbar{background:rgba(42,23,64,.95);border-bottom:3px solid #FFC83D}.brand-name{color:#FFC83D}.brand-sub{color:#D8CCEB}.section-title{color:#F2ECFA}.say{color:#FFE58A}
+.hero{background:linear-gradient(120deg,#B31E6F,#6B2FB3);color:#fff;box-shadow:0 6px 0 #FFC83D}.hero p{color:#F7EEFF}.hero h1 em{color:#FFE27A}.hero .bubble{color:#3A2533}
+.howto,.lb,.panel{color:#3A2533}
+.vis{background:linear-gradient(#3B1F5C,#1E1030);border:4px solid #FFC83D}
+.stg{position:absolute;inset:0;display:grid;place-items:center}
+.lights{position:absolute;top:8px;left:8px;right:8px;display:flex;justify-content:center;gap:4px;flex-wrap:wrap}.lights i{width:14px;height:14px;border-radius:50%;background:#5A3D7A;border:2px solid #FFC83D}.lights i.on{background:#FFE27A;box-shadow:0 0 10px #FFE27A}
+.whl{width:min(76%,190px);transition:transform 1.4s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 6px 0 rgba(0,0,0,.35))}
+.ptr{position:absolute;top:calc(50% - min(38%,95px) - 22px);font-size:1.6rem;color:#FFE27A;text-shadow:0 2px 0 #000}
+.vis.buzz{animation:bz .35s}@keyframes bz{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}.vis.fin .lights i.on{animation:fl .5s infinite alternate}@keyframes fl{to{opacity:.4}}
+@media (max-width:699px){.whl{width:110px}.ptr{top:14px}}
+@media (prefers-reduced-motion:reduce){.whl{transition:none}}
+</style>
+<link rel="stylesheet" href="kruau-shell.css">
+</head>
+<body>
+<script src="kit.js"></script>
+<script src="kruau-shell.js"></script>
+<script>
+(function(){
+const {rand, pick, shuffle, gcd} = KIT;
+const uniq4 = (right, cands) => { const o = [right]; for (const c of cands) if (o.length < 4 && c != null && c !== "" && !o.includes(c)) o.push(c); return shuffle(o); };
+/* ---------- ใช้ร่วมกัน: การงานอาชีพ ป.4 ---------- */
+const mk = (html, right, cands, explain, o = {}) => { const op = uniq4(right, cands); return Object.assign({html, options:op, answer:op.indexOf(right), explain}, o); };
+const deckOf = () => { let d = []; return src => { if (!d.length) d = shuffle(src.slice()); return d.pop(); }; };
+const nbsp = s => s.replace(/(\d) (?=[ก-๙])/g, "$1\u00a0");
+const KEY = "gr4-1-show", TITLE = "ทบทวนบท 1 · เกมโชว์ฉันเอง", SUB = "แนะแนว ป.4 · บทที่ 1 รู้จักตัวเอง", HERO = "ล้อหมุนเกมโชว์ <em>รู้จักตัวเอง</em>", DESC = "หมุนวงล้อสุ่มหัวข้อ 1.1–1.4 แล้วตอบคำถาม ตอบถูกได้ไฟเวทีสว่างขึ้นทีละดวง", ICON = "🎡", BUB = "ยินดีต้อนรับสู่เกมโชว์!";
+const TAGS = {t11:["1.1 ฉันชอบอะไร", "#F0679E"], t12:["1.2 ฉันถนัดอะไร", "#4C8BD9"], t13:["1.3 จุดเด่นของฉัน", "#E0A11F"], t14:["1.4 สิ่งที่อยากพัฒนา", "#3FA267"]};
+const BANK = [["t11", "ข้อใดบอกว่าเรา “ชอบ” สิ่งนั้นจริง ๆ", "ทำแล้วสนุก อยากทำอีกเรื่อย ๆ", ["มีคนบังคับให้ทำทุกวันจนเคยชิน", "ทำแล้วเบื่อ อยากเลิกเร็ว ๆ", "เพื่อนทุกคนทำ เลยต้องทำตามเพื่อน"], "ความชอบคือสิ่งที่ทำแล้วมีความสุขและอยากทำอีก"], ["t11", "ความชอบของแต่ละคนเป็นอย่างไร", "แต่ละคนชอบไม่เหมือนกันได้", ["ทุกคนในห้องต้องชอบเหมือนกันหมด", "ชอบอะไรแล้วห้ามเปลี่ยนตลอดชีวิต", "ต้องชอบตามที่เพื่อนสนิทชอบเท่านั้น"], "ความชอบเป็นของแต่ละคน และเปลี่ยนได้"], ["t11", "อยากรู้ว่าตัวเองชอบอะไร ควรทำอย่างไร", "ลองทำกิจกรรมใหม่ ๆ แล้วสังเกตความรู้สึก", ["รอให้คนอื่นบอกว่าเราชอบอะไร", "ทำแต่สิ่งเดิมซ้ำ ๆ ทุกวัน ไม่ลองอย่างอื่น", "เลือกตามที่โฆษณาในโทรศัพท์บอกเสมอ"], "การลองสิ่งใหม่ ช่วยให้ค้นพบความชอบ"], ["t11", "เพื่อนชอบเต้น แต่เราชอบอ่านนิทาน ควรคิดอย่างไร", "ดีทั้งคู่ ทุกคนมีความชอบของตัวเอง", ["เราต้องเลิกอ่านนิทาน แล้วไปเต้นแทน", "เพื่อนต้องเลิกเต้น มาอ่านนิทานกับเรา", "ความชอบของเราแย่กว่าของเพื่อนแน่นอน"], "ความชอบที่ต่างกัน ไม่มีใครดีกว่าใคร"], ["t12", "“ปลูกต้นไม้ เลี้ยงสัตว์” เป็นความถนัดด้านใด", "🌿 ธรรมชาติ", ["🎵 ดนตรีและจังหวะ", "🔢 ตัวเลขและเหตุผล", "📖 ภาษา"], "ชอบและเข้าใจธรรมชาติ คือความถนัดด้านธรรมชาติ", 2], ["t12", "“เป็นหัวหน้ากลุ่ม ช่วยเพื่อนคืนดีกัน” เป็นความถนัดด้านใด", "🤝 เข้าใจผู้คน", ["🎨 ภาพและศิลปะ", "⚽ ร่างกายและกีฬา", "🌿 ธรรมชาติ"], "เข้าใจและทำงานกับผู้อื่นได้ดี คือด้านผู้คน", 2], ["t12", "“จำทำนองเพลงได้เร็ว ตีกลองตามจังหวะ” เป็นความถนัดด้านใด", "🎵 ดนตรีและจังหวะ", ["📖 ภาษา", "🤝 เข้าใจผู้คน", "🔢 ตัวเลขและเหตุผล"], "จับจังหวะและทำนองได้ดี คือด้านดนตรี", 2], ["t12", "ความถนัดคืออะไร", "สิ่งที่เราทำได้ดีและเรียนรู้ได้เร็ว", ["สิ่งที่พ่อแม่อยากให้เราเป็นเท่านั้น", "สิ่งที่ทำไม่ได้เลยแม้จะฝึกมานาน", "สิ่งที่ทุกคนในห้องทำได้เหมือนกันหมด"], "ความถนัดคือสิ่งที่เราทำได้ดีเป็นพิเศษ"], ["t13", "ต้นซ้อมเตะบอลทุกเย็น ล้มหลายครั้งก็ลุกขึ้นซ้อมต่อ ต้นมีจุดเด่นอะไร", "🐢 อดทน", ["💝 มีน้ำใจ", "😆 มีอารมณ์ขัน", "🔍 ช่างสังเกต"], "ล้มแล้วลุกซ้อมต่อ แสดงว่าอดทน", 2], ["t13", "ภูเก็บเงินได้ที่สนาม แล้วนำไปส่งครูทันที ภูมีจุดเด่นอะไร", "🤞 ซื่อสัตย์", ["😆 มีอารมณ์ขัน", "💡 คิดสร้างสรรค์", "⏰ ตรงต่อเวลา"], "ของไม่ใช่ของเราต้องคืน แสดงว่าซื่อสัตย์", 2], ["t13", "แบมนำกล่องเก่ามาทำเป็นบ้านตุ๊กตาแปลกใหม่ แบมมีจุดเด่นอะไร", "💡 คิดสร้างสรรค์", ["🤞 ซื่อสัตย์", "⏰ ตรงต่อเวลา", "🧊 ใจเย็น"], "ทำของเก่าให้เป็นของใหม่ แสดงว่าคิดสร้างสรรค์", 2], ["t13", "จุดเด่นของเราคืออะไร", "สิ่งดี ๆ ที่เราทำได้ หรือนิสัยดีที่เรามี", ["สิ่งที่เราทำไม่ได้เลยสักครั้ง", "เรื่องที่เพื่อนชอบล้อเราบ่อย ๆ", "สิ่งที่เราต้องซ่อนไม่ให้ใครรู้"], "ทุกคนมีจุดเด่น ลองสังเกตสิ่งดี ๆ ในตัวเอง"], ["t14", "ข้อใดเป็น “ความคิดเติบโต”", "ฉันยังทำไม่ได้ แต่ถ้าฝึกจะทำได้", ["ฉันไม่เก่งเรื่องนี้ ไม่ต้องลองหรอก", "ทำผิดแบบนี้แปลว่าฉันโง่มาก", "ยากเกินไปแล้ว ยอมแพ้ดีกว่า"], "คำว่า “ยัง” ทำให้รู้ว่าฝึกต่อแล้วจะทำได้"], ["t14", "ทำโจทย์ผิด ควรคิดอย่างไร", "ได้รู้ว่าต้องแก้ตรงไหน", ["ฉันคงไม่เก่งเรื่องนี้ไปตลอดชีวิต", "ซ่อนสมุดไว้ไม่ให้ใครเห็นว่าผิด", "โทษว่าเพื่อนทำให้เราทำผิด"], "ความผิดพลาดคือบทเรียน"], ["t14", "อยากลายมือสวยขึ้น ควรทำอย่างไร", "คัดลายมือวันละครึ่งหน้า", ["รอให้ลายมือสวยขึ้นเองตามอายุ", "ให้เพื่อนเขียนการบ้านแทนทุกวัน", "เลิกเขียนด้วยมือ แล้วพิมพ์อย่างเดียว"], "ฝึกทีละนิดสม่ำเสมอ ช่วยให้พัฒนาได้จริง"], ["t14", "เพื่อนเก่งกว่า ควรคิดอย่างไร", "จะถามเพื่อนว่าฝึกอย่างไร", ["เพื่อนเกิดมาเก่ง เราไม่มีทางสู้ได้", "ไม่คุยกับเพื่อนคนนั้นอีกแล้ว", "เลิกพยายาม ปล่อยให้เพื่อนเก่งคนเดียว"], "เรียนรู้จากเพื่อนที่เก่ง ช่วยให้เราเก่งขึ้น"]].map(b => [b[0], b[1], nbsp(b[2]), b[3].map(nbsp), b[4], b[5]]);
+const VIS = {html:`<div class="stg"><div class="lights">${"<i></i>".repeat(12)}</div><svg class="whl" viewBox="-100 -100 200 200" aria-hidden="true">${Object.values(TAGS).map((t, k) => `<path d="M0 0L${100 * Math.cos((k * 90 - 90) * Math.PI / 180)} ${100 * Math.sin((k * 90 - 90) * Math.PI / 180)}A100 100 0 0 1 ${100 * Math.cos((k * 90) * Math.PI / 180)} ${100 * Math.sin((k * 90) * Math.PI / 180)}Z" fill="${t[1]}" stroke="#fff" stroke-width="4"/><text x="${55 * Math.cos((k * 90 - 45) * Math.PI / 180)}" y="${55 * Math.sin((k * 90 - 45) * Math.PI / 180) + 8}" text-anchor="middle" font-size="26" font-weight="700" fill="#fff">1.${k + 1}</text>`).join("")}<circle r="16" fill="#fff" stroke="#3A2533" stroke-width="4"/></svg><div class="ptr">▼</div></div>`, rot:0,
+  init(V, N){ V.querySelectorAll(".lights i").forEach((l, k) => l.style.display = k < N ? "" : "none"); },
+  ask(V, t, i){ const k = Object.keys(TAGS).indexOf(t); this.rot += 720 + ((360 - (k * 90 + 45)) - (this.rot % 360) + 360) % 360; V.querySelector(".whl").style.transform = `rotate(${this.rot}deg)`; },
+  good(V, n){ const l = V.querySelectorAll(".lights i")[n - 1]; if (l) l.classList.add("on"); }, bad(V){ V.classList.add("buzz"); setTimeout(() => V.classList.remove("buzz"), 400); },
+  end(V, g, N){ V.classList.add("fin"); }};
+const NL = {1:8, 2:10, 3:12};
+const DK = {}; Object.keys(TAGS).forEach(t => DK[t] = deckOf());
+const pickQ = t => { const b = DK[t](BANK.filter(x => x[0] === t)); return mk(b[1], b[2], b[3], b[4], {cols:b[5] || 1, tag:t}); };
+const round = lv => { const T = Object.keys(TAGS), out = []; let r = []; while (out.length < NL[lv]) { if (!r.length) r = shuffle(T.slice()); out.push(r.pop()); } return out; };
+KIT.mount({
+  key:KEY, title:TITLE, subtitle:SUB, heroHTML:HERO, heroDesc:DESC, progIcon:ICON, bubble:BUB,
+  howto:["อ่านคำถามจากหัวข้อย่อยของบทนี้", "แตะคำตอบที่ถูกที่สุด", "ด่าน 3 ตอบได้ครั้งเดียว ไม่มีคำใบ้"],
+  levels:{1:{pill:"8 ข้อ", color:"var(--green)", desc:"ทบทวนครบทุกหัวข้อย่อย มีคำใบ้"}, 2:{pill:"10 ข้อ", color:"var(--blue)", desc:"ข้อมากขึ้น ยังมีคำใบ้"}, 3:{pill:"12 ข้อ", color:"var(--purple)", desc:"ตอบได้ครั้งเดียว"}},
+  classroom:{gen: lv => pickQ(pick(Object.keys(TAGS)))},
+  play(level, ctx){
+    const R = round(level), N = R.length; let i = 0, good = 0;
+    ctx.stage.innerHTML = `<div class="rv"><div class="vis">${VIS.html}</div><div id="qh"></div></div>`;
+    const V = ctx.stage.querySelector(".vis"), host = ctx.stage.querySelector("#qh"); VIS.init(V, N);
+    const next = () => { if (i >= N) { VIS.end(V, good, N); return ctx.after(1400, () => ctx.finish({targetSec:[0, 90, 110, 130][level]})); }
+      ctx.say(""); const q = pickQ(R[i]), T = TAGS[R[i]]; VIS.ask(V, R[i], i); let counted = false;
+      KIT.mcq(ctx, host, Object.assign({label:`ข้อที่ ${i + 1} จาก ${N}`, html:`<span class="tagc" style="background:${T[1]}">${T[0]}</span><br>${q.html}`, options:q.options, answer:q.answer, cols:q.cols, explain:q.explain, onNext:() => { i++; ctx.progress(i, N); next(); }}, level < 3 ? {hint:"💡 ลองนึกถึงสิ่งที่เรียนในหัวข้อนี้ (เหลืออีก 1 ครั้ง)"} : {}));
+      host.querySelector(".choices").addEventListener("click", e => { const b = e.target.closest(".choice"); if (!b || counted) return;
+        if (b.classList.contains("right")) { counted = true; good++; VIS.good(V, good, N); }
+        else if (b.classList.contains("wrong")) { VIS.bad(V); if (host.querySelector(".choice.show")) counted = true; } }); };
+    ctx.progress(0, N); next();
+  }
+});
+if (location.hostname === "localhost") window.__sc = {gen:t => pickQ(t), kinds:Object.keys(TAGS)};
+
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>6.1 ประตูสู่ความฝัน · แนะแนว ป.4</title>
+<meta name="claude:search" content="เกมประตูสู่ความฝัน แนะแนว ป.4 บทที่ 6 ฝันและเป้าหมาย หัวข้อ 6.1 ฉันฝันอยากเป็นอะไร จับคู่ความชอบกับอาชีพ และก้าวเล็ก ๆ ที่ทำได้ตั้งแต่วันนี้ Dream job matching game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css">
+<style>
+.cw{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
+.cr{display:grid;gap:12px;min-width:0;align-content:start}
+@media (min-width:900px) and (max-height:900px){.cw{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)}}
+/* ธีม: เมืองบนเมฆยามรุ่งเช้า · พีชกับฟ้า */
+:root{--paper:#FFF4EC;--line:#F7DCCB;--orange:#F07F5A;--orange-deep:#D2603D;--ink:#3A2A2E;--ink-soft:#7D6668}
+body{background-color:#FFF4EC;background-image:linear-gradient(180deg,#FFD7C2 0%,#FFF4EC 35%,#E3F1FF 100%);background-attachment:fixed}
+.topbar{background:rgba(255,244,236,.95);border-bottom:2px solid #F7DCCB}
+.hero{background:linear-gradient(120deg,#FFB199,#FFD6A5 40%,#BDE0FE);box-shadow:0 6px 0 #F0A080}.hero h1 em{color:#7A4FD0}
+.sky3{position:relative;display:grid;justify-items:center;align-content:center;gap:4px;min-height:clamp(240px,34vh,330px);border-radius:28px;background:linear-gradient(#BDE0FE,#FFE5D9);border:3px solid #fff;overflow:hidden}
+.cld{position:absolute;font-size:3.4rem;opacity:.9;animation:cl 9s infinite alternate ease-in-out}.c1{left:6%;top:10%}.c2{right:8%;top:22%;font-size:2.6rem;animation-delay:-4s}@keyframes cl{to{transform:translateX(30px)}}
+.pot3{position:relative;display:grid;justify-items:center}.cauldron{font-size:clamp(4.4rem,12vw,6rem);line-height:1}
+.i1,.i2{position:absolute;top:-34px;font-size:2.6rem;animation:fl3 1.6s infinite alternate}.i1{left:-26px}.i2{right:-26px;animation-delay:-.8s}@keyframes fl3{to{transform:translateY(-8px)}}
+.out{font-size:clamp(3rem,9vw,4.4rem);background:#fff;border-radius:50%;width:1.6em;height:1.6em;display:grid;place-items:center;box-shadow:0 0 0 6px rgba(255,255,255,.5)}
+.sky3.pop .out{animation:po .8s;box-shadow:0 0 30px #FFD45E}@keyframes po{0%{transform:scale(.2)}60%{transform:scale(1.25)}}
+.ing{display:inline-block;background:#FFF1E6;border-radius:12px;padding:2px 10px}
+@media (prefers-reduced-motion:reduce){.cld,.i1,.i2,.sky3.pop .out{animation:none}}
+
+</style>
+<link rel="stylesheet" href="kruau-shell.css">
+</head>
+<body>
+<script src="kit.js"></script>
+<script src="kruau-shell.js"></script>
+<script>
+(function(){
+const {rand, pick, shuffle, gcd} = KIT;
+const uniq4 = (right, cands) => { const o = [right]; for (const c of cands) if (o.length < 4 && c != null && c !== "" && !o.includes(c)) o.push(c); return shuffle(o); };
+/* ---------- ใช้ร่วมกัน: การงานอาชีพ ป.4 ---------- */
+const mk = (html, right, cands, explain, o = {}) => { const op = uniq4(right, cands); return Object.assign({html, options:op, answer:op.indexOf(right), explain}, o); };
+const deckOf = () => { let d = []; return src => { if (!d.length) d = shuffle(src.slice()); return d.pop(); }; };
+const nbsp = s => s.replace(/(\d) (?=[ก-๙])/g, "$1\u00a0");
+/* ความถนัด 8 ด้าน (ใช้ในเกม 1.1 และ 1.2) */
+const TAL = {
+ lang:{n:"ภาษา", e:"📖", c:"#E8794B", a:["อ่านนิทาน", "เขียนเรื่องสั้น", "เล่าเรื่องให้เพื่อนฟัง", "เล่นเกมทายคำ"]},
+ math:{n:"ตัวเลขและเหตุผล", e:"🔢", c:"#4C8BD9", a:["เล่นเกมซูโดกุ", "แข่งคิดเลขเร็ว", "ทดลองวิทยาศาสตร์", "แก้ปริศนาตรรกะ"]},
+ art:{n:"ภาพและศิลปะ", e:"🎨", c:"#D9589C", a:["วาดรูประบายสี", "ปั้นดินน้ำมัน", "ออกแบบแต่งห้อง", "ถ่ายรูปวิว"]},
+ body:{n:"ร่างกายและกีฬา", e:"⚽", c:"#3FA267", a:["เตะฟุตบอล", "เต้นตามเพลง", "ว่ายน้ำ", "ปีนเครื่องเล่นในสนาม"]},
+ music:{n:"ดนตรีและจังหวะ", e:"🎵", c:"#9B6BD9", a:["ร้องเพลง", "ตีกลอง", "จำทำนองเพลงได้เร็ว", "แต่งเพลงสั้น ๆ"]},
+ people:{n:"เข้าใจผู้คน", e:"🤝", c:"#E0A11F", a:["เป็นหัวหน้ากลุ่ม", "ช่วยเพื่อนคืนดีกัน", "ทำงานเป็นทีม", "ชวนเพื่อนใหม่คุย"]},
+ self:{n:"เข้าใจตัวเอง", e:"🪞", c:"#5AA9A6", a:["เขียนบันทึกประจำวัน", "ตั้งเป้าหมายให้ตัวเอง", "นั่งคิดคนเดียวเงียบ ๆ", "ทบทวนว่าวันนี้ทำอะไรได้ดี"]},
+ nature:{n:"ธรรมชาติ", e:"🌿", c:"#7BA83A", a:["ปลูกต้นไม้", "เลี้ยงสัตว์", "ดูนกและแมลง", "เก็บใบไม้แปลก ๆ"]}
+};
+const TK = Object.keys(TAL), ACTS = TK.flatMap(k => TAL[k].a.map(a => ({a, k})));
+const AIC = {"อ่านนิทาน":"📚", "เขียนเรื่องสั้น":"✍️", "เล่าเรื่องให้เพื่อนฟัง":"🗣️", "เล่นเกมทายคำ":"🔤", "เล่นเกมซูโดกุ":"🧩", "แข่งคิดเลขเร็ว":"➗", "ทดลองวิทยาศาสตร์":"🧪", "แก้ปริศนาตรรกะ":"🧠", "วาดรูประบายสี":"🖍️", "ปั้นดินน้ำมัน":"🧱", "ออกแบบแต่งห้อง":"🛋️", "ถ่ายรูปวิว":"📷", "เตะฟุตบอล":"⚽", "เต้นตามเพลง":"💃", "ว่ายน้ำ":"🏊", "ปีนเครื่องเล่นในสนาม":"🧗", "ร้องเพลง":"🎤", "ตีกลอง":"🥁", "จำทำนองเพลงได้เร็ว":"🎶", "แต่งเพลงสั้น ๆ":"🎼", "เป็นหัวหน้ากลุ่ม":"🚩", "ช่วยเพื่อนคืนดีกัน":"🤝", "ทำงานเป็นทีม":"👫", "ชวนเพื่อนใหม่คุย":"💬", "เขียนบันทึกประจำวัน":"📔", "ตั้งเป้าหมายให้ตัวเอง":"🎯", "นั่งคิดคนเดียวเงียบ ๆ":"🧘", "ทบทวนว่าวันนี้ทำอะไรได้ดี":"🌟", "ปลูกต้นไม้":"🌱", "เลี้ยงสัตว์":"🐶", "ดูนกและแมลง":"🦋", "เก็บใบไม้แปลก ๆ":"🍂"};
+const qTal = () => { const x = pick(ACTS); return mk(`${AIC[x.a]} <b>${x.a}</b><br><small>เป็นความถนัดด้านใด</small>`, `${TAL[x.k].e} ${TAL[x.k].n}`, shuffle(TK.filter(k => k !== x.k)).slice(0, 3).map(k => `${TAL[k].e} ${TAL[k].n}`), `${x.a} เป็นความถนัดด้าน${TAL[x.k].n}`, {cols:2}); };
+/* [ความชอบ 1, ความชอบ 2, อาชีพ, อีโมจิ, กลุ่ม, ก้าวเล็ก ๆ วันนี้] */
+const DR = [["🐶 รักสัตว์", "🔬 ชอบวิทยาศาสตร์", "สัตวแพทย์", "🧑‍⚕️", "care", "ช่วยดูแลสัตว์เลี้ยงที่บ้าน และตั้งใจเรียนวิทยาศาสตร์"], ["🖍️ ชอบวาดรูป", "💻 ชอบใช้คอมพิวเตอร์", "นักออกแบบกราฟิก", "🎨", "art", "ฝึกวาดรูปทุกวัน และลองวาดภาพในคอมพิวเตอร์"], ["🍳 ชอบทำอาหาร", "🧪 ชอบลองสูตรใหม่", "เชฟ", "👨‍🍳", "food", "ช่วยพ่อแม่ทำอาหารง่าย ๆ ที่บ้าน"], ["🔢 ชอบตัวเลข", "🧱 ชอบต่อบล็อกสร้างของ", "วิศวกร", "👷", "tech", "ฝึกโจทย์คณิต และลองต่อโมเดลตามแบบ"], ["🤒 อยากช่วยคนป่วย", "🧘 ใจเย็นและอดทน", "พยาบาล", "👩‍⚕️", "care", "ฝึกปฐมพยาบาลเบื้องต้น และดูแลคนในบ้านเวลาไม่สบาย"], ["📖 ชอบเล่าเรื่อง", "🧒 ชอบเล่นกับน้อง ๆ", "ครู", "🧑‍🏫", "edu", "ช่วยสอนการบ้านน้อง และฝึกอธิบายให้เพื่อนเข้าใจ"], ["⚽ ชอบเล่นกีฬา", "📣 ชอบแนะนำเพื่อน", "โค้ชกีฬา", "🏅", "edu", "ซ้อมกีฬาสม่ำเสมอ และช่วยเพื่อนฝึกซ้อม"], ["🌱 ชอบปลูกต้นไม้", "🌾 ชอบอยู่กับธรรมชาติ", "เกษตรกร", "🧑‍🌾", "farm", "ปลูกผักในกระถาง แล้วจดว่าโตวันละเท่าไร"], ["🌙 ชอบดูดาว", "➗ ชอบคำนวณ", "นักดาราศาสตร์", "🔭", "sci", "อ่านหนังสือเรื่องอวกาศ และสังเกตดวงจันทร์ทุกคืน"], ["🎤 ชอบร้องเพลง", "🎭 ชอบแสดงบนเวที", "นักร้อง", "🎶", "art", "ฝึกร้องเพลง และอาสาร้องเพลงในงานโรงเรียน"], ["🎮 ชอบเล่นเกม", "🧩 ชอบแก้ปัญหา", "โปรแกรมเมอร์", "👩‍💻", "tech", "ลองเขียนโปรแกรมง่าย ๆ ในวิชาวิทยาการคำนวณ"], ["🦸 อยากช่วยเหลือคน", "💪 กล้าหาญและแข็งแรง", "นักดับเพลิง", "🧑‍🚒", "safe", "ออกกำลังกายทุกวัน และเรียนรู้วิธีป้องกันไฟไหม้"], ["📚 ชอบอ่านหนังสือ", "✍️ ชอบเขียน", "นักเขียน", "📝", "art", "เขียนบันทึกหรือเรื่องสั้นทุกสัปดาห์"], ["🔧 ชอบซ่อมของ", "🏍️ สนใจเครื่องยนต์", "ช่างยนต์", "🧑‍🔧", "tech", "ช่วยพ่อดูแลจักรยาน และสังเกตวิธีซ่อม"]].map(a => [a[0], a[1], a[2], a[3], a[4], nbsp(a[5])]);
+const dD = deckOf();
+const oth = (d, k = 3) => shuffle(DR.filter(x => x[4] !== d[4])).slice(0, k);
+const qA = () => { const d = dD(DR); return Object.assign(mk(`<span class="ing">${d[0]}</span> + <span class="ing">${d[1]}</span><br><small>ความชอบนี้ เหมาะกับอาชีพใด</small>`, `${d[3]} ${d[2]}`, oth(d).map(x => `${x[3]} ${x[2]}`), `${d[0]} + ${d[1]} → ${d[2]}`, {cols:2}), {d}); };
+const qB = () => { const d = dD(DR); return Object.assign(mk(`อยากเป็น <b>${d[3]} ${d[2]}</b><br><small>ความชอบคู่ใดช่วยได้มากที่สุด</small>`, `${d[0]} + ${d[1]}`, oth(d).map(x => `${x[0]} + ${x[1]}`), `${d[2]} ใช้ความชอบ ${d[0]} และ ${d[1]}`, {cols:1}), {d}); };
+const qC = () => { const d = dD(DR); return Object.assign(mk(`ฝันอยากเป็น <b>${d[3]} ${d[2]}</b><br><small>วันนี้ ป.4 อย่างเราทำอะไรได้บ้าง</small>`, d[5], oth(d).map(x => x[5]), `ก้าวเล็ก ๆ วันนี้ พาเข้าใกล้ความฝันทีละนิด`, {cols:1}), {d}); };
+const PLAN = {1:"AAAAAA", 2:"AABABABB", 3:"ABCABCAC"};
+KIT.mount({
+  key:"gd4-61-dream", title:"6.1 ประตูสู่ความฝัน", subtitle:"แนะแนว ป.4 · บทที่ 6 ฝันและเป้าหมาย",
+  heroHTML:"ความชอบของเรา <em>พาไปสู่ความฝัน</em>", heroDesc:"ใส่ความชอบ 2 อย่างลงหม้อวิเศษ แล้วทายว่าจะได้อาชีพในฝันแบบไหน ด่านยากต้องบอกด้วยว่าวันนี้เด็ก ป.4 เริ่มก้าวเล็ก ๆ ได้อย่างไร",
+  bubble:"ผสมความฝันกัน~", progIcon:"🌈",
+  howto:["ดูความชอบ 2 อย่างในหม้อวิเศษ","เลือกอาชีพที่เหมาะที่สุด","ด่าน 3 เลือกก้าวเล็ก ๆ ที่ทำได้ตั้งแต่วันนี้"],
+  levels:{1:{pill:"6 ข้อ", color:"var(--green)", desc:"ความชอบ → อาชีพ"}, 2:{pill:"8 ข้อ", color:"var(--blue)", desc:"สลับ อาชีพ → ความชอบ"}, 3:{pill:"8 ข้อ", color:"var(--purple)", desc:"รวมก้าวเล็ก ๆ วันนี้"}},
+  classroom:{gen: lv => lv === 1 ? qA() : pick([qA, qB, qC])()},
+  play(level, ctx){
+    const P = PLAN[level], N = P.length; let i = 0;
+    ctx.stage.innerHTML = `<div class="cw"><div class="cr"><div class="sky3"><div class="cld c1">☁️</div><div class="cld c2">☁️</div><div class="pot3"><span class="i1"></span><span class="i2"></span><div class="cauldron">🫕</div></div><div class="out">✨</div></div></div><div class="cr" id="qh"></div></div>`;
+    const $ = s => ctx.stage.querySelector(s), host = $("#qh");
+    const next = () => { if (i >= N) return ctx.finish({targetSec:[0, 60, 80, 100][level]}); ctx.say(""); const q = ({A:qA, B:qB, C:qC})[P[i]](), d = q.d;
+      $(".i1").textContent = P[i] === "A" ? d[0].split(" ")[0] : "❔"; $(".i2").textContent = P[i] === "A" ? d[1].split(" ")[0] : "❔"; $(".out").textContent = P[i] === "A" ? "❔" : d[3]; $(".sky3").classList.remove("pop");
+      KIT.mcq(ctx, host, {label:`ข้อที่ ${i + 1} จาก ${N}`, html:q.html, options:q.options, answer:q.answer, cols:q.cols, explain:q.explain, hint:"💡 อาชีพไหนได้ใช้ความชอบทั้งสองอย่าง (เหลืออีก 1 ครั้ง)", onNext:() => { i++; ctx.progress(i, N); next(); }});
+      host.querySelector(".choices").addEventListener("click", () => { if (!host.querySelector(".choice.right, .choice.show") || $(".sky3").classList.contains("pop")) return; $(".i1").textContent = d[0].split(" ")[0]; $(".i2").textContent = d[1].split(" ")[0]; $(".out").textContent = d[3]; $(".sky3").classList.add("pop"); }); };
+    ctx.progress(0, N); next();
+  }
+});
+if (location.hostname === "localhost") window.__sc = {gen:k => ({A:qA, B:qB, C:qC})[k](), kinds:["A", "B", "C"]};
+
+})();
+</script>
+</body>
+</html>

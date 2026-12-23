@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4.2 สมุดจดงานจอมจำ · แนะแนว ป.4</title>
+<meta name="claude:search" content="เกมสมุดจดงานจอมจำ แนะแนว ป.4 บทที่ 4 เรียนเก่งด้วยนิสัยดี หัวข้อ 4.2 จดงานไม่ให้ลืม ฟังครูสั่งงาน แล้วจดวิชา งาน และวันส่งลงปฏิทิน Homework planner game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css">
+<style>
+.cw{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
+.cr{display:grid;gap:12px;min-width:0;align-content:start}
+@media (min-width:900px) and (max-height:900px){.cw{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)}}
+/* ธีม: สมุดจดงาน · กระดาษเส้นบรรทัด */
+:root{--paper:#FDFBF3;--line:#E6E0CC;--orange:#3B6FD8;--orange-deep:#2853AD;--ink:#26304A;--ink-soft:#5F6880}
+body{background-color:#FDFBF3;background-image:linear-gradient(90deg,transparent 0 60px,#F3B0B0 60px 62px,transparent 62px),repeating-linear-gradient(transparent 0 31px,#D6E3F5 31px 32px)}
+.topbar{background:rgba(253,251,243,.96);border-bottom:2px solid #D6E3F5}
+.hero{background:#FFF7C7;border:3px solid #26304A;border-radius:6px 22px 6px 22px;box-shadow:5px 5px 0 #3B6FD8}.hero h1 em{color:#3B6FD8}
+.tch{display:flex;gap:10px;align-items:flex-start}.tav{font-size:3rem;line-height:1}
+.sp{position:relative;flex:1;background:#fff;border:3px solid #26304A;border-radius:6px 20px 20px 20px;padding:12px 14px;font-size:1.2rem;line-height:1.6;font-weight:600}.sp small{color:#5F6880}.sp b{color:#C0392B}
+.cal{display:grid;gap:8px;background:#fff;border:3px solid #26304A;border-radius:14px;padding:10px}.ch{font-weight:700}
+.wk{display:grid;grid-template-columns:auto repeat(5,minmax(0,1fr));gap:6px;align-items:center}.wl{font-size:.85rem;font-weight:700;color:#5F6880;width:70px}
+.day{position:relative;border:2px solid #CBD5E6;background:#F5F8FD;border-radius:10px;padding:10px 0;font-weight:700;font-size:1rem;color:var(--ink)}.day i{display:block;font-style:normal;font-size:.7rem;color:#C0392B}
+.day.today{border-color:#C0392B;background:#FDECEA}.day.past{opacity:.4}
+.cal.live .day:not(:disabled){border-color:#3B6FD8;background:#fff;box-shadow:0 3px 0 #3B6FD8;cursor:pointer}
+.day.due{background:#3B6FD8;color:#fff;border-color:#2853AD}.day.due::after{content:"⭕";position:absolute;inset:-4px;font-size:2.6rem;line-height:1;display:grid;place-items:center;opacity:.6;color:#C0392B}
+.day.x{background:#FDECEA;text-decoration:line-through}
+.book{display:grid;gap:4px;background:#fff;border:3px solid #26304A;border-radius:4px 14px 14px 4px;border-left:14px solid #3B6FD8;padding:10px 14px}.bh{font-weight:700;margin-bottom:4px}
+.ln{display:grid;grid-template-columns:54px 1fr;gap:8px;align-items:center;border-bottom:2px solid #D6E3F5;padding:5px 0;font-size:1.1rem}.ln b{color:#5F6880}
+.ln span{color:#B8BFCC}.ln span.ink{color:#2853AD;font-weight:700;font-family:inherit;animation:ik .4s}@keyframes ik{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+.ask{font-weight:700;font-size:1.2rem;margin:4px 0}.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.opts.one{grid-template-columns:1fr}
+@media (max-width:640px){.wl{width:auto;font-size:.7rem}.wk{grid-template-columns:46px repeat(5,minmax(0,1fr))}}
+
+</style>
+<link rel="stylesheet" href="kruau-shell.css">
+</head>
+<body>
+<script src="kit.js"></script>
+<script src="kruau-shell.js"></script>
+<script>
+(function(){
+const {rand, pick, shuffle, gcd} = KIT;
+const uniq4 = (right, cands) => { const o = [right]; for (const c of cands) if (o.length < 4 && c != null && c !== "" && !o.includes(c)) o.push(c); return shuffle(o); };
+/* ---------- ใช้ร่วมกัน: การงานอาชีพ ป.4 ---------- */
+const mk = (html, right, cands, explain, o = {}) => { const op = uniq4(right, cands); return Object.assign({html, options:op, answer:op.indexOf(right), explain}, o); };
+const deckOf = () => { let d = []; return src => { if (!d.length) d = shuffle(src.slice()); return d.pop(); }; };
+const nbsp = s => s.replace(/(\d) (?=[ก-๙])/g, "$1\u00a0");
+const DN = ["จันทร์", "อังคาร", "พุธ", "พฤหัสบดี", "ศุกร์"];
+const SUB = {คณิต:"🔢", ภาษาไทย:"📚", วิทยาศาสตร์:"🔬", อังกฤษ:"🔤", ศิลปะ:"🎨", สังคม:"🌏"};
+/* งาน: [วิชา, งานที่ถูก, [งานที่จดผิด ×2], ข้อความครูตามด่าน (ใส่ {d} แทนวันส่ง)] */
+const JOB = [["คณิต", "แบบฝึกหัดหน้า 24 ข้อ 1–10", ["แบบฝึกหัดหน้า 42 ข้อ 1–10", "แบบฝึกหัดหน้า 24 ทุกข้อ"]], ["ภาษาไทย", "คัดลายมือ 1 หน้า", ["คัดลายมือ 10 หน้า", "แต่งกลอน 1 บท"]], ["วิทยาศาสตร์", "นำขวดพลาสติกเปล่ามา 1 ใบ", ["นำขวดแก้วมา 1 ใบ", "นำขวดพลาสติกมา 10 ใบ"]], ["อังกฤษ", "ท่องคำศัพท์ 10 คำ สอบย่อย", ["ท่องคำศัพท์ 100 คำ", "เขียนเรียงความ 1 หน้า"]], ["ศิลปะ", "เตรียมสีเทียนและกระดาษ A4", ["เตรียมสีน้ำและพู่กัน", "เตรียมดินน้ำมัน"]], ["สังคม", "ถามชื่อตำบลและอำเภอจากผู้ปกครอง", ["ถามชื่อจังหวัดจากเพื่อน", "วาดแผนที่ประเทศไทย"]]];
+/* วันส่ง: วันนี้ (0–4) + ระยะ · ข้อความตามด่าน */
+const DUE = {1:[[0, 2, k => `ส่งวัน${DN[k]}`], [1, 3, k => `ส่งวัน${DN[k]}`], [0, 4, k => `ส่งวัน${DN[k]}`], [2, 1, k => `ส่งวัน${DN[k]}`]],
+  2:[[1, 1, () => "ส่งพรุ่งนี้"], [0, 2, () => "ส่งมะรืนนี้"], [2, 2, () => "ส่งวันศุกร์นี้"], [3, 1, () => "ส่งพรุ่งนี้"]],
+  3:[[1, 3, () => "อีก 3 วันส่ง"], [3, 2, () => "ส่งวันจันทร์หน้า"], [4, 2, () => "ส่งวันอังคารหน้า"], [0, 7, () => "ส่งวันพุธหน้า"]]};
+const dJ = deckOf();
+const dayName = n => (n >= 5 ? "สัปดาห์หน้า วัน" : "วัน") + DN[n % 5];
+/* วันส่งจริง (ดัชนีในปฏิทิน 10 วัน) */
+const dueIx = (lv, t, d, txt) => { if (txt.includes("พรุ่งนี้")) return t + 1; if (txt.includes("มะรืน")) return t + 2; if (txt.includes("ศุกร์นี้")) return 4; if (txt.startsWith("อีก")) return t + 3; if (txt.includes("หน้า")) return 5 + DN.findIndex(x => txt.includes(x)); return DN.findIndex(x => txt.includes(x)); };
+const qD = lv => { const [t, d, f] = pick(DUE[lv]), txt = f(t + d), a = dueIx(lv, t, d, txt); return mk(`วันนี้วัน${DN[t]}<br>ครูบอกว่า “${txt}”<br><small>ต้องส่งวันไหน</small>`, dayName(a), shuffle([0, 1, 2, 3, 4, 5, 6, 7, 8, 9].filter(x => x !== a && x > t)).slice(0, 3).map(dayName), `วันนี้วัน${DN[t]} → ${dayName(a)}`, {cols:2}); };
+const NL = {1:4, 2:4, 3:4};
+KIT.mount({
+  key:"gd4-42-planner", title:"4.2 สมุดจดงานจอมจำ", subtitle:"แนะแนว ป.4 · บทที่ 4 เรียนเก่งด้วยนิสัยดี",
+  heroHTML:"ครูสั่งงานแล้ว <em>จดให้ครบ ไม่ลืมส่ง</em>", heroDesc:"ฟังครูสั่งงาน แล้วจดลงสมุดทีละช่อง: วิชาอะไร งานอะไร และส่งวันไหนบนปฏิทิน ด่านยากต้องคิดวันส่งเอง เช่น “ส่งมะรืนนี้” หรือ “อีก 3 วันส่ง”",
+  bubble:"เปิดสมุดจดงานเลย~", progIcon:"📒",
+  howto:["อ่านคำสั่งงานของครูในกล่องคำพูด","เลือกวิชา → เลือกงาน → แตะวันส่งบนปฏิทิน","ปฏิทินมีแค่วันเรียน จันทร์ถึงศุกร์"],
+  levels:{1:{pill:NL[1] + " งาน", color:"var(--green)", desc:"ครูบอกชื่อวันส่งชัดเจน"}, 2:{pill:NL[2] + " งาน", color:"var(--blue)", desc:"พรุ่งนี้ มะรืนนี้ ศุกร์นี้"}, 3:{pill:NL[3] + " งาน", color:"var(--purple)", desc:"อีก 3 วัน และสัปดาห์หน้า"}},
+  classroom:{gen:qD},
+  play(level, ctx){
+    const N = NL[level], plan = shuffle(DUE[level].slice()); let i = 0;
+    ctx.stage.innerHTML = `<div class="cw"><div class="cr"><div class="tch"><span class="tav">🧑‍🏫</span><div class="sp"></div></div><div class="cal"></div></div><div class="cr"><div class="book"></div><div id="qh"></div></div></div>`;
+    const $ = s => ctx.stage.querySelector(s), host = $("#qh"), book = $(".book"), cal = $(".cal");
+    const next = () => { if (i >= N) return ctx.finish({targetSec:[0, 90, 100, 120][level]}); ctx.say(""); const j = dJ(JOB), [t, d, f] = plan[i], txt0 = f(t + d), due = dueIx(level, t, d, txt0), txt = txt0; let step = 0, miss = 0;
+      $(".sp").innerHTML = `<small>วันนี้วัน${DN[t]}</small><br>วิชา${j[0]} ให้${j[1]} <b>${txt}</b> นะจ๊ะ`;
+      cal.innerHTML = `<div class="ch">📅 ปฏิทินวันเรียน</div>${["สัปดาห์นี้", "สัปดาห์หน้า"].map((w, r) => `<div class="wk"><span class="wl">${w}</span>${DN.map((n, c) => `<button type="button" class="day ${r * 5 + c === t ? "today" : ""} ${r * 5 + c < t ? "past" : ""}" data-x="${r * 5 + c}" disabled>${n.slice(0, 2)}.${r * 5 + c === t ? "<i>วันนี้</i>" : ""}</button>`).join("")}</div>`).join("")}`;
+      book.innerHTML = `<div class="bh">📒 สมุดจดงาน · งานที่ ${i + 1} จาก ${N}</div><div class="ln"><b>วิชา</b><span class="v1">…</span></div><div class="ln"><b>งาน</b><span class="v2">…</span></div><div class="ln"><b>ส่ง</b><span class="v3">…</span></div>`;
+      const ask = () => { cal.querySelectorAll(".day").forEach(b => b.disabled = true); cal.classList.remove("live");
+        if (step === 0){ const o = shuffle(Object.keys(SUB).filter(s => s !== j[0])).slice(0, 3).concat(j[0]); host.innerHTML = `<div class="ask">1) วิชาอะไร</div><div class="opts">${shuffle(o).map(s => `<button type="button" class="choice" data-v="${s}">${SUB[s]} ${s}</button>`).join("")}</div>`; }
+        else if (step === 1){ host.innerHTML = `<div class="ask">2) งานอะไร</div><div class="opts one">${shuffle([j[1]].concat(j[2])).map(s => `<button type="button" class="choice" data-v="${s}">${s}</button>`).join("")}</div>`; }
+        else { host.innerHTML = `<div class="ask">3) แตะวันส่งบนปฏิทิน</div>`; cal.classList.add("live"); cal.querySelectorAll(".day").forEach(b => b.disabled = +b.dataset.x <= t); } };
+      const good = v => { const sp = book.querySelector(`.v${step + 1}`); sp.textContent = step === 0 ? `${SUB[v]} ${v}` : step === 1 ? v : dayName(due); sp.classList.add("ink"); step++; ctx.sfx.good && ctx.sfx.good();
+        if (step === 3){ const s = miss === 0 ? 1 : miss <= 2 ? .5 : 0; ctx.record({q:`ครูสั่ง: วิชา${j[0]} ${j[1]} ${txt} (วันนี้วัน${DN[t]})`, a:`${j[0]} · ${j[1]} · ${dayName(due)}`, score:s}); i++; ctx.progress(i, N); ctx.correct(Math.round(s * 100), "จดครบ ไม่ลืมส่งแน่นอน");
+          host.innerHTML = `<div id="nx" class="row"><button type="button" class="btn">งานต่อไป ▶</button></div>`; host.querySelector(".btn").onclick = e => { e.target.disabled = true; next(); }; return; } ask(); };
+      const bad = (b, msg) => { miss++; b.disabled = true; b.classList.add("wrong"); ctx.wrong(msg); };
+      host.onclick = e => { const b = e.target.closest(".choice"); if (!b || b.disabled) return; const v = b.dataset.v; if ((step === 0 && v === j[0]) || (step === 1 && v === j[1])) return good(v); bad(b, step === 0 ? "อ่านชื่อวิชาในคำพูดของครูอีกครั้ง" : "ดูเลขหน้าและจำนวนให้ตรงกับที่ครูบอก"); };
+      cal.onclick = e => { const b = e.target.closest(".day"); if (!b || b.disabled || step !== 2) return; if (+b.dataset.x === due){ b.classList.add("due"); return good(); } b.classList.add("x"); b.disabled = true; miss++; ctx.wrong(txt.includes("พรุ่งนี้") ? "พรุ่งนี้ คือวันถัดจากวันนี้ 1 วัน" : txt.includes("มะรืน") ? "มะรืนนี้ คือถัดจากวันนี้ 2 วัน" : txt.startsWith("อีก") ? "นับวันถัดจากวันนี้ไปทีละวัน 1… 2… 3…" : "ดูว่าเป็นสัปดาห์นี้หรือสัปดาห์หน้า"); };
+      ask(); };
+    ctx.progress(0, N); next();
+  }
+});
+if (location.hostname === "localhost") window.__sc = {gen:k => qD(+k), kinds:["1", "2", "3"]};
+
+})();
+</script>
+</body>
+</html>

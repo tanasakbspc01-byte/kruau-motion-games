@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>5.1 โพสต์ได้ไหม · แนะแนว ป.4</title>
+<meta name="claude:search" content="เกมโพสต์ได้ไหม แนะแนว ป.4 บทที่ 5 ปลอดภัยไว้ก่อน หัวข้อ 5.1 ข้อมูลส่วนตัวออนไลน์ หาจุดเสี่ยงในโพสต์ เช่น บ้านเลขที่ ชื่อโรงเรียน เบอร์โทร วันเกิด และการบอกว่าอยู่บ้านคนเดียว Spot the private info in a post.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css">
+<style>
+.cw{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
+.cr{display:grid;gap:12px;min-width:0;align-content:start}
+@media (min-width:900px) and (max-height:900px){.cw{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)}}
+/* ธีม: แอปโซเชียล · ขาวกับไล่สีชมพูม่วง */
+:root{--paper:#F7F5FB;--line:#E4DEF0;--orange:#D6336C;--orange-deep:#AE2153;--ink:#1F1D2B;--ink-soft:#6B6880}
+body{background-color:#F7F5FB}
+.topbar{background:rgba(255,255,255,.96);border-bottom:1px solid #E4DEF0}
+.hero{background:linear-gradient(120deg,#F9CE34,#EE2A7B 50%,#6228D7);color:#fff;box-shadow:0 6px 0 #4A1EA3}.hero p{color:#FFF1F7}.hero h1 em{color:#FFF27A}.hero .bubble{color:var(--ink)}
+.phone2{background:#fff;border:1px solid #DBD6E6;border-radius:22px;overflow:hidden;box-shadow:0 10px 24px rgba(40,20,80,.12);max-width:520px;width:100%;margin:0 auto}
+.ptop{display:flex;align-items:center;gap:8px;padding:10px 12px;font-size:1rem}.ptop .av{font-size:1.6rem;border-radius:50%;padding:2px;background:linear-gradient(45deg,#F9CE34,#EE2A7B,#6228D7)}.ptop b{flex:1}
+.pic{position:relative;aspect-ratio:1/.82;overflow:hidden}
+.hs{position:absolute;transform:translate(-50%,-50%);border:0;background:none;padding:4px;line-height:1.1;cursor:pointer;border-radius:12px}
+.hs:hover{outline:3px dashed rgba(214,51,108,.6)}
+.sign{display:inline-block;background:#fff;border:3px solid #333;border-radius:6px;padding:3px 8px;font-size:1rem;font-weight:700;color:#222;white-space:nowrap}
+.tag{display:inline-block;background:rgba(255,255,255,.92);border-radius:999px;padding:4px 10px;font-size:.95rem;font-weight:700;color:#222;white-space:nowrap}
+.hs.hid,.ct.hid{filter:blur(0);position:absolute}.hs.hid{background:#1F1D2B;color:transparent;outline:none}.hs.hid *{visibility:hidden}.hs.hid::after{content:"🔒";position:absolute;inset:0;display:grid;place-items:center;font-size:1.4rem;color:#fff}
+.hs.safe{outline:3px solid #8FD3A8;opacity:.8}
+.pact{padding:8px 12px;font-size:1.3rem;letter-spacing:.3em}
+.cap{padding:0 12px 14px;font-size:1.08rem;line-height:1.8}
+.ct{border:0;background:none;padding:2px 4px;border-radius:6px;font:inherit;color:var(--ink);cursor:pointer;text-align:left}.ct:hover{background:#FCE4EE}
+.ct.hid{position:static;background:#1F1D2B;color:#1F1D2B}.ct.hid::before{content:"🔒 ";color:#fff}.ct.safe{background:#DDF4E5}
+.cnt{margin-top:6px;font-weight:700;color:#AE2153}
+.why{margin:0;padding:0;list-style:none;display:grid;gap:6px}.why li{background:#fff;border-radius:12px;padding:8px 12px;border:2px solid #E4DEF0;font-weight:600}
+
+</style>
+<link rel="stylesheet" href="kruau-shell.css">
+</head>
+<body>
+<script src="kit.js"></script>
+<script src="kruau-shell.js"></script>
+<script>
+(function(){
+const {rand, pick, shuffle, gcd} = KIT;
+const uniq4 = (right, cands) => { const o = [right]; for (const c of cands) if (o.length < 4 && c != null && c !== "" && !o.includes(c)) o.push(c); return shuffle(o); };
+/* ---------- ใช้ร่วมกัน: การงานอาชีพ ป.4 ---------- */
+const mk = (html, right, cands, explain, o = {}) => { const op = uniq4(right, cands); return Object.assign({html, options:op, answer:op.indexOf(right), explain}, o); };
+const deckOf = () => { let d = []; return src => { if (!d.length) d = shuffle(src.slice()); return d.pop(); }; };
+const nbsp = s => s.replace(/(\d) (?=[ก-๙])/g, "$1\u00a0");
+/* โพสต์: bg = ฉากหลัง, el = [ข้อความ/อีโมจิ, x%, y%, เสี่ยงไหม, เหตุผล, ขนาด], cap = [[ข้อความ, เสี่ยงไหม, เหตุผล]] */
+const PO = [
+ {bg:"home", el:[["🏠", 30, 44, 0, "", 4.4], ["<span class='sign'>บ้านเลขที่ 99/5</span>", 30, 72, 1, "บ้านเลขที่บอกว่าเราอยู่ที่ไหน"], ["🐈", 75, 70, 0, ""], ["🪴", 62, 76, 0, ""]], cap:[["วันหยุดสบาย ๆ", 0], ["วันนี้อยู่บ้านคนเดียว 😎", 1, "บอกคนแปลกหน้าว่าไม่มีผู้ใหญ่อยู่บ้าน"]]},
+ {bg:"school", el:[["🧒", 40, 52, 0, "", 4.4], ["<span class='tag'>รร.บ้านสุขใจ ป.4/1</span>", 40, 82, 1, "ชื่อโรงเรียนบนเสื้อบอกว่าเราอยู่ที่ไหนทุกวัน"], ["🍦", 72, 56, 0, ""], ["☁️", 78, 18, 0, ""]], cap:[["ไอติมอร่อยมาก", 0], ["ทักมาได้ที่ 089-123-4567", 1, "เบอร์โทรให้ใครก็โทรหาเราได้"]]},
+ {bg:"party", el:[["🎂", 50, 58, 0, "", 4.4], ["🎈", 20, 30, 0, ""], ["🎁", 80, 70, 0, ""], ["<span class='tag'>📍 ซอยสุขใจ 7</span>", 72, 14, 1, "การปักหมุดบอกที่อยู่ของเรา"]], cap:[["สุขสันต์วันเกิดตัวเอง", 0], ["ภูผา ใจดี เกิด 3 มี.ค. 2559", 1, "ชื่อจริงนามสกุลและวันเกิดเป็นข้อมูลส่วนตัว"]]},
+ {bg:"game", el:[["🦸", 36, 50, 0, "", 4.4], ["<span class='tag'>คะแนน 9,999</span>", 72, 20, 0, ""], ["<span class='sign'>รหัสผ่าน: ภูผา1234</span>", 50, 82, 1, "รหัสผ่านต้องเป็นความลับเสมอ"], ["⭐", 78, 55, 0, ""]], cap:[["ผ่านด่าน 50 แล้ว!", 0], ["ด่านนี้ยากสุด ๆ เลย เย้!", 0]]},
+ {bg:"street", el:[["🚌", 30, 60, 0, "", 4], ["🌳", 76, 46, 0, "", 4], ["<span class='sign'>ป้ายรถเมล์ หน้าตลาดสุขใจ</span>", 36, 20, 1, "ป้ายบอกสถานที่ที่เราอยู่ประจำ"]], cap:[["รอรถกลับบ้าน", 0], ["ทุกวันกลับบ้านเองตอน 4 โมงเย็น ทางนี้", 1, "บอกเวลาและเส้นทางประจำ ทำให้คนอื่นรู้ว่าเราอยู่ที่ไหนเมื่อไร"]]},
+ {bg:"beach", el:[["🏖️", 40, 52, 0, "", 4.4], ["☀️", 80, 18, 0, ""], ["🐚", 70, 76, 0, ""]], cap:[["ทะเลสวยมาก", 0], ["บ้านว่าง ทุกคนมาเที่ยว 1 สัปดาห์", 1, "บอกว่าบ้านไม่มีคนอยู่"], ["#ครอบครัว", 0]]}
+];
+const BG = {home:"linear-gradient(#BEE3F8 0 60%,#9AD37A 60%)", school:"linear-gradient(#CDEBFF,#F4F9FF)", party:"linear-gradient(#FFE1EC,#FFF6D6)", game:"linear-gradient(#2B2E6E,#5A3FA0)", street:"linear-gradient(#D7ECFF 0 62%,#9CA3AF 62%)", beach:"linear-gradient(#8ED0F5 0 55%,#F6DFA4 55%)"};
+const PLAN = {1:[0, 1, 3, 2], 2:[0, 1, 2, 3, 4], 3:[0, 1, 2, 3, 4, 5]};
+const QQ = [["ข้อใดโพสต์ลงโซเชียลได้ปลอดภัยที่สุด", "รูปวาดแมวที่เราวาดเอง", ["รูปบ้านที่เห็นบ้านเลขที่ชัด ๆ", "รูปบัตรนักเรียนของเรา", "เบอร์โทรศัพท์ของแม่"], "รูปที่ไม่มีข้อมูลส่วนตัว โพสต์ได้ปลอดภัยกว่า"], ["ก่อนโพสต์รูป ควรทำอย่างไร", "ถามพ่อแม่ก่อน และดูว่ามีข้อมูลส่วนตัวไหม", ["โพสต์ทันที ยิ่งเร็วยิ่งดี", "ตั้งให้ทุกคนเห็นได้", "ใส่ชื่อจริงนามสกุลให้ครบ"], "ตรวจก่อนโพสต์ และถามผู้ใหญ่เสมอ"], ["ข้อใดคือข้อมูลส่วนตัวที่ไม่ควรบอกคนในเน็ต", "ที่อยู่บ้านและชื่อโรงเรียน", ["สีที่ชอบ", "การ์ตูนเรื่องโปรด", "อาหารที่ชอบ"], "ที่อยู่และโรงเรียน ทำให้คนแปลกหน้าตามหาเราได้"]];
+const q_ = () => { const a = pick(QQ); return mk(a[0], a[1], a[2], a[3], {cols:1}); };
+KIT.mount({
+  key:"gd4-51-post", title:"5.1 โพสต์ได้ไหม", subtitle:"แนะแนว ป.4 · บทที่ 5 ปลอดภัยไว้ก่อน",
+  heroHTML:"ก่อนกดโพสต์ <em>ตรวจให้ดีก่อน</em>", heroDesc:"โพสต์นี้มีข้อมูลส่วนตัวซ่อนอยู่ แตะหาทุกจุดที่เสี่ยงทั้งในรูปและในข้อความ แล้วกดโพสต์อย่างปลอดภัย ระวังแตะของที่ไม่เสี่ยงนะ",
+  bubble:"ตรวจก่อนโพสต์!", progIcon:"📱",
+  howto:["ดูรูปและอ่านข้อความใต้รูป","แตะทุกจุดที่บอกข้อมูลส่วนตัว จุดนั้นจะถูกปิดไว้","หาครบตามจำนวนแล้วกดโพสต์"],
+  levels:{1:{pill:"4 โพสต์", color:"var(--green)", desc:"หาจุดเสี่ยงในรูปและข้อความ"}, 2:{pill:"5 โพสต์", color:"var(--blue)", desc:"โพสต์มากขึ้น"}, 3:{pill:"6 โพสต์", color:"var(--purple)", desc:"รวมการบอกว่าบ้านไม่มีคน"}},
+  classroom:{gen:q_},
+  play(level, ctx){
+    const P = shuffle(PLAN[level].slice()), N = P.length; let i = 0;
+    ctx.stage.innerHTML = `<div class="cw"><div class="cr"><div class="phone2"><div class="ptop"><span class="av">🧒</span><b>ภูผา_จอมซน</b><span class="dots">•••</span></div><div class="pic"></div><div class="pact">♡ 💬 ↗</div><div class="cap"></div></div></div><div class="cr" id="qh"></div></div>`;
+    const $ = s => ctx.stage.querySelector(s), host = $("#qh"), pic = $(".pic"), cap = $(".cap");
+    const next = () => { if (i >= N) return ctx.finish({targetSec:[0, 70, 90, 110][level]}); ctx.say(""); const p = PO[P[i]], risks = p.el.filter(e => e[3]).length + p.cap.filter(c => c[1]).length; let found = 0, miss = 0, done = false;
+      pic.style.background = BG[p.bg]; pic.innerHTML = p.el.map((e, k) => `<button type="button" class="hs" data-k="e${k}" style="left:${e[1]}%;top:${e[2]}%;font-size:${e[5] || 2.6}rem">${e[0]}</button>`).join("");
+      cap.innerHTML = `<b>ภูผา_จอมซน</b> ` + p.cap.map((c, k) => `<button type="button" class="ct" data-k="c${k}">${c[0]}</button>`).join(" ");
+      host.innerHTML = `<div class="qcard"><div class="qlabel">โพสต์ที่ ${i + 1} จาก ${N}</div><div class="qtext">แตะหาข้อมูลส่วนตัวที่ไม่ควรโพสต์</div><div class="cnt">พบแล้ว <b>0</b> / ${risks} จุด</div></div><ul class="why"></ul><div id="nx" class="row"><button type="button" class="btn post" disabled>📤 โพสต์อย่างปลอดภัย</button></div>`;
+      const item = k => k[0] === "e" ? p.el[+k.slice(1)] && {r:p.el[+k.slice(1)][3], w:p.el[+k.slice(1)][4]} : {r:p.cap[+k.slice(1)][1], w:p.cap[+k.slice(1)][2]};
+      const tap = e => { const b = e.target.closest(".hs,.ct"); if (!b || done || b.classList.contains("hid") || b.classList.contains("safe")) return; const it = item(b.dataset.k);
+        if (it.r){ found++; b.classList.add("hid"); host.querySelector(".cnt b").textContent = found; host.querySelector(".why").insertAdjacentHTML("beforeend", `<li>🔒 ${it.w}</li>`); ctx.sfx.good && ctx.sfx.good(); if (found === risks){ host.querySelector(".post").disabled = false; ctx.say("หาครบแล้ว กดโพสต์ได้เลย", "good"); } }
+        else { miss++; b.classList.add("safe"); ctx.say("อันนี้ไม่ใช่ข้อมูลส่วนตัว โพสต์ได้ไม่เป็นไร"); } };
+      pic.onclick = tap; cap.onclick = tap;
+      host.querySelector(".post").onclick = e => { if (done) return; done = true; e.target.disabled = true; const s = miss === 0 ? 1 : miss <= 2 ? .5 : 0; ctx.record({q:`ตรวจโพสต์ที่ ${i + 1}`, a:[...host.querySelectorAll(".why li")].map(x => x.textContent).join(" · "), score:s}); ctx.correct(Math.round(s * 100), "โพสต์อย่างปลอดภัยแล้ว 👍"); i++; ctx.progress(i, N); ctx.after(1300, next); }; };
+    ctx.progress(0, N); next();
+  }
+});
+if (location.hostname === "localhost") window.__sc = {gen:q_, kinds:["Q"]};
+
+})();
+</script>
+</body>
+</html>

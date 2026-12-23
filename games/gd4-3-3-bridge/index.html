@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3.3 สะพานคืนดี · แนะแนว ป.4</title>
+<meta name="claude:search" content="เกมสะพานคืนดี แนะแนว ป.4 บทที่ 3 เพื่อนและการอยู่ร่วมกัน หัวข้อ 3.3 แก้ปัญหาเวลาทะเลาะ เรียงขั้นตอนคืนดี หยุด ฟัง บอกความรู้สึก หาทางออก ขอโทษ และเลือกคำพูดแบบฉันรู้สึก Conflict resolution bridge game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="kit.css">
+<style>
+.cw{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}
+.cr{display:grid;gap:12px;min-width:0;align-content:start}
+@media (min-width:900px) and (max-height:900px){.cw{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr)}}
+/* ธีม: แม่น้ำและสะพานไม้ · เขียวฟ้า */
+:root{--paper:#EAF7EC;--line:#CBE7CF;--orange:#3E9E5F;--orange-deep:#2C7C49;--ink:#20372A;--ink-soft:#5C7766}
+body{background-color:#EAF7EC;background-image:radial-gradient(ellipse at 10% 100%,#CBE7CF 0 120px,transparent 121px),radial-gradient(ellipse at 90% 100%,#D6EEDA 0 160px,transparent 161px);background-attachment:fixed}
+.topbar{background:rgba(234,247,236,.95);border-bottom:2px solid #CBE7CF}
+.hero{background:linear-gradient(180deg,#8ED3F5 0%,#BDE6F7 55%,#7CC47F 56%,#5FAE63 100%);box-shadow:0 6px 0 #4E9452}.hero h1 em{color:#1D6FA5}
+.river{position:relative;height:clamp(220px,32vh,300px);border-radius:26px;overflow:hidden;background:linear-gradient(#BDE6F7 0 55%,#4FA8DD 55% 100%);border:4px solid #fff;box-shadow:0 8px 20px rgba(32,55,42,.15)}
+.river::after{content:"";position:absolute;left:0;right:0;bottom:0;height:45%;background:repeating-linear-gradient(100deg,transparent 0 30px,rgba(255,255,255,.25) 30px 36px);animation:wv 4s infinite linear}@keyframes wv{to{background-position:120px 0}}
+.bank{position:absolute;bottom:0;z-index:2;width:19%;height:45%;background:#6CBF5A;border-top:8px solid #4E9452;display:grid;place-items:start center;font-size:clamp(2.4rem,6vw,3.4rem);transition:transform 1s}
+.bank.l{left:0;border-radius:0 30px 0 0}.bank.r{right:0;border-radius:30px 0 0 0}.bank::before{content:"";position:absolute;bottom:100%}
+.bank{padding-top:0}.bank{line-height:1}.bank.l,.bank.r{display:block;text-align:center}.bank.l::after,.bank.r::after{content:""}
+.planks{position:absolute;z-index:1;left:19%;right:19%;bottom:calc(45% - 4px);height:22px;display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.planks i{display:block;border-radius:4px;background:transparent;border:3px dashed rgba(255,255,255,.8);transform:translateY(-40px);opacity:.6;transition:all .5s}
+.planks i.on{background:#B07A43;border:3px solid #6E4520;transform:none;opacity:1}.planks i.weak{background:#C9A77F}
+.river.met .bank.l{transform:translateX(45%)}.river.met .bank.r{transform:translateX(-45%)}.river.met .ttl::after{content:" 🤝"}
+.ttl{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:3;background:#fff;border-radius:999px;padding:4px 16px;font-weight:700;white-space:nowrap;max-width:94%;overflow:hidden;text-overflow:ellipsis}
+.ord{display:grid;gap:8px}.od{display:flex;align-items:center;gap:10px;text-align:left;border:3px solid #CBE7CF;background:#fff;border-radius:14px;padding:10px 12px;font-weight:600;font-size:1.08rem;line-height:1.4}
+.od b{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:50%;background:#EAF7EC;border:2px dashed #3E9E5F;color:#2C7C49}
+.od.ok{border-color:#3E9E5F;background:#E2F6E6}.od.ok b{background:#3E9E5F;color:#fff;border-style:solid}.od.no{border-color:#E57373;background:#FCE5E2}
+@media (prefers-reduced-motion:reduce){.river::after{animation:none}.bank,.planks i{transition:none}}
+.kd{position:absolute;left:50%;bottom:100%;transform:translate(-50%,6px);font-size:clamp(2.4rem,6vw,3.4rem)}
+
+</style>
+<link rel="stylesheet" href="kruau-shell.css">
+</head>
+<body>
+<script src="kit.js"></script>
+<script src="kruau-shell.js"></script>
+<script>
+(function(){
+const {rand, pick, shuffle, gcd} = KIT;
+const uniq4 = (right, cands) => { const o = [right]; for (const c of cands) if (o.length < 4 && c != null && c !== "" && !o.includes(c)) o.push(c); return shuffle(o); };
+/* ---------- ใช้ร่วมกัน: การงานอาชีพ ป.4 ---------- */
+const mk = (html, right, cands, explain, o = {}) => { const op = uniq4(right, cands); return Object.assign({html, options:op, answer:op.indexOf(right), explain}, o); };
+const deckOf = () => { let d = []; return src => { if (!d.length) d = shuffle(src.slice()); return d.pop(); }; };
+const nbsp = s => s.replace(/(\d) (?=[ก-๙])/g, "$1\u00a0");
+const STEPS = ["หยุดก่อน หายใจให้ใจเย็น", "ผลัดกันพูด ผลัดกันฟัง", "บอกความรู้สึกด้วยคำว่า “ฉันรู้สึก…”", "ช่วยกันคิดทางออกที่ยุติธรรม", "ขอโทษ และให้อภัยกัน"];
+const ST = ["หยุด ใจเย็น", "ผลัดกันฟัง", "บอกความรู้สึก", "หาทางออก"];
+/* เรื่องทะเลาะ: [ชื่อ, อีโมจิ, [ดี, [ไม่ดี×2]] ×4 ขั้น] */
+const SC = [
+ ["แย่งชิงช้ากันตอนพักเที่ยง", "🛝", [["หยุดก่อน หายใจลึก ๆ นับ 1–10", ["ผลักเพื่อนลงจากชิงช้า", "ตะโกนด่าให้ได้ยินทั้งสนาม"]], ["ให้เพื่อนเล่าก่อน แล้วเราค่อยเล่า", ["พูดแทรกตลอด ไม่ให้เพื่อนพูด", "ปิดหู ไม่ฟังอะไรเลย"]], ["ฉันรู้สึกเสียใจ ที่รอคิวแล้วโดนแซง", ["เธอนิสัยเสีย ชอบแซงคิวคนอื่น", "เธอทำแบบนี้ทุกที น่ารำคาญที่สุด"]], ["ผลัดกันเล่นคนละ 5 นาที", ["เราเล่นคนเดียวทั้งพักเที่ยง", "ไม่ต้องมีใครได้เล่นเลย"]]]],
+ ["เพื่อนไม่ช่วยทำงานกลุ่ม", "📋", [["หยุดก่อน ยังไม่พูดตอนกำลังโกรธ", ["ขว้างสมุดใส่เพื่อน", "ด่าเพื่อนในแชทกลุ่มทันที"]], ["ถามเพื่อนว่าเกิดอะไรขึ้น แล้วตั้งใจฟัง", ["ไม่ยอมให้เพื่อนอธิบายสักคำ", "หันไปบ่นกับคนอื่นแทน"]], ["ฉันรู้สึกเหนื่อย ที่ต้องทำงานคนเดียว", ["เธอขี้เกียจที่สุดในห้องเลย", "เธอไม่เคยช่วยอะไรใครเลย"]], ["แบ่งงานกันคนละส่วนให้ชัดเจน", ["ไม่ใส่ชื่อเพื่อนในงานเลย", "ทำงานคนเดียว แล้วโกรธเพื่อนตลอดไป"]]]],
+ ["เราทำของเล่นของเพื่อนพัง", "🧸", [["ตั้งสติ ไม่หนีไปไหน", ["รีบเอาของที่พังไปซ่อน", "บอกว่าคนอื่นเป็นคนทำ"]], ["ฟังว่าเพื่อนรู้สึกอย่างไร", ["บอกว่าแค่นี้เองทำเป็นโกรธ", "เดินหนีตอนเพื่อนกำลังพูด"]], ["ฉันรู้สึกผิด ที่ทำของของเธอพัง", ["ของเธอพังง่ายเกินไปเองนะ", "ใครใช้ให้วางไว้ตรงนั้นล่ะ"]], ["ขอโทษ แล้วช่วยซ่อมหรือชดใช้", ["สัญญาว่าจะซื้อใหม่ แต่ไม่ทำจริง", "ทำเป็นลืมเรื่องนี้ไปเลย"]]]],
+ ["ได้ยินว่าเพื่อนพูดถึงเราไม่ดี", "💬", [["รอให้ใจเย็นก่อน แล้วค่อยคุย", ["ไปพูดไม่ดีถึงเพื่อนกลับบ้าง", "โพสต์ด่าเพื่อนลงโซเชียล"]], ["ถามเพื่อนตรง ๆ แล้วฟังคำตอบ", ["เชื่อที่คนอื่นเล่าโดยไม่ถามเลย", "ไม่ยอมให้เพื่อนพูดอธิบาย"]], ["ฉันรู้สึกเสียใจ ที่ได้ยินแบบนั้น", ["เธอมันคนสองหน้า", "เธอเป็นเพื่อนที่แย่ที่สุด"]], ["ตกลงกันว่ามีอะไรให้บอกกันตรง ๆ", ["เลิกคบกันไปเลย", "ชวนทุกคนไม่คุยกับเพื่อน"]]]]
+].map(s => [s[0], s[1], s[2].map(p => [nbsp(p[0]), p[1].map(nbsp)])]);
+const dS = deckOf();
+const q_ = () => { const s = pick(SC), k = rand(0, 3), p = s[2][k]; return mk(`${s[1]} ${s[0]}<br><small>ขั้น “${ST[k]}” ควรทำอย่างไร</small>`, p[0], p[1].concat([pick(SC.filter(x => x !== s))[2][k][1][0]]), `ขั้นนี้คือ ${STEPS[k]}`, {cols:1}); };
+const PLAN = {1:["O", "S"], 2:["S", "S"], 3:["O", "S", "S"]}, cnt = lv => PLAN[lv].reduce((a, x) => a + (x === "O" ? 1 : 4), 0);
+KIT.mount({
+  key:"gd4-33-bridge", title:"3.3 สะพานคืนดี", subtitle:"แนะแนว ป.4 · บทที่ 3 เพื่อนและการอยู่ร่วมกัน",
+  heroHTML:"ทะเลาะกันแล้ว <em>สร้างสะพานคืนดี</em>", heroDesc:"เพื่อนสองคนยืนอยู่คนละฝั่งแม่น้ำ ทุกขั้นที่เลือกถูกจะได้แผ่นไม้ 1 แผ่น ต่อสะพานให้ครบ ทั้งคู่จะได้เดินมาคืนดีกัน",
+  bubble:"มาต่อสะพานกันเถอะ~", progIcon:"🌉",
+  howto:["เรียงขั้นตอนคืนดีให้ถูกลำดับ","เลือกสิ่งที่ควรทำในแต่ละขั้น","ใช้คำว่า “ฉันรู้สึก…” แทนการว่าเพื่อน"],
+  levels:{1:{pill:cnt(1) + " ขั้น", color:"var(--green)", desc:"เรียงขั้นตอน และสะพาน 1 แห่ง"}, 2:{pill:cnt(2) + " ขั้น", color:"var(--blue)", desc:"สะพาน 2 แห่ง"}, 3:{pill:cnt(3) + " ขั้น", color:"var(--purple)", desc:"เรียงขั้นตอน และสะพาน 2 แห่ง"}},
+  classroom:{gen:q_},
+  play(level, ctx){
+    const T = PLAN[level], N = cnt(level); let ti = 0, done = 0;
+    ctx.stage.innerHTML = `<div class="cw"><div class="cr"><div class="river"><div class="bank l"><span class="kd">🧒</span></div><div class="planks">${"<i></i>".repeat(4)}</div><div class="bank r"><span class="kd">👧</span></div><div class="ttl"></div></div></div><div class="cr" id="qh"></div></div>`;
+    const $ = s => ctx.stage.querySelector(s), host = $("#qh"), riv = $(".river"), pl = [...ctx.stage.querySelectorAll(".planks i")];
+    const tick = () => { done++; ctx.progress(done, N); };
+    const nextTask = () => { if (ti >= T.length) return ctx.finish({targetSec:[0, 70, 90, 130][level]}); ctx.say(""); const t = T[ti++]; riv.classList.remove("met"); pl.forEach(p => p.className = ""); t === "O" ? order() : bridge(dS(SC)); };
+    const order = () => { const o = shuffle(STEPS.map((s, k) => [s, k])); let k = 0, miss = 0; $(".ttl").textContent = "สูตรคืนดี 5 ขั้น";
+      host.innerHTML = `<div class="qcard"><div class="qlabel">ขั้นที่ ${done + 1} จาก ${N}</div><div class="qtext">แตะเรียงขั้นตอนคืนดี จากขั้นแรกถึงขั้นสุดท้าย</div></div><div class="ord">${o.map((s, j) => `<button type="button" class="od" data-j="${j}"><b></b>${s[0]}</button>`).join("")}</div>`;
+      host.querySelector(".ord").onclick = e => { const b = e.target.closest(".od"); if (!b || b.disabled) return; const j = +b.dataset.j;
+        if (o[j][1] === k){ b.disabled = true; b.classList.add("ok"); b.querySelector("b").textContent = k + 1; k++; ctx.sfx.tap && ctx.sfx.tap();
+          if (k === 5){ const sc = miss === 0 ? 1 : miss <= 2 ? .5 : 0; ctx.record({q:"เรียงขั้นตอนคืนดี", a:STEPS.join(" → "), score:sc}); tick(); ctx.correct(Math.round(sc * 100), "จำสูตรคืนดีได้แล้ว"); ctx.after(1400, nextTask); } return; }
+        miss++; b.classList.add("no"); ctx.after(400, () => b.classList.remove("no")); ctx.wrong(`ขั้นที่ ${k + 1} ยังไม่ใช่อันนี้ ลองใหม่`); }; };
+    const bridge = s => { let k = 0; $(".ttl").textContent = `${s[1]} ${s[0]}`;
+      const step = () => { if (k > 3){ riv.classList.add("met"); host.innerHTML = `<div class="qcard ok"><div class="qlabel">ขั้นสุดท้าย</div><div class="qtext">🤝 ${STEPS[4]}</div></div><div id="nx" class="row"><button type="button" class="btn">ไปต่อ ▶</button></div>`; ctx.say("สะพานเสร็จแล้ว คืนดีกันได้แล้ว 🎉", "good");
+          host.querySelector("#nx .btn").onclick = e => { e.target.disabled = true; nextTask(); }; return; }
+        const p = s[2][k], q = mk(`<b>${s[0]}</b><br><small>ขั้นที่ ${k + 1}: ${ST[k]}</small>`, p[0], p[1], STEPS[k], {cols:1});
+        KIT.mcq(ctx, host, {label:`ขั้นที่ ${done + 1} จาก ${N}`, html:q.html, options:q.options, answer:q.answer, cols:1, explain:`ขั้นนี้คือ ${STEPS[k]}`, hint:k === 2 ? "💡 เริ่มด้วยคำว่า “ฉันรู้สึก…” ไม่ว่าเพื่อน (เหลืออีก 1 ครั้ง)" : "💡 แบบไหนช่วยให้คืนดีกันได้ (เหลืออีก 1 ครั้ง)", onNext:ok => { pl[k].className = ok ? "on" : "on weak"; k++; tick(); step(); }}); };
+      step(); };
+    ctx.progress(0, N); nextTask();
+  }
+});
+if (location.hostname === "localhost") window.__sc = {gen:q_, kinds:["B"]};
+
+})();
+</script>
+</body>
+</html>
